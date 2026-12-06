@@ -26,6 +26,7 @@ This document records what was asked, what was decided, why, and what followed.
 | [16](#entry-po-vision-catalog-consult) | 2026-12-06 | [PO] Vision: Catalog consult | product | Pencils Down owns a versioned, provider-neutral catalog contract. It has five strengths (required, preferred, permitted, discouraged and prohibited), the entry fields a consult needs, and the describe, applicable and get operations. |
 | [17](#entry-docs-features-vision-draft-for-other-catalog-sources-56) | 2026-12-06 | docs(features): vision draft for other catalog sources (#56) | product | #56 goes after #49 and is best started once #49 has been used with a real catalog, so that real use drives what it adds. |
 | [18](#entry-analyst-behaviours-catalog-consult) | 2026-12-06 | [Analyst] Behaviours: Catalog consult | product | - An entry may carry concerns: an optional field holding values from a closed list that matches feature-architect's scan headings, plus other. |
+| [19](#entry-analyst-behaviours-amendment-github-release-source) | 2026-12-06 | [Analyst] Behaviours amendment: GitHub release source | product | A `CatalogConfig` may name a `GitHub` release source: a repository, an asset name, the latest or a named release, and optionally a GitHub Enterprise API address. |
 
 ---
 
@@ -536,3 +537,31 @@ The architect phase designs how the consult, the contract check and the publishe
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
 AI-Fingerprint: sha256:1e1dde98fa90
+
+---
+
+<a id="entry-analyst-behaviours-amendment-github-release-source"></a>
+
+## Entry 19 — 2026-12-06 — [Analyst] Behaviours amendment: GitHub release source
+
+*Kind: product. Status: accepted.*
+
+## Context
+
+The first provider, architecture-catalog, is a private `GitHub` repository that publishes its catalog as release assets, and repos always want the latest release. `GitHub` refuses a private "latest release" download URL even with a valid token (the architect got a 404), so the behaviours' two sources, a relative path and one https URL, could not reach it. The architect raised pushback rather than reinterpreting B4.
+
+## Decision
+
+A `CatalogConfig` may name a `GitHub` release source: a repository, an asset name, the latest or a named release, and optionally a GitHub Enterprise API address. The consult asks the releases API for the release, finds the asset by name and downloads it. The token goes only to the API host and is dropped on the redirect to the download host, which the architect confirmed serves the file without it.
+
+The feature owner chose this over having architecture-catalog commit its latest snapshot to a fixed file, and over each repo keeping its own copy, which would lose "always latest". It stays within the vision: still one snapshot file with an optional token for private hosting, and `GitHub` is a host, not a catalog provider. A catalog's own query API stays in #56.
+
+## Consequences
+
+The consult carries code specific to `GitHub`'s releases API, with its own failures (no such release, no such asset). Nothing in the architecture traces to the changed items yet, because the architect phase stopped before writing it; it resumes once this merges and the pushback is cleared.
+
+---
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+AI-Fingerprint: sha256:099932abfb44
