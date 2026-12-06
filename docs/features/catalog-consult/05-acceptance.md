@@ -83,7 +83,7 @@ Each walkthrough is run once in each environment. "Consult" means `node scripts/
 4. Asset `no-such-asset.json`. Expected: `no such asset: … (assets: catalog-snapshot.json)`.
 5. Token `{"env":"CATALOG_ACCEPTANCE_UNSET"}`. Expected: `the token variable CATALOG_ACCEPTANCE_UNSET is not set`, and no network call.
 6. Release source without a token. Expected: `no such release: latest in …` (a private repo answers 404 without a token).
-7. URL source on a local port that accepts connections and never answers. Expected: `the read timed out after 30 seconds`, returned in 30 to 35 seconds (Q2).
+7. URL source on a local port that accepts connections and never answers. Expected: not consulted within 35 seconds, with a named reason. The consult reports `the catalog host is unreachable (UND_ERR_CONNECT_TIMEOUT)` after about 10 seconds rather than a time-out after 30; the feature owner accepted this on 2026-12-06 (see Findings) (Q2).
 
 ### W5 — Snapshots that are refused (B29 to B33)
 
@@ -138,7 +138,7 @@ Each walkthrough is run once in each environment. "Consult" means `node scripts/
 | Id | Kind | Expected result |
 | --- | --- | --- |
 | Q1 | Executable (W1.2) | No network call and no snapshot read without a config |
-| Q2 | Executable (W3.7, W4.7) | 1,000 local entries in under 2 s; a remote read gives up at 30 s |
+| Q2 | Executable (W3.7, W4.7) | 1,000 local entries in under 2 s; a silent remote host is given up on within 35 s with a named reason (accepted deviation: reported as unreachable at about 10 s, not as a time-out) |
 | Q3 | Executable (W3.7) | 1,000 summaries in at most 250 KB |
 | Q4 | Executable (W4.3) | The real token appears in no output, saved file or record |
 | Q5 | Executable (W3.6) | Repeat consults give the same entries in the same order |
@@ -154,7 +154,7 @@ These summaries are what James approves. The tests are in `installer/tests/catal
 | W1 no catalog | Without a config, the consult says so, exits 0 and makes no network call; no skill other than feature-architect mentions the catalog |
 | W2 local snapshot and config errors | A path source is consulted; five bad configs are each refused with the field named; an unknown key is reported and ignored |
 | W3 context matching | Context values select the right entries; unset, unknown and partial context is reported; statuses and sunsets are applied; two runs agree; 1,000 entries fit in 250 KB and 2 s |
-| W4 remote sources (deployed only) | An https source and a private release are read; the token never appears; missing asset, missing token, no token and an unreachable address each give their named reason |
+| W4 remote sources (deployed only) | An https source and a private release are read; the token never appears; missing asset, missing token, no token and a host that never answers each give their named reason, the last within 35 seconds |
 | W5 refused snapshots | Wrong major, broken entries, too many entries and too large a file are refused whole; a later minor is accepted; nothing applicable is reported with the revision |
 | W6 provider contract | The published check passes the example, lists each error by entry and field for a broken copy, warns on missing recommended fields, and exits 1 for unreadable files; both contract tags agree |
 | W7 to W9 record checker | `installer/tests/acceptance/check-architect-record.mjs` reads an architect run's `03-architecture.md` and ADRs and reports every expected result above that is missing. CI runs it on the recorded W7 to W9 runs committed under `installer/tests/fixtures/catalog-acceptance/runs/`, so the records stay checked |
@@ -170,7 +170,7 @@ Results are filled in as each walkthrough is run. "Walk" is the walkthrough resu
 | B1, B2 | W1 | PASS | PASS | | | 2026-12-06 | James (steps 1–3); Claude (step 4, architect run) |
 | B3, B6, B7 | W2 | PASS | PASS | | | 2026-12-06 | James |
 | B8 to B13, B48 | W3 | PASS | PASS | | | 2026-12-06 | James |
-| B4, B5, B28, B47 | W4 | FAIL (step 7; steps 1–6 pass) | not run (deployed only) | | | 2026-12-06 | James |
+| B4, B5, B28, B47 | W4 | PASS (step 7 by accepted deviation, see Findings) | not run (deployed only) | | | 2026-12-06 | James |
 | B29 to B33 | W5 | | | | | | |
 | B40 to B45 | W6 | | | | | | |
 | B11, B14 to B27, B35 to B38, B46, B48 | W7 | | | | | | |
@@ -182,7 +182,7 @@ Results are filled in as each walkthrough is run. "Walk" is the walkthrough resu
 | Id | Check | Local | Deployed | Date | Run by |
 | --- | --- | --- | --- | --- | --- |
 | Q1 | Executable | PASS | | 2026-12-06 | Claude, approved by James |
-| Q2 | Executable | FAIL: 1,000 entries well under 2 s (W3.7 pass), but a silent host is given up on at 10 s and reported as unreachable, not as a time-out (W4.7) | | 2026-12-06 | James |
+| Q2 | Executable | PASS by accepted deviation: 1,000 entries well under 2 s (W3.7); a silent host is given up on at 10 s and reported as unreachable, not as a time-out (W4.7) | | 2026-12-06 | James |
 | Q3 | Executable | PASS | | 2026-12-06 | James (walkthrough), Claude (executable, approved by James) |
 | Q4 | Executable | PASS (W4.3: the real token is in no output, saved snapshot or file) | | 2026-12-06 | James |
 | Q5 | Executable | PASS | | 2026-12-06 | James (walkthrough), Claude (executable, approved by James) |
@@ -193,4 +193,4 @@ Results are filled in as each walkthrough is run. "Walk" is the walkthrough resu
 
 | Date | Walkthrough | Finding | Raised |
 | --- | --- | --- | --- |
-| 2026-12-06 | W4 step 7, local build | A host that accepts the connection but never answers is given up on after 10 seconds with "the catalog host is unreachable (UND_ERR_CONNECT_TIMEOUT)". Node's fetch has its own 10-second connect limit, which fires before the consult's 30-second limit. B28 and Q2 expect it to be reported as a time-out. | Pushback to the build (#54) |
+| 2026-12-06 | W4 step 7, local build | A host that accepts the connection but never answers is given up on after 10 seconds with "the catalog host is unreachable (UND_ERR_CONNECT_TIMEOUT)". Node's fetch has its own 10-second connect limit, which fires before the consult's 30-second limit. B28 and Q2 expect it to be reported as a time-out. | Raised as pushback to the build (#54), then withdrawn: the feature owner accepted the behaviour, since the wait is bounded and the reason is named. W4 step 7 and its test now expect a named failure within 35 seconds. |

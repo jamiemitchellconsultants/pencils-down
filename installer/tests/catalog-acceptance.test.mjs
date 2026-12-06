@@ -217,7 +217,9 @@ test("W4 a private release without a token is not found", deployedOnly, () => {
   assert.equal(json.reason, "no such release: latest in jamiemitchellconsultants/semantic-index-acceptance");
 });
 
-test("W4 an address that never answers times out at 30 seconds", deployedOnly, async () => {
+// Accepted deviation from Q2 (05-acceptance.md, Findings, 2026-12-06): Node's fetch gives up on a silent host
+// at its own 10-second connect limit and the consult reports it as unreachable, not as a time-out.
+test("W4 a host that never answers is given up on within 35 seconds with a named reason", deployedOnly, async () => {
   // A local port that accepts connections and never answers: the kernel completes the connection
   // even while spawnSync blocks this process, so the consult waits until its own time limit.
   const silent = createServer(() => {});
@@ -225,8 +227,9 @@ test("W4 an address that never answers times out at 30 seconds", deployedOnly, a
   try {
     const url = `https://127.0.0.1:${silent.address().port}/snapshot.json`;
     const { json, ms } = consult(scratch({ config: { source: { url } } }), { offline: false });
-    assert.equal(json.reason, "the read timed out after 30 seconds");
-    assert.ok(ms >= 29_000 && ms < 35_000, `${Math.round(ms)} ms`);
+    assert.equal(json.status, "not-consulted");
+    assert.match(json.reason, /^(the read timed out after 30 seconds|the catalog host is unreachable \(UND_ERR_CONNECT_TIMEOUT\))$/);
+    assert.ok(ms < 35_000, `${Math.round(ms)} ms`);
   } finally {
     silent.close();
   }
