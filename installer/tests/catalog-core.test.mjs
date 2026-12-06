@@ -140,3 +140,17 @@ test("config refuses credentials in a URL", () => {
     assert.ok(!result.reason.includes("secret"));
   }
 });
+
+// Task 20: sunset dates
+
+test("a past sunset is retired", () => {
+  assert.equal(isActive(entry({ sunset: "2026-01-31" }), TODAY), false);
+});
+
+test("a sunset of today is retired", () => {
+  assert.equal(isActive(entry({ sunset: TODAY }), TODAY), false);
+});
+
+test("a future sunset stays active", () => {
+  assert.equal(isActive(entry({ sunset: "2027-06-30" }), TODAY), true);
+});

@@ -175,13 +175,14 @@ export function matchEntry(entry, context) {
 }
 
 /**
- * Tells whether an entry guides the architect (B12). Task 20 adds the sunset date.
+ * Tells whether an entry guides the architect: active, and not past its sunset date (B12, B13).
  * @param {object} entry
  * @param {string} today - Today's date as YYYY-MM-DD (UTC).
  * @returns {boolean}
  */
 export function isActive(entry, today) {
-  return (entry.status ?? "active") === "active";
+  if ((entry.status ?? "active") !== "active") return false;
+  return !(typeof entry.sunset === "string" && entry.sunset <= today);
 }
 
 /** Orders entries strongest first, then by id (Q5). */

@@ -102,6 +102,7 @@ Work through the needs from step 2's infrastructure scan and step 3's components
 Consider an entry for exactly the needs its concerns name. For an entry with no concerns, or only `other`, read its title and summary to decide which need it bears on, if any, and mark that match "by summary" in the record.
 
 - An entry marked `fit-unconfirmed` applies at its full strength: say that its fit is unconfirmed, name the unset dimensions, and carry the mark into the record.
+- When an entry has a `sunset` date, tell the user the date along with the entry.
 
 ### What each strength decides
 

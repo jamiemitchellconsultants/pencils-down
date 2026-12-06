@@ -167,3 +167,9 @@ test("skill uses one revision per run", () => {
 test("skill reports ignored keys and context gaps", () => {
   has(part("### Consulting"), "If `ignoredConfigKeys` is not empty, name those keys to the user once", "`unsetDimensions`", "`unknownContext`", "Never edit `.pencils-down/catalog.json` yourself");
 });
+
+// Task 20: sunset dates
+
+test("skill shows a future sunset", () => {
+  has(part("### Matching entries to needs"), "When an entry has a `sunset` date, tell the user the date");
+});
