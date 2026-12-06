@@ -248,7 +248,8 @@ export function consultSnapshot({ snapshot, config, ignoredKeys = [], today, rel
 }
 
 /**
- * Turns the text of a snapshot into the consult result. Task 9 adds the contract check.
+ * Turns the text of a snapshot into the consult result, refusing it whole when it is not JSON,
+ * has an unsupported contract major, has too many entries or fails the check (B29, B30, B33).
  * @param {string} text - The snapshot's text.
  * @param {object} options - As for consultSnapshot, without `snapshot`.
  * @returns {ConsultResult}
@@ -260,7 +261,28 @@ export function consultText(text, options) {
   } catch {
     return notConsulted("the snapshot is not valid JSON");
   }
-  if (!isObject(snapshot) || !Array.isArray(snapshot.entries)) return notConsulted("the snapshot is not a JSON object with entries");
+  if (!isObject(snapshot)) return notConsulted("the snapshot is not a JSON object");
+  const revision = typeof snapshot.revision === "string" ? snapshot.revision : null;
+  const major = contractMajor(snapshot);
+  if (major !== SUPPORTED_MAJOR) {
+    const version = typeof snapshot.contractVersion === "string" ? snapshot.contractVersion : "(none)";
+    return notConsulted(
+      `the snapshot uses contract version ${version}, and this consult supports major version ${SUPPORTED_MAJOR}`,
+      { revision },
+    );
+  }
+  const count = Array.isArray(snapshot.entries) ? snapshot.entries.length : 0;
+  if (count > MAX_ENTRIES) {
+    return notConsulted(`the snapshot is too large: ${count} entries, over the limit of ${MAX_ENTRIES}`, { revision });
+  }
+  const { errors } = checkSnapshot(snapshot);
+  if (errors.length > 0) {
+    return notConsulted(`the snapshot does not meet the contract: ${errors.length} errors`, {
+      revision,
+      contact: typeof snapshot.contact === "string" ? snapshot.contact : null,
+      errors: errors.slice(0, 5),
+    });
+  }
   return consultSnapshot({ snapshot, ...options });
 }
 

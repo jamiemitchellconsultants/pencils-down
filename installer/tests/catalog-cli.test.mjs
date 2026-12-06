@@ -80,3 +80,63 @@ test("existing subcommands still return synchronously", () => {
   const code = main(["nope"], { gh: null, out: () => {} });
   assert.equal(code, 1);
 });
+
+// Task 9: the consult applies the check
+
+test("consult refuses an unsupported major and names both versions", async () => {
+  const { json } = await consult(snapshot([entry()], { contractVersion: "2.0.0" }));
+  assert.equal(json.status, "not-consulted");
+  assert.equal(json.reason, "the snapshot uses contract version 2.0.0, and this consult supports major version 1");
+  assert.equal(json.revision, "rev-1");
+});
+
+test("consult refuses a snapshot that fails the check", async () => {
+  const bad = Array.from({ length: 7 }, (_, i) => entry({ id: `E${i}`, link: `http://x.test/${i}` }));
+  const { json } = await consult(snapshot(bad));
+  assert.equal(json.status, "not-consulted");
+  assert.equal(json.reason, "the snapshot does not meet the contract: 7 errors");
+  assert.equal(json.errors.length, 5);
+  assert.deepEqual(json.errors[0], { entry: "E0", field: "link", message: "must match ^https://[^/\\s]+(/\\S*)?$" });
+  assert.equal(json.contact, "catalog@example.test");
+  assert.equal(json.revision, "rev-1");
+  assert.equal(json.snapshotFile, undefined);
+});
+
+test("consult accepts a later minor", async () => {
+  const { json } = await consult(snapshot([entry({ futureField: true })], { contractVersion: "1.4.0", futureTop: {} }));
+  assert.equal(json.status, "consulted");
+});
+
+test("consult refuses more than 1000 entries", async () => {
+  const many = Array.from({ length: 1001 }, (_, i) => entry({ id: `E${i}` }));
+  const { json } = await consult(snapshot(many));
+  assert.equal(json.reason, "the snapshot is too large: 1001 entries, over the limit of 1000");
+});
+
+const thousand = () =>
+  snapshot(
+    Array.from({ length: 1000 }, (_, i) =>
+      entry({
+        id: `E${String(i).padStart(4, "0")}`,
+        title: `Entry ${i} with a realistic title`,
+        summary: "A one-line summary of the length a catalog maintainer would write.",
+        link: `https://catalog.example.test/rev-1/entries/E${i}`,
+        applicability: ["workload-type:online"],
+        agentConsiderations: ["One consideration.", "Another consideration that is a little longer than the first."],
+      }),
+    ),
+  );
+
+test("consult lists 1000 entries within the size budget", async () => {
+  const { output, json } = await consult(thousand(), { ...PATH_CONFIG, context: { "workload-type": "online" } });
+  assert.equal(json.entries.length, 1000);
+  assert.ok(Buffer.byteLength(output) <= 250 * 1024, `${Buffer.byteLength(output)} bytes`);
+});
+
+test("consult of 1000 entries takes under 2 seconds", async () => {
+  const cwd = repoWith({ config: PATH_CONFIG, files: { "catalog/snapshot.json": thousand() } });
+  const started = performance.now();
+  const { json } = await runCatalog(["consult"], { cwd, io: fakeIo() });
+  assert.equal(json.status, "consulted");
+  assert.ok(performance.now() - started < 2000);
+});
