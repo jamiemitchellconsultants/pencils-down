@@ -27,7 +27,7 @@ In these scenarios, "the architect" means an agent running the feature-architect
 
 **B5 (P1): A private snapshot.** Given a `CatalogConfig` whose source is an https URL or a GitHub release, and whose token source names an environment variable or a command that prints a token When the architect consults the catalog Then the token is sent only to the configured host (for a GitHub release, the GitHub API host), and not to any other host a redirect points at And the token appears in no output, artefact, ADR or commit.
 
-**B47 (P1): A snapshot in a GitHub release.** Given a `CatalogConfig` whose source is a GitHub release: a repository, an asset name, either the latest release or a named release, and optionally the https address of a GitHub Enterprise API When the architect runs the architect phase Then it asks `GitHub` for that release (the latest being the newest release that is neither a draft nor a prerelease), finds the asset by its name and downloads it And behaves as B3 does, also telling the user the release's tag.
+**B47 (P1): A snapshot in a GitHub release.** Given a `CatalogConfig` whose source is a GitHub release: a repository, an asset name, either the latest release or a named release, and optionally the https address of a GitHub Enterprise API When the architect runs the architect phase Then it asks `GitHub` for that release (the latest being the release `GitHub` marks as latest, which a maintainer may set by hand), finds the asset by its name and downloads it And behaves as B3 does, also telling the user the release's tag.
 
 **B6 (P1): An invalid config.** Given a `CatalogConfig` that is not valid JSON, has no source, or names a source that is not one of a relative path, an https URL, or a GitHub release with a repository and an asset name (and, if it gives an API address, an https one) When the architect runs the architect phase Then it tells the user the config is invalid and why And records "Catalog not consulted" with the reason And carries on as it would with no catalog.
 
@@ -35,13 +35,15 @@ In these scenarios, "the architect" means an agent running the feature-architect
 
 **B8 (P2): Unset context dimensions are reported.** Given a `CatalogConfig` whose `RepoContext` leaves unset a dimension that at least one applicable entry is tagged with When the architect writes the record Then the record lists each such dimension with the values the catalog's applicability vocabulary offers for it And the architect does not change the `CatalogConfig` itself.
 
-**B9 (P2): Unknown context values are reported.** Given a `RepoContext` that sets a dimension or a value the catalog's applicability vocabulary does not list When the architect consults the catalog Then it names each unknown dimension or value to the user and in the record And still matches entries against the value as written.
+**B9 (P2): Unknown context values are reported.** Given a `RepoContext` that sets a dimension or a value the catalog's applicability vocabulary does not list When the architect consults the catalog Then it names each unknown dimension or value to the user and in the record, taking each value of a list on its own And still matches entries against the values as written.
 
 ### Outcome 3: Guidance is followed, or the departure is recorded
 
 #### Which entries apply
 
-**B10 (P1): Matching applicability.** Given a `CatalogEntry` with applicability tags and a `RepoContext` When the consult lists the applicable entries Then the entry applies when, for every dimension it is tagged with, the repo's value for that dimension is one of the entry's values for it And an entry with no applicability tags applies to every repo And an entry tagged with a dimension the repo sets to some other value does not apply.
+**B10 (P1): Matching applicability.** Given a `CatalogEntry` with applicability tags and a `RepoContext` that sets each dimension to one value or a list of values When the consult lists the applicable entries Then the entry applies when, for every dimension it is tagged with, at least one of the repo's values for that dimension is one of the entry's values for it And a single value counts as a list of one And an entry with no applicability tags applies to every repo And an entry tagged with a dimension for which none of the repo's values is one of its values does not apply.
+
+**B48 (P2): Partial fit is marked.** Given a `RepoContext` that sets a dimension to several values, and an applicable entry whose values for that dimension include only some of them When the consult lists the applicable entries Then the entry applies, marked "fit partial" with the dimension and the repo values it matched named And the architect weighs it against the feature's needs at its full strength, says which part of the repo it fits, and carries the mark into the record.
 
 **B11 (P1): Unset dimensions do not exclude.** Given a `CatalogEntry` tagged with a dimension that the `RepoContext` leaves unset When the consult lists the applicable entries Then the entry applies, marked "fit unconfirmed" with the unset dimension named And the architect treats it at its full strength, says that its fit is unconfirmed, and carries the mark into the record.
 
@@ -103,7 +105,7 @@ For each need, entries are split by stance. Required, preferred and permitted en
 
 #### Running the phase again
 
-**B34 (P1): A later revision.** Given an architecture whose record cites one catalog revision, and a catalog now at a later revision When the architect phase runs again, for review feedback or an amendment Then it consults the later revision and updates the record to it And names each cited entry whose strength or status has changed since the earlier revision, and each cited entry the later revision no longer holds And revisits only the needs those entries decided.
+**B34 (P1): A later revision.** Given an architecture whose record cites one catalog revision, and a catalog now at a later revision When the architect phase runs again, for review feedback or an amendment Then it consults the later revision and updates the record to it And names each cited entry whose strength or status has changed since the earlier revision, each cited entry whose sunset date has passed since then (as now retired), and each cited entry the later revision no longer holds And revisits only the needs those entries decided.
 
 **B46 (P1): One revision per run.** Given a `CatalogConfig` whose source always serves the catalog's latest snapshot When the architect runs the architect phase Then it reads the snapshot once, and every proposal, question, ADR and row of the record in that run uses that one revision.
 
@@ -111,7 +113,7 @@ For each need, entries are split by stance. Required, preferred and permitted en
 
 **B35 (P1): The record's header.** Given a consulted catalog When the architect writes `03-architecture.md` (or the Architect section of `feature.md` in lite mode) Then it includes a `CatalogGuidanceRecord` that names the catalog, the contract version, the catalog revision, the source as configured (for a GitHub release, also the release tag it resolved to), and how many entries applied And the source never includes a token.
 
-**B36 (P1): The record's table.** Given a consulted catalog When the architect writes the record Then it has one row per need and applicable entry matched to it, giving the need, the entry id linked by the entry's link at the revision, the strength, the `GuidanceOutcome`, the reason for any departure (an ADR link, a baseline line, or where the choice is built), and any match marks ("by summary", "fit unconfirmed") And it has one row with the outcome "no guidance" for each need that no entry matched.
+**B36 (P1): The record's table.** Given a consulted catalog When the architect writes the record Then it has one row per need and applicable entry matched to it, giving the need, the entry id linked by the entry's link at the revision, the strength, the entry's sunset date where it has one, the `GuidanceOutcome`, the reason for any departure (an ADR link, a baseline line, or where the choice is built), and any match marks ("by summary", "fit unconfirmed", "fit partial") And it has one row with the outcome "no guidance" for each need that no entry matched.
 
 **B37 (P1): Followed means the stance was respected.** Given a need with applicable entries When the architect sets each row's `GuidanceOutcome` Then a required, preferred or permitted entry that was used is followed, and one that was not used is departed (or, for permitted, left out of the table) And a discouraged or prohibited entry that was not used is followed, and one that was used is departed.
 
@@ -217,6 +219,10 @@ The contract follows semantic versioning. A reader ignores fields it does not kn
 | U23 | Will repos name a fixed catalog release or always the latest? | Always the latest. The record's revision is what pins a feature's guidance (B35); one run reads one revision (B46); a re-run reports what changed since the cited revision (B34, raised to P1). | User |
 | U24 | How does a repo reach the latest snapshot of a catalog kept in a private `GitHub` repository's releases? | `GitHub` refuses a private "latest release" download URL even with a token, so the consult uses the releases API to find and download the named asset (B47). Raised by the architect as pushback; the feature owner chose this over asking the provider to commit the snapshot to a fixed file. | User |
 | U25 | Is a GitHub release source within the vision? | Yes. It is still one snapshot file with an optional token for private hosting, as the vision's scope says; `GitHub` is a host, not a catalog provider, so no provider name ships. The vision's out-of-scope "HTTP API" is a catalog's own query API (describe, applicable, search), which stays in #56. | Analyst's call |
+| U26 | How does an entry match a repo that sets a dimension to several values? | Any value matches: the entry applies when at least one of the repo's values for each tagged dimension is one of its values (B10). A single value is a list of one. This follows U2: missing a prohibited entry costs more than an extra one. Raised by feature-analyze before the dev plan. | User |
+| U27 | Should a match on only some of a repo's values be visible? | Yes, as the "fit partial" mark (B48), so a feature touching only one part of a repo can see that an entry fits another part. | Analyst's call |
+| U28 | Where does a followed entry's sunset date appear, and does a passed sunset count on a re-run? | In its own column of the record's table (B36); a cited entry whose sunset has passed is named as now retired on a re-run (B34). No status column is needed, because every cited entry is active at the cited revision (B12). | User |
+| U29 | Which release is "latest" for a `GitHub` release source? | The one `GitHub` marks as latest, which a maintainer may set by hand (B47), rather than the newest by date. | User |
 
 ## Terms
 
