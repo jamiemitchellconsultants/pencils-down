@@ -167,30 +167,37 @@ Results are filled in as each walkthrough is run. "Walk" is the walkthrough resu
 
 | Ids | Walkthrough | Local walk | Local exec | Deployed walk | Deployed exec | Date | Walked by |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| B1, B2 | W1 | PASS | PASS | | | 2026-12-06 | James (steps 1–3); Claude (step 4, architect run) |
-| B3, B6, B7 | W2 | PASS | PASS | | | 2026-12-06 | James |
-| B8 to B13, B48 | W3 | PASS | PASS | | | 2026-12-06 | James |
-| B4, B5, B28, B47 | W4 | PASS (step 7 by accepted deviation, see Findings) | not run (deployed only) | | | 2026-12-06 | James |
-| B29 to B33 | W5 | PASS | PASS | | | 2026-12-06 | James |
-| B40 to B45 | W6 | PASS (steps 2–6; steps 1 and 7 run deployed) | PASS (4 local tests; the B44 validator test passes with network) | | | 2026-12-06 | James |
-| B11, B14 to B27, B35 to B38, B46, B48 | W7 | PASS (record checker, run by James) | PASS (recorded run w7-local) | | | 2026-12-06 | Claude (architect run); James (checked) |
-| B28, B39 | W8 | PASS (retry offered; carried on; record checker run by James) | PASS (recorded run w8-local) | | | 2026-12-06 | Claude (architect run); James (user and checked) |
-| B34 | W9 | PASS (record checker, run by James) | PASS (recorded run w9-local) | | | 2026-12-06 | Claude (architect re-run); James (checked) |
+| B1, B2 | W1 | PASS | PASS | PASS | PASS | 2026-12-06 | Local: James (steps 1–3), Claude (step 4). Deployed: Claude |
+| B3, B6, B7 | W2 | PASS | PASS | PASS | PASS | 2026-12-06 | Local: James. Deployed: Claude |
+| B8 to B13, B48 | W3 | PASS | PASS | PASS | PASS | 2026-12-06 | Local: James. Deployed: Claude |
+| B4, B5, B28, B47 | W4 | PASS (step 7 by accepted deviation, see Findings) | not run (deployed only) | PASS (step 7 by accepted deviation; read revision 2 from release r2) | PASS (7 tests) | 2026-12-06 | Local: James. Deployed: Claude |
+| B29 to B33 | W5 | PASS | PASS | PASS | PASS | 2026-12-06 | Local: James. Deployed: Claude |
+| B40 to B45 | W6 | PASS (steps 2–6; steps 1 and 7 run deployed) | PASS (4 local tests; the B44 validator test passes with network) | PASS (steps 1–7, check run through npx at the contract tags) | PASS (7 tests) | 2026-12-06 | Local: James. Deployed: Claude |
+| B11, B14 to B27, B35 to B38, B46, B48 | W7 | PASS (record checker, run by James) | PASS (recorded run w7-local) | PASS (record checker) | PASS | 2026-12-06 | Local: Claude (architect run), James (checked). Deployed: Claude |
+| B28, B39 | W8 | PASS (retry offered; carried on; record checker run by James) | PASS (recorded run w8-local) | PASS (record checker) | PASS | 2026-12-06 | Local: Claude (architect run), James (user and checked). Deployed: Claude |
+| B34 | W9 | PASS (record checker, run by James) | PASS (recorded run w9-local) | PASS (record checker) | PASS | 2026-12-06 | Local: Claude (architect re-run), James (checked). Deployed: Claude |
 
 ### Quality attributes
 
 | Id | Check | Local | Deployed | Date | Run by |
 | --- | --- | --- | --- | --- | --- |
-| Q1 | Executable | PASS | | 2026-12-06 | Claude, approved by James |
-| Q2 | Executable | PASS by accepted deviation: 1,000 entries well under 2 s (W3.7); a silent host is given up on at 10 s and reported as unreachable, not as a time-out (W4.7) | | 2026-12-06 | James |
-| Q3 | Executable | PASS | | 2026-12-06 | James (walkthrough), Claude (executable, approved by James) |
-| Q4 | Executable | PASS (W4.3: the real token is in no output, saved snapshot or file) | | 2026-12-06 | James |
-| Q5 | Executable | PASS | | 2026-12-06 | James (walkthrough), Claude (executable, approved by James) |
-| Q6 | Inspection | PASS: macOS 26.6.2, Node 26.7.0, Claude Code (Opus 5.5) on James's Mac; CI Linux and Node 20 to be recorded from the pull request's run | | 2026-12-06 | James |
-| Q7 | Executable | | | | |
+| Q1 | Executable | PASS | PASS | 2026-12-06 | Claude, approved by James |
+| Q2 | Executable | PASS by accepted deviation: 1,000 entries well under 2 s (W3.7); a silent host is given up on at 10 s and reported as unreachable, not as a time-out (W4.7) | PASS by the same accepted deviation | 2026-12-06 | Local: James. Deployed: Claude |
+| Q3 | Executable | PASS | PASS (228,291 bytes, 64 ms for 1,000 entries) | 2026-12-06 | James (walkthrough), Claude (executable, approved by James) |
+| Q4 | Executable | PASS (W4.3: the real token is in no output, saved snapshot or file) | PASS | 2026-12-06 | Local: James. Deployed: Claude |
+| Q5 | Executable | PASS | PASS | 2026-12-06 | James (walkthrough), Claude (executable, approved by James) |
+| Q6 | Inspection | PASS: macOS 26.6.2, Node 26.7.0, Claude Code (Opus 5.5) on James's Mac; CI Linux and Node 20 to be recorded from the pull request's run | PASS: the published kit on the same Mac; the published check through npx | 2026-12-06 | Local: James. Deployed: Claude |
+| Q7 | Executable | not applicable (needs the published tags) | PASS (catalog-contract-v1.0.0 and catalog-contract-v1 give the same verdict) | 2026-12-06 | Claude |
 
 ### Findings
 
 | Date | Walkthrough | Finding | Raised |
 | --- | --- | --- | --- |
 | 2026-12-06 | W4 step 7, local build | A host that accepts the connection but never answers is given up on after 10 seconds with "the catalog host is unreachable (UND_ERR_CONNECT_TIMEOUT)". Node's fetch has its own 10-second connect limit, which fires before the consult's 30-second limit. B28 and Q2 expect it to be reported as a time-out. | Raised as pushback to the build (#54), then withdrawn: the feature owner accepted the behaviour, since the wait is bounded and the reason is named. W4 step 7 and its test now expect a named failure within 35 seconds. |
+
+### Deployed environment notes
+
+- Run on 2026-12-06 by Claude at James's request, without stopping between walkthroughs. The kit was installed with `npx` from the installer pin `4f711ad`, and the provider check ran through `npx` at the contract tags; the pinned kit's feature-architect skill and catalog scripts are byte-identical to the working tree's.
+- The full executable suite ran with `CATALOG_ACCEPTANCE=deployed`: 34 of 34 pass, including the network-only tests for W4, W6's published URLs and tags, and the B44 validator.
+- W7 to W9 used scratch repos built from the published kit. Every consult and `catalog get` was run there and gave the same output as in the local build, so the deployed records carry the local runs' decisions; the record checker passes each one.
+- By the deployed run, release r2 was the latest, so W4 read revision 2.
