@@ -160,3 +160,73 @@ test("the token never appears in output or reasons", async () => {
     assert.ok(!output.includes(SECRET));
   }
 });
+
+// Task 12: GitHub release sources
+
+const release = (assets = [{ name: "catalog-snapshot.json", url: ASSET_API }], tag = "index-a1") => () => json({ tag_name: tag, assets });
+const releaseSource = (extra = {}) => ({ githubRelease: { repo: "example-org/example-catalog", asset: "catalog-snapshot.json", ...extra } });
+
+test("reads the latest release asset", async () => {
+  const io = fakeIo({
+    fetch: routes({ [RELEASE]: release(), [ASSET_API]: () => redirect(ASSET_CDN), [ASSET_CDN]: () => json(snapshot()) }),
+  });
+  const result = await readSnapshot(configOf({ source: releaseSource() }), { cwd: repoWith(), io });
+  assert.equal(result.ok, true);
+  assert.equal(result.releaseTag, "index-a1");
+  assert.equal(io.calls[0].headers.Accept, "application/vnd.github+json");
+  assert.equal(io.calls[1].headers.Accept, "application/octet-stream");
+});
+
+test("reads a named release", async () => {
+  const tagged = `${API}/repos/example-org/example-catalog/releases/tags/index-a0`;
+  const io = fakeIo({ fetch: routes({ [tagged]: release(undefined, "index-a0"), [ASSET_API]: () => json(snapshot()) }) });
+  const result = await readSnapshot(configOf({ source: releaseSource({ release: "index-a0" }) }), { cwd: repoWith(), io });
+  assert.equal(result.releaseTag, "index-a0");
+});
+
+test("uses a GitHub Enterprise API", async () => {
+  const ghe = "https://ghe.example.test/api/v3";
+  const asset = `${ghe}/repos/example-org/example-catalog/releases/assets/7`;
+  const io = fakeIo({
+    fetch: routes({
+      [`${ghe}/repos/example-org/example-catalog/releases/latest`]: release([{ name: "catalog-snapshot.json", url: asset }]),
+      [asset]: () => json(snapshot()),
+    }),
+  });
+  const result = await readSnapshot(configOf({ source: releaseSource({ api: `${ghe}/` }) }), { cwd: repoWith(), io });
+  assert.equal(result.ok, true);
+});
+
+test("names a missing release", async () => {
+  const result = await readSnapshot(configOf({ source: releaseSource() }), { cwd: repoWith(), io: fakeIo({ fetch: routes({}) }) });
+  assert.equal(result.reason, "no such release: latest in example-org/example-catalog");
+});
+
+test("names a missing asset and lists the others", async () => {
+  const io = fakeIo({ fetch: routes({ [RELEASE]: release([{ name: "semantic-index.json", url: ASSET_API }]) }) });
+  const result = await readSnapshot(configOf({ source: releaseSource() }), { cwd: repoWith(), io });
+  assert.equal(result.reason, "no such asset: catalog-snapshot.json in release index-a1 (assets: semantic-index.json)");
+});
+
+test("sends the token to the API host only", async () => {
+  const config = configOf({ source: releaseSource(), token: { env: "CATALOG_TOKEN" } });
+  const io = fakeIo({
+    env: { CATALOG_TOKEN: SECRET },
+    fetch: routes({ [RELEASE]: release(), [ASSET_API]: () => redirect(ASSET_CDN), [ASSET_CDN]: () => json(snapshot()) }),
+  });
+  await readSnapshot(config, { cwd: repoWith(), io });
+  assert.deepEqual(
+    io.calls.map((c) => [new URL(c.url).host, c.headers.Authorization !== undefined]),
+    [["api.github.com", true], ["api.github.com", true], ["downloads.example.test", false]],
+  );
+});
+
+test("the release tag reaches the consult output", async () => {
+  const io = fakeIo({ fetch: routes({ [RELEASE]: release(), [ASSET_API]: () => json(snapshot()) }) });
+  const { json: out } = await runCatalog(["consult"], { cwd: repoWith({ config: { source: releaseSource() } }), io });
+  assert.equal(out.status, "consulted");
+  assert.equal(out.catalog.releaseTag, "index-a1");
+  assert.deepEqual(out.catalog.source, {
+    githubRelease: { repo: "example-org/example-catalog", asset: "catalog-snapshot.json", release: "latest", api: API },
+  });
+});

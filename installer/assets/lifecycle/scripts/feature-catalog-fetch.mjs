@@ -143,6 +143,25 @@ async function readUrl(url, { token, io, signal }) {
   return { text: await readBodyCapped(response, MAX_BYTES) };
 }
 
+async function readRelease(source, { token, io, signal }) {
+  const tokenHost = new URL(source.api).host;
+  const headers = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
+  const which = source.release === "latest" ? "releases/latest" : `releases/tags/${encodeURIComponent(source.release)}`;
+  const lookup = await fetchFollowing(`${source.api}/repos/${source.repo}/${which}`, { headers, token, tokenHost, io, signal });
+  if (lookup.status === 404) throw new ReadError(`no such release: ${source.release} in ${source.repo}`);
+  if (!lookup.ok) throw new ReadError(failureFor(lookup.status, `the release lookup for ${source.repo}`));
+  const release = JSON.parse(await readBodyCapped(lookup, MAX_BYTES));
+  const assets = Array.isArray(release.assets) ? release.assets : [];
+  const asset = assets.find((candidate) => candidate.name === source.asset);
+  if (!asset) {
+    const names = assets.map((candidate) => candidate.name).join(", ") || "none";
+    throw new ReadError(`no such asset: ${source.asset} in release ${release.tag_name} (assets: ${names})`);
+  }
+  const download = await fetchFollowing(asset.url, { headers: { ...headers, Accept: "application/octet-stream" }, token, tokenHost, io, signal });
+  if (!download.ok) throw new ReadError(failureFor(download.status, `the asset ${source.asset}`));
+  return { text: await readBodyCapped(download, MAX_BYTES), releaseTag: release.tag_name };
+}
+
 function reasonFor(error, io) {
   if (error instanceof ReadError) return error.message;
   if (error?.name === "TimeoutError" || error?.name === "AbortError") {
@@ -152,7 +171,7 @@ function reasonFor(error, io) {
 }
 
 /**
- * Reads the configured snapshot once. Task 12 adds the GitHub release source.
+ * Reads the configured snapshot once (B3, B4, B28, B47).
  * @param {CatalogConfig} config
  * @param {{cwd: string, io: CatalogIo}} options
  * @returns {Promise<{ok: true, text: string, releaseTag?: string} | {ok: false, reason: string}>}
@@ -160,11 +179,11 @@ function reasonFor(error, io) {
 export async function readSnapshot(config, { cwd, io }) {
   const { source } = config;
   if (source.kind === "path") return readPath(cwd, source.path);
-  if (source.kind !== "url") return { ok: false, reason: `${source.kind} sources are not supported yet` };
   const signal = AbortSignal.timeout(io.timeoutMs);
   try {
     const token = await resolveToken(config.token, io);
-    return { ok: true, ...(await readUrl(source.url, { token, io, signal })) };
+    const read = source.kind === "url" ? await readUrl(source.url, { token, io, signal }) : await readRelease(source, { token, io, signal });
+    return { ok: true, ...read };
   } catch (error) {
     return { ok: false, reason: reasonFor(error, io) };
   }
