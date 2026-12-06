@@ -222,6 +222,30 @@ function summarise(entry, match) {
   return summary;
 }
 
+const vocabularyValues = (vocabulary, dimension) =>
+  Array.isArray(vocabulary?.[dimension]) ? vocabulary[dimension] : [];
+
+function unsetDimensions(entries, vocabulary) {
+  const dimensions = new Set();
+  for (const entry of entries) {
+    for (const mark of entry.marks ?? []) if (mark.mark === "fit-unconfirmed") mark.dimensions.forEach((d) => dimensions.add(d));
+  }
+  return [...dimensions].sort().map((dimension) => ({ dimension, values: vocabularyValues(vocabulary, dimension) }));
+}
+
+function unknownContext(context, vocabulary) {
+  const unknown = [];
+  for (const dimension of Object.keys(context).sort()) {
+    if (!isObject(vocabulary) || !Object.hasOwn(vocabulary, dimension)) {
+      unknown.push({ dimension, value: null });
+      continue;
+    }
+    const known = vocabularyValues(vocabulary, dimension);
+    for (const value of context[dimension]) if (!known.includes(value)) unknown.push({ dimension, value });
+  }
+  return unknown;
+}
+
 /**
  * Builds the consult result from a snapshot that has passed the check.
  * @param {object} options
@@ -256,9 +280,9 @@ export function consultSnapshot({ snapshot, config, ignoredKeys = [], today, rel
     catalog,
     entries,
     proposed,
-    unsetDimensions: [],
-    unknownContext: [],
-    ignoredConfigKeys: [],
+    unsetDimensions: unsetDimensions(entries, snapshot.vocabulary),
+    unknownContext: unknownContext(config.context, snapshot.vocabulary),
+    ignoredConfigKeys: ignoredKeys,
   };
 }
 

@@ -161,3 +161,9 @@ test("skill compares a re-run with the cited revision", () => {
 test("skill uses one revision per run", () => {
   has(part("### Consulting"), "Use that one result, and the revision it names, for every proposal, question, ADR and record row in this run", "never run the consult again in the same run to read an entry");
 });
+
+// Task 19: ignored keys and context gaps
+
+test("skill reports ignored keys and context gaps", () => {
+  has(part("### Consulting"), "If `ignoredConfigKeys` is not empty, name those keys to the user once", "`unsetDimensions`", "`unknownContext`", "Never edit `.pencils-down/catalog.json` yourself");
+});

@@ -177,3 +177,23 @@ test("consult marks fit unconfirmed with the unset dimensions", async () => {
   });
   assert.deepEqual(json.entries[0].marks, [{ mark: "fit-unconfirmed", dimensions: ["hosting"] }]);
 });
+
+// Task 19: ignored keys, unset and unknown context
+
+test("consult lists ignored config keys", async () => {
+  const { json } = await consult(snapshot(), { ...PATH_CONFIG, strengthMap: {} });
+  assert.deepEqual(json.ignoredConfigKeys, ["strengthMap"]);
+});
+
+test("consult lists unset dimensions with their values", async () => {
+  const { json } = await consult(snapshot([entry({ applicability: ["hosting:cloud"] })]));
+  assert.deepEqual(json.unsetDimensions, [{ dimension: "hosting", values: ["cloud", "on-premises"] }]);
+});
+
+test("consult lists unknown dimensions and values one by one", async () => {
+  const { json } = await consult(snapshot(), { ...PATH_CONFIG, context: { "workload-type": ["online", "streaming"], region: "eu" } });
+  assert.deepEqual(json.unknownContext, [
+    { dimension: "region", value: null },
+    { dimension: "workload-type", value: "streaming" },
+  ]);
+});
