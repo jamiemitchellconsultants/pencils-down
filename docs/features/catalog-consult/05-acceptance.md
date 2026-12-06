@@ -169,7 +169,7 @@ Results are filled in as each walkthrough is run. "Walk" is the walkthrough resu
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | B1, B2 | W1 | PASS | PASS | | | 2026-12-06 | James (steps 1–3); Claude (step 4, architect run) |
 | B3, B6, B7 | W2 | PASS | PASS | | | 2026-12-06 | James |
-| B8 to B13, B48 | W3 | | | | | | |
+| B8 to B13, B48 | W3 | PASS | PASS | | | 2026-12-06 | James |
 | B4, B5, B28, B47 | W4 | | | | | | |
 | B29 to B33 | W5 | | | | | | |
 | B40 to B45 | W6 | | | | | | |
@@ -183,8 +183,8 @@ Results are filled in as each walkthrough is run. "Walk" is the walkthrough resu
 | --- | --- | --- | --- | --- | --- |
 | Q1 | Executable | PASS | | 2026-12-06 | Claude, approved by James |
 | Q2 | Executable | | | | |
-| Q3 | Executable | | | | |
+| Q3 | Executable | PASS | | 2026-12-06 | James (walkthrough), Claude (executable, approved by James) |
 | Q4 | Executable | | | | |
-| Q5 | Executable | | | | |
+| Q5 | Executable | PASS | | 2026-12-06 | James (walkthrough), Claude (executable, approved by James) |
 | Q6 | Inspection | | | | |
 | Q7 | Executable | | | | |
