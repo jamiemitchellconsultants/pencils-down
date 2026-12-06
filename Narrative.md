@@ -24,6 +24,7 @@ This document records what was asked, what was decided, why, and what followed.
 | [14](#entry-feat-site-add-a-pencils-down-homepage-deployed-to-github-pages) | 2026-12-03 | feat(site): add a Pencils Down homepage deployed to GitHub Pages | product | Publish a single static landing page from `site/` through a Pages workflow. |
 | [15](#entry-split-the-plugin-from-its-installer-for-the-claude-plugin-directory) | 2026-12-03 | Split the plugin from its installer for the Claude plugin directory | product | Split the repository into a Markdown-only plugin folder (`plugins/pencils-down/`) and an `installer/` that the `init-repo` skill runs with `npx` from GitHub at one pinned commit, anchored by an `installer-v<version>` tag. |
 | [16](#entry-po-vision-catalog-consult) | 2026-12-06 | [PO] Vision: Catalog consult | product | Pencils Down owns a versioned, provider-neutral catalog contract. It has five strengths (required, preferred, permitted, discouraged and prohibited), the entry fields a consult needs, and the describe, applicable and get operations. |
+| [17](#entry-docs-features-vision-draft-for-other-catalog-sources-56) | 2026-12-06 | docs(features): vision draft for other catalog sources (#56) | product | #56 goes after #49 and is best started once #49 has been used with a real catalog, so that real use drives what it adds. |
 
 ---
 
@@ -474,3 +475,29 @@ Rejected: pausing the phase for the domain authority on a prohibited choice, bec
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
 AI-Fingerprint: sha256:71a5d94b14fe
+
+---
+
+<a id="entry-docs-features-vision-draft-for-other-catalog-sources-56"></a>
+
+## Entry 17 — 2026-12-06 — docs(features): vision draft for other catalog sources (#56)
+
+*Kind: product. Status: accepted.*
+
+## Context
+
+The catalog work was split into two features: #49 (Catalog consult) delivers the minimum needed to work with architecture-catalog through a published snapshot, and a second feature covers every other way to reach a catalog and carries catalog guidance beyond the architect phase. #56 was created for that second feature, and the PO's draft needed a home in the repo for feature-po to start from.
+
+## Decision
+
+#56 goes after #49 and is best started once #49 has been used with a real catalog, so that real use drives what it adds. Its draft scope is command, HTTP and MCP bindings, a repo-side map from a provider's strength words to the canonical ones, search and "who should I ask" as additive contract versions, catalog use in feature-analyze, feature-dev and feature-po, and an init-repo option. The catalog stays optional, nothing provider-specific ships, and the #49 contract does not break.
+
+## Consequences
+
+feature-po on #56 starts from this draft rather than from nothing, and is free to steer it. #49's config and snapshot must keep working unchanged, which constrains every binding #56 adds.
+
+---
+
+AI-Fingerprint: sha256:e3388367d507
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
