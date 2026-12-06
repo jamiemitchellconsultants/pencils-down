@@ -98,7 +98,7 @@ Each walkthrough is run once in each environment. "Consult" means `node scripts/
 
 1. Open the contract document, schema and example at `catalog-contract-v1.0.0`. Expected: each answers 200, and the schema's `$id` is its own URL.
 2. Run `npx …#catalog-contract-v1 pencils-down-catalog-check` on the example. Expected: `check: 0 errors, 0 warnings`, exit 0.
-3. On a copy with a duplicate id, a strength `Preferred`, a concern `observability` and an alternative naming a missing id. Expected: exit 2, four errors, each naming its entry id and field.
+3. On a copy with a duplicate id, a strength "Preferred", a concern "observability" and an alternative naming a missing id. Expected: exit 2, four errors, each naming its entry id and field.
 4. On a copy with a prohibited entry that has no alternative and no concerns. Expected: exit 0, with warnings for each.
 5. On a missing file and on text that is not JSON. Expected: exit 1.
 6. Validate the example and the broken copy from step 3 with an independent JSON Schema draft 2020-12 validator (`npx ajv-cli`, run only with James's go-ahead). Expected: the example passes; the broken copy fails on strength and concern, and the duplicate id and missing alternative are not reported (they are check-only rules).
