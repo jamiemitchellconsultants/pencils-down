@@ -175,7 +175,7 @@ Results are filled in as each walkthrough is run. "Walk" is the walkthrough resu
 | B40 to B45 | W6 | PASS (steps 2–5; steps 1 and 7 run deployed; step 6 awaits the go-ahead for npx ajv-cli) | PASS (4 local tests) | | | 2026-12-06 | James |
 | B11, B14 to B27, B35 to B38, B46, B48 | W7 | PASS (record checker, run by James) | PASS (recorded run w7-local) | | | 2026-12-06 | Claude (architect run); James (checked) |
 | B28, B39 | W8 | PASS (retry offered; carried on; record checker run by James) | PASS (recorded run w8-local) | | | 2026-12-06 | Claude (architect run); James (user and checked) |
-| B34 | W9 | | | | | | |
+| B34 | W9 | PASS (record checker, run by James) | PASS (recorded run w9-local) | | | 2026-12-06 | Claude (architect re-run); James (checked) |
 
 ### Quality attributes
 
@@ -186,7 +186,7 @@ Results are filled in as each walkthrough is run. "Walk" is the walkthrough resu
 | Q3 | Executable | PASS | | 2026-12-06 | James (walkthrough), Claude (executable, approved by James) |
 | Q4 | Executable | PASS (W4.3: the real token is in no output, saved snapshot or file) | | 2026-12-06 | James |
 | Q5 | Executable | PASS | | 2026-12-06 | James (walkthrough), Claude (executable, approved by James) |
-| Q6 | Inspection | | | | |
+| Q6 | Inspection | PASS: macOS 26.6.2, Node 26.7.0, Claude Code (Opus 5.5) on James's Mac; CI Linux and Node 20 to be recorded from the pull request's run | | 2026-12-06 | James |
 | Q7 | Executable | | | | |
 
 ### Findings
