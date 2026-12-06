@@ -172,7 +172,7 @@ Results are filled in as each walkthrough is run. "Walk" is the walkthrough resu
 | B8 to B13, B48 | W3 | PASS | PASS | | | 2026-12-06 | James |
 | B4, B5, B28, B47 | W4 | PASS (step 7 by accepted deviation, see Findings) | not run (deployed only) | | | 2026-12-06 | James |
 | B29 to B33 | W5 | PASS | PASS | | | 2026-12-06 | James |
-| B40 to B45 | W6 | | | | | | |
+| B40 to B45 | W6 | PASS (steps 2–5; steps 1 and 7 run deployed; step 6 awaits the go-ahead for npx ajv-cli) | PASS (4 local tests) | | | 2026-12-06 | James |
 | B11, B14 to B27, B35 to B38, B46, B48 | W7 | | | | | | |
 | B28, B39 | W8 | | | | | | |
 | B34 | W9 | | | | | | |
