@@ -151,3 +151,13 @@ test("skill cites without copying", () => {
 test("skill writes not consulted with no table", () => {
   has(part("### The Catalog guidance subsection"), 'write "Catalog not consulted, because" followed by the reason, and no table');
 });
+
+// Task 18: re-runs
+
+test("skill compares a re-run with the cited revision", () => {
+  has(part("### Running the phase again"), "Name each cited entry whose strength or status has changed", "each whose sunset date has passed (as now retired)", "Revisit only the needs those entries decided");
+});
+
+test("skill uses one revision per run", () => {
+  has(part("### Consulting"), "Use that one result, and the revision it names, for every proposal, question, ADR and record row in this run", "never run the consult again in the same run to read an entry");
+});

@@ -74,7 +74,7 @@ A catalog is an organisation's list of patterns, technologies and standards, eac
 
 ### Consulting
 
-1. Run `node scripts/feature.mjs catalog consult` once, and read its JSON output.
+1. Run `node scripts/feature.mjs catalog consult` once, and read its JSON output. Use that one result, and the revision it names, for every proposal, question, ADR and record row in this run. To read an entry in full, run `node scripts/feature.mjs catalog get --id <id> --snapshot <snapshotFile>` with the `snapshotFile` from the consult output; never run the consult again in the same run to read an entry.
 2. If `status` is `consulted`, tell the user in one line the catalog's name, its revision and how many entries apply. For a GitHub release source, also give the release tag (`catalog.releaseTag`).
 3. If `status` is `nothing-applicable`, carry on as you would with no catalog, and record "No applicable entries" with the catalog's revision.
 4. If `status` is `not-consulted`, tell the user the `reason`. When the snapshot could not be read (the host was unreachable, the request was refused as unauthorised, the file, release or asset was missing, or the read timed out), offer to retry or to carry on without the catalog; on retry, run the consult again. When the snapshot does not meet the contract, also show the `errors` listed and the catalog's `contact`, so the user can report it. On carrying on, record "Catalog not consulted, because" followed by the reason, and work as you would with no catalog.
@@ -136,6 +136,10 @@ Put it in `03-architecture.md` under Deployment and runtime (in lite mode, in th
 - The outcome is followed when the entry's stance was respected: a required, preferred or permitted entry that was used, or a discouraged or prohibited entry that was not. It is departed otherwise.
 - Cite each entry by id, title, strength and link. Never copy its summary or agent considerations into the architecture or an ADR.
 - When nothing applied, write "No applicable entries" with the revision. When the catalog was not consulted, write "Catalog not consulted, because" followed by the reason, and no table.
+
+### Running the phase again
+
+When the phase runs again, for review feedback or an amendment, and the architecture already cites a catalog revision, consult again and compare. Name each cited entry whose strength or status has changed, each whose sunset date has passed (as now retired), and each the new revision no longer holds (`catalog get` reports `not-found`). Revisit only the needs those entries decided, and update the subsection to the new revision.
 
 ## Checkpoint
 
