@@ -8,6 +8,8 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { makeGh } from "./feature-gh.mjs";
+import { CONFIG_PATH, checkSnapshot, consultText, formatCheck, getEntry, notConsulted, parseConfig } from "./feature-catalog.mjs";
+import { makeCatalogIo, readSnapshot, saveSnapshot } from "./feature-catalog-fetch.mjs";
 import {
   FULL_ARTEFACTS,
   PHASES,
@@ -377,6 +379,68 @@ function checkFrontmatter(opts, { gh, out, cwd }) {
   return reasons.length > 0 ? 2 : 0;
 }
 
+const printJson = (out, value) => {
+  out(JSON.stringify(value));
+  return 0;
+};
+
+const isoDate = (date) => date.toISOString().slice(0, 10);
+
+// Consults the repo's catalog once and prints the result as JSON. Every outcome exits 0: the
+// consult is guidance, not a gate, so the skill reads `status`, not the exit code.
+async function catalogConsult({ out, cwd, io }) {
+  const configFile = join(cwd, CONFIG_PATH);
+  if (!existsSync(configFile)) return printJson(out, notConsulted(`there is no ${CONFIG_PATH}`));
+  const parsed = parseConfig(readFileSync(configFile, "utf8"));
+  if (!parsed.ok) return printJson(out, notConsulted(`${CONFIG_PATH} is invalid: ${parsed.reason}`));
+  const read = await readSnapshot(parsed.config, { cwd, io });
+  if (!read.ok) return printJson(out, notConsulted(read.reason));
+  const result = consultText(read.text, {
+    config: parsed.config,
+    ignoredKeys: parsed.ignoredKeys,
+    today: isoDate(io.now()),
+    releaseTag: read.releaseTag ?? null,
+  });
+  if (result.status !== "not-consulted") result.snapshotFile = saveSnapshot(read.text, result.catalog.revision, io);
+  return printJson(out, result);
+}
+
+function catalogGet(opts, { out }) {
+  need(opts, "id", "snapshot");
+  if (!existsSync(opts.snapshot)) throw new UsageError(`no saved snapshot at ${opts.snapshot}; run catalog consult first`);
+  const snapshot = JSON.parse(readFileSync(opts.snapshot, "utf8"));
+  const entry = getEntry(snapshot, opts.id);
+  if (!entry) return printJson(out, { status: "not-found", id: opts.id, revision: snapshot.revision });
+  return printJson(out, { status: "found", revision: snapshot.revision, entry });
+}
+
+/**
+ * Runs the contract check on a snapshot file and prints its findings.
+ * @returns {number} 0 when it passes, 2 when it has errors, 1 when the file cannot be read.
+ */
+export function runCatalogCheck(file, out) {
+  let snapshot;
+  try {
+    snapshot = JSON.parse(readFileSync(file, "utf8"));
+  } catch (error) {
+    out(`check: cannot read ${file}: ${error.code === "ENOENT" ? "no such file" : error.message}`);
+    return 1;
+  }
+  const result = checkSnapshot(snapshot);
+  for (const line of formatCheck(result)) out(line);
+  return result.errors.length > 0 ? 2 : 0;
+}
+
+function catalog(opts, { out, cwd, io }) {
+  if (opts.action === "consult") return catalogConsult({ out, cwd, io });
+  if (opts.action === "get") return catalogGet(opts, { out });
+  if (opts.action === "check") {
+    need(opts, "file");
+    return runCatalogCheck(resolve(cwd, opts.file), out);
+  }
+  throw new UsageError("catalog needs one of consult, get or check");
+}
+
 const COMMANDS = {
   start,
   status,
@@ -389,25 +453,33 @@ const COMMANDS = {
   tick,
   "clear-pushback": clearPushback,
   promote,
+  catalog,
 };
 
 export const SUBCOMMANDS = Object.keys(COMMANDS);
 
-export function main(argv, { gh, out = console.log, cwd = process.cwd() } = {}) {
+export function main(argv, { gh, out = console.log, cwd = process.cwd(), io = makeCatalogIo() } = {}) {
   const [name, ...rest] = argv;
   const command = Object.hasOwn(COMMANDS, name ?? "") ? COMMANDS[name] : undefined;
   if (!command) {
     out(`usage: feature.mjs <${SUBCOMMANDS.join("|")}> [options]`);
     return 1;
   }
-  try {
-    return command(parseOptions(rest), { gh, out, cwd });
-  } catch (error) {
+  const fail = (error) => {
     out(`feature ${name}: ${error.message}`);
     return 1;
+  };
+  try {
+    const opts = name === "catalog" ? { ...parseOptions(rest.slice(1)), action: rest[0] } : parseOptions(rest);
+    const result = command(opts, { gh, out, cwd, io });
+    return result instanceof Promise ? result.catch(fail) : result;
+  } catch (error) {
+    return fail(error);
   }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  process.exitCode = main(process.argv.slice(2), { gh: makeGh() });
+  Promise.resolve(main(process.argv.slice(2), { gh: makeGh() })).then((code) => {
+    process.exitCode = code;
+  });
 }

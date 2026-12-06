@@ -1,0 +1,176 @@
+{
+  "contractVersion": "1.0.0",
+  "name": "Example catalog",
+  "revision": "rev-2026-12-06",
+  "contact": "maintainers@catalog.example.test",
+  "vocabulary": {
+    "workload-type": [
+      "online",
+      "batch"
+    ],
+    "hosting": [
+      "cloud",
+      "on-premises"
+    ]
+  },
+  "entries": [
+    {
+      "id": "ID-001",
+      "title": "Managed sign-in",
+      "summary": "One line about managed sign-in.",
+      "kind": "technology",
+      "strength": "required",
+      "link": "https://catalog.example.test/rev-2026-12-06/entries/ID-001",
+      "applicability": [
+        "workload-type:online"
+      ],
+      "concerns": [
+        "identity"
+      ],
+      "domain": {
+        "name": "Identity",
+        "authority": "Identity design authority",
+        "contact": "identity@catalog.example.test"
+      },
+      "agentConsiderations": [
+        "Follow the Managed sign-in guide."
+      ]
+    },
+    {
+      "id": "ST-001",
+      "title": "Managed object storage",
+      "summary": "One line about managed object storage.",
+      "kind": "technology",
+      "strength": "preferred",
+      "link": "https://catalog.example.test/rev-2026-12-06/entries/ST-001",
+      "applicability": [],
+      "concerns": [
+        "storage"
+      ],
+      "domain": {
+        "name": "Data",
+        "authority": "Data design authority",
+        "contact": "data@catalog.example.test"
+      },
+      "agentConsiderations": [
+        "Follow the Managed object storage guide."
+      ],
+      "status": "active",
+      "sunset": "2030-12-31"
+    },
+    {
+      "id": "ST-002",
+      "title": "Self-hosted object storage",
+      "summary": "One line about self-hosted object storage.",
+      "kind": "technology",
+      "strength": "permitted",
+      "link": "https://catalog.example.test/rev-2026-12-06/entries/ST-002",
+      "applicability": [
+        "hosting:on-premises"
+      ],
+      "concerns": [
+        "storage"
+      ],
+      "domain": {
+        "name": "Data",
+        "authority": "Data design authority",
+        "contact": "data@catalog.example.test"
+      },
+      "agentConsiderations": [
+        "Follow the Self-hosted object storage guide."
+      ]
+    },
+    {
+      "id": "ST-003",
+      "title": "Network file shares",
+      "summary": "One line about network file shares.",
+      "kind": "technology",
+      "strength": "discouraged",
+      "link": "https://catalog.example.test/rev-2026-12-06/entries/ST-003",
+      "applicability": [],
+      "concerns": [
+        "storage"
+      ],
+      "domain": {
+        "name": "Data",
+        "authority": "Data design authority",
+        "contact": "data@catalog.example.test"
+      },
+      "agentConsiderations": [
+        "Follow the Network file shares guide."
+      ],
+      "alternatives": [
+        "ST-001"
+      ]
+    },
+    {
+      "id": "ID-002",
+      "title": "Shared service accounts",
+      "summary": "One line about shared service accounts.",
+      "kind": "technology",
+      "strength": "prohibited",
+      "link": "https://catalog.example.test/rev-2026-12-06/entries/ID-002",
+      "applicability": [],
+      "concerns": [
+        "identity",
+        "security"
+      ],
+      "domain": {
+        "name": "Identity",
+        "authority": "Identity design authority",
+        "contact": "identity@catalog.example.test"
+      },
+      "agentConsiderations": [
+        "Follow the Shared service accounts guide."
+      ],
+      "alternatives": [
+        "ID-001"
+      ]
+    },
+    {
+      "id": "ST-004",
+      "title": "Event-sourced storage",
+      "summary": "One line about event-sourced storage.",
+      "kind": "technology",
+      "strength": "permitted",
+      "link": "https://catalog.example.test/rev-2026-12-06/entries/ST-004",
+      "applicability": [],
+      "concerns": [
+        "storage"
+      ],
+      "domain": {
+        "name": "Data",
+        "authority": "Data design authority",
+        "contact": "data@catalog.example.test"
+      },
+      "agentConsiderations": [
+        "Follow the Event-sourced storage guide."
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "ID-003",
+      "title": "Basic authentication",
+      "summary": "One line about basic authentication.",
+      "kind": "technology",
+      "strength": "prohibited",
+      "link": "https://catalog.example.test/rev-2026-12-06/entries/ID-003",
+      "applicability": [],
+      "concerns": [
+        "identity"
+      ],
+      "domain": {
+        "name": "Identity",
+        "authority": "Identity design authority",
+        "contact": "identity@catalog.example.test"
+      },
+      "agentConsiderations": [
+        "Follow the Basic authentication guide."
+      ],
+      "status": "retired",
+      "alternatives": [
+        "ID-001"
+      ]
+    }
+  ]
+}
