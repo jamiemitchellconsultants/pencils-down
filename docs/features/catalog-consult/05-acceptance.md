@@ -101,7 +101,7 @@ Each walkthrough is run once in each environment. "Consult" means `node scripts/
 3. On a copy with a duplicate id, a strength "Preferred", a concern "observability" and an alternative naming a missing id. Expected: exit 2, four errors, each naming its entry id and field.
 4. On a copy with a prohibited entry that has no alternative and no concerns. Expected: exit 0, with warnings for each.
 5. On a missing file and on text that is not JSON. Expected: exit 1.
-6. Validate the example and the broken copy from step 3 with an independent JSON Schema draft 2020-12 validator (`npx ajv-cli`, run only with James's go-ahead). Expected: the example passes; the broken copy fails on strength and concern, and the duplicate id and missing alternative are not reported (they are check-only rules).
+6. Validate the example and the broken copy from step 3 with an independent JSON Schema draft 2020-12 validator (`npx ajv-cli@5.0.0`, approved by James on 2026-12-06). Expected: the example passes; the broken copy fails on strength and concern, and the duplicate id and missing alternative are not reported (they are check-only rules).
 7. Run the check at `catalog-contract-v1.0.0` and at `catalog-contract-v1` on the example. Expected: the same result (Q7).
 
 ### W7 — An architect run against the scenario catalog (B11, B14 to B27, B35 to B38, B46, B48)
@@ -156,7 +156,7 @@ These summaries are what James approves. The tests are in `installer/tests/catal
 | W3 context matching | Context values select the right entries; unset, unknown and partial context is reported; statuses and sunsets are applied; two runs agree; 1,000 entries fit in 250 KB and 2 s |
 | W4 remote sources (deployed only) | An https source and a private release are read; the token never appears; missing asset, missing token, no token and a host that never answers each give their named reason, the last within 35 seconds |
 | W5 refused snapshots | Wrong major, broken entries, too many entries and too large a file are refused whole; a later minor is accepted; nothing applicable is reported with the revision |
-| W6 provider contract | The published check passes the example, lists each error by entry and field for a broken copy, warns on missing recommended fields, and exits 1 for unreadable files; both contract tags agree |
+| W6 provider contract | The published check passes the example, lists each error by entry and field for a broken copy, warns on missing recommended fields, and exits 1 for unreadable files; both contract tags agree; an independent validator (ajv-cli 5.0.0) passes the example and fails the broken copy on exactly the schema's rules |
 | W7 to W9 record checker | `installer/tests/acceptance/check-architect-record.mjs` reads an architect run's `03-architecture.md` and ADRs and reports every expected result above that is missing. CI runs it on the recorded W7 to W9 runs committed under `installer/tests/fixtures/catalog-acceptance/runs/`, so the records stay checked |
 
 ## Results
@@ -172,7 +172,7 @@ Results are filled in as each walkthrough is run. "Walk" is the walkthrough resu
 | B8 to B13, B48 | W3 | PASS | PASS | | | 2026-12-06 | James |
 | B4, B5, B28, B47 | W4 | PASS (step 7 by accepted deviation, see Findings) | not run (deployed only) | | | 2026-12-06 | James |
 | B29 to B33 | W5 | PASS | PASS | | | 2026-12-06 | James |
-| B40 to B45 | W6 | PASS (steps 2–5; steps 1 and 7 run deployed; step 6 awaits the go-ahead for npx ajv-cli) | PASS (4 local tests) | | | 2026-12-06 | James |
+| B40 to B45 | W6 | PASS (steps 2–6; steps 1 and 7 run deployed) | PASS (4 local tests; the B44 validator test passes with network) | | | 2026-12-06 | James |
 | B11, B14 to B27, B35 to B38, B46, B48 | W7 | PASS (record checker, run by James) | PASS (recorded run w7-local) | | | 2026-12-06 | Claude (architect run); James (checked) |
 | B28, B39 | W8 | PASS (retry offered; carried on; record checker run by James) | PASS (recorded run w8-local) | | | 2026-12-06 | Claude (architect run); James (user and checked) |
 | B34 | W9 | PASS (record checker, run by James) | PASS (recorded run w9-local) | | | 2026-12-06 | Claude (architect re-run); James (checked) |

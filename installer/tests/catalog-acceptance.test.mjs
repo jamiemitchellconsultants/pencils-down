@@ -346,7 +346,20 @@ test("W6 the fixed and moving contract tags agree", deployedOnly, () => {
   assert.deepEqual(check(EXAMPLE, "catalog-contract-v1.0.0"), check(EXAMPLE, "catalog-contract-v1"));
 });
 
-test.todo("W6 an independent JSON Schema validator agrees with the schema rules (needs James's go-ahead to run npx ajv-cli)");
+test("W6 an independent JSON Schema validator agrees with the schema rules", deployedOnly, () => {
+  const schema = join(ROOT, "installer/assets/catalog-contract/1.0.0/catalog-snapshot.schema.json");
+  const ajv = (file) =>
+    spawnSync("npx", ["--yes", "ajv-cli@5.0.0", "validate", "--spec=draft2020", "--all-errors", "--errors=json", "-s", schema, "-d", file], { encoding: "utf8" });
+  assert.equal(ajv(EXAMPLE).status, 0, "the example is valid");
+  const example = JSON.parse(readFileSync(EXAMPLE, "utf8"));
+  const [a, b, c, d] = example.entries;
+  const broken = { ...example, entries: [{ ...a, strength: "Preferred" }, { ...b, concerns: ["observability"] }, { ...c, id: a.id }, { ...d, alternatives: ["NO-SUCH-ID"] }, ...example.entries.slice(4)] };
+  const result = ajv(fileWith(broken));
+  assert.equal(result.status, 1);
+  const output = result.stdout + result.stderr;
+  const errors = JSON.parse(output.slice(output.indexOf("[")));
+  assert.deepEqual(errors.map((error) => error.instancePath), ["/entries/0/strength", "/entries/1/concerns/0"], "only the schema rules; the duplicate id and missing alternative are check-only");
+});
 
 // W7 to W9 — recorded architect runs, checked by the record checker
 
