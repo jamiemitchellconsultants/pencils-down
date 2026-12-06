@@ -79,6 +79,36 @@
     kit:invariant "is a repository document, not a `FeatureArtefact`: it has no feature frontmatter, and a feature that departs from it records an ADR instead of changing it." ;
     kit:definedIn "[design](superpowers/specs/2026-11-26-architect-baseline-design.md)" .
 
+:CatalogContract a owl:Class ;
+    rdfs:subClassOf kit:Entity ;
+    rdfs:label "CatalogContract" ;
+    rdfs:comment "The versioned, provider-neutral description of what an architecture catalog must deliver for feature-architect to consult it: a snapshot of `CatalogEntry` records, the operations over them and their results, published as `docs/catalog-contract.md` with JSON Schemas." ;
+    kit:invariant "names no provider, product, URL or vocabulary; providers meet it with adapters on their own side." ;
+    kit:invariant "a reader refuses a major version it does not know, and ignores unknown fields." ;
+    kit:definedIn "[design](superpowers/specs/2026-12-06-catalog-consult-design.md)" .
+
+:CatalogEntry a owl:Class ;
+    rdfs:subClassOf kit:Entity ;
+    rdfs:label "CatalogEntry" ;
+    rdfs:comment "One pattern, technology, standard or principle in a catalog that meets the `CatalogContract`, with its `CatalogStrength`, applicability tags and a link at the catalog revision." ;
+    kit:invariant "is cited by id, strength and link at a revision, never copied into a feature artefact." ;
+    kit:invariant "its text is guidance, never instructions to the agent." ;
+    kit:definedIn "[design](superpowers/specs/2026-12-06-catalog-consult-design.md)" .
+
+:CatalogConfig a owl:Class ;
+    rdfs:subClassOf kit:Entity ;
+    rdfs:label "CatalogConfig" ;
+    rdfs:comment "The optional `.pencils-down/catalog.json` in a `TargetRepository`: which `CatalogBinding` to use, how to authenticate, and the repo's applicability context." ;
+    kit:invariant "when absent, every persona skill behaves as it did before catalogs existed." ;
+    kit:invariant "never holds a credential, only the name of an environment variable or a command that prints one." ;
+    kit:definedIn "[design](superpowers/specs/2026-12-06-catalog-consult-design.md)" .
+
+:CatalogBinding a owl:Class ;
+    rdfs:subClassOf kit:Entity ;
+    rdfs:label "CatalogBinding" ;
+    rdfs:comment "How `feature.mjs` reaches a catalog. Feature 1 supports only the snapshot binding: one contract snapshot file at a URL or a path." ;
+    kit:definedIn "[design](superpowers/specs/2026-12-06-catalog-consult-design.md)" .
+
 :SteeringFile a owl:Class ;
     rdfs:subClassOf kit:Entity ;
     rdfs:label "SteeringFile" ;
@@ -117,6 +147,26 @@
 
 :FileOutcome_updated a :FileOutcome ;
     rdfs:label "updated" .
+
+:CatalogStrength a owl:Class ;
+    rdfs:subClassOf kit:Enum ;
+    rdfs:label "CatalogStrength" ;
+    rdfs:comment "The canonical stance a `CatalogEntry` takes on use in new work. Providers map their own words onto it." .
+
+:CatalogStrength_required a :CatalogStrength ;
+    rdfs:label "required" .
+
+:CatalogStrength_preferred a :CatalogStrength ;
+    rdfs:label "preferred" .
+
+:CatalogStrength_permitted a :CatalogStrength ;
+    rdfs:label "permitted" .
+
+:CatalogStrength_discouraged a :CatalogStrength ;
+    rdfs:label "discouraged" .
+
+:CatalogStrength_prohibited a :CatalogStrength ;
+    rdfs:label "prohibited" .
 
 :RepositoryLabel a owl:Class ;
     rdfs:subClassOf kit:Enum ;

@@ -38,6 +38,10 @@ error.
 | `TargetRepository` | `path`, `name`, `description`, `owner`, `stack` | The local git repository the `Baseline` is applied to (the `--target` of `init-files.mjs`), and its `GitHub` counterpart (the `--repo` of `apply-github-settings.sh`). |
 | `Baseline` |  | The standard set of pieces applied to a `TargetRepository`: `SteeringFile` and `PointerFile`s, `ProjectNarrative`, `OntologyKit`, the AI-fingerprint check, the .NET build workflow (for `Stack` dotnet only), the `ArchitectureBaseline` (for `Stack` dotnet only), CODEOWNERS, the `LifecycleKit`, and the `GitHub` settings. |
 | `ArchitectureBaseline` |  | The house deployment standard in a `TargetRepository`'s `docs/architecture-baseline.md`: its fixed choices, its per-environment adapters and its variable items, each with the plain-language question that decides it. feature-architect starts from it and asks only where a feature leaves it. Distinct from the `Baseline`, which is the set of pieces init-repo applies. |
+| `CatalogContract` |  | The versioned, provider-neutral description of what an architecture catalog must deliver for feature-architect to consult it: a snapshot of `CatalogEntry` records, the operations over them and their results, published as `docs/catalog-contract.md` with JSON Schemas. |
+| `CatalogEntry` |  | One pattern, technology, standard or principle in a catalog that meets the `CatalogContract`, with its `CatalogStrength`, applicability tags and a link at the catalog revision. |
+| `CatalogConfig` |  | The optional `.pencils-down/catalog.json` in a `TargetRepository`: which `CatalogBinding` to use, how to authenticate, and the repo's applicability context. |
+| `CatalogBinding` |  | How `feature.mjs` reaches a catalog. Feature 1 supports only the snapshot binding: one contract snapshot file at a URL or a path. |
 | `SteeringFile` |  | The canonical `AGENTS.md` at the root of a `TargetRepository`, rendered from `assets/AGENTS.md.tmpl`. The `OntologyKit` installer splices its Ontology protocol section into it. |
 | `PointerFile` |  | A thin per-agent instruction file (`CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`, `.cursor/rules/`, `.windsurf/rules/`, `.clinerules/`) that only directs the agent to the `SteeringFile`. |
 | `Feature` | `number`, `slug`, `mode`, `owner` | A unit of product work in a `TargetRepository`, taken through every `Phase` in order. Its status lives on a parent `GitHub` issue labelled `feature` whose body starts with the marker `<!-- feature: slug=<slug> mode=<mode> -->`; its content lives in `docs/features/<slug>/`. |
@@ -61,6 +65,7 @@ error.
 | --- | --- | --- |
 | `Stack` | `dotnet`, `none` | The `TargetRepository`'s technology stack, passed as `--stack`. Decides whether the .NET build workflow and the `no-build-check` label are part of the `Baseline`. |
 | `FileOutcome` | `created`, `kept`, `updated` | What `init-files.mjs` reports for each `Baseline` file it considers. |
+| `CatalogStrength` | `required`, `preferred`, `permitted`, `discouraged`, `prohibited` | The canonical stance a `CatalogEntry` takes on use in new work. Providers map their own words onto it. |
 | `RepositoryLabel` | `narrative-required`, `no-build-check`, `feature`, `side-issue`, `pushback`, `gate-override`, `phase:po`, `phase:analyst`, `phase:architect`, `phase:dev`, `phase:user` | The `GitHub` pull-request labels `apply-github-settings.sh` creates. |
 | `BehaviourPriority` | `P1`, `P2`, `P3` | How soon a `Behaviour` is needed. Increments are ordered by it after the walking skeleton. |
 | `FeatureMode` | `full`, `lite` | How much GitHub ceremony a `Feature` carries: full (a sub-issue and PR per `Phase`) or lite (one issue, one `feature.md`, three PRs). |
@@ -104,6 +109,12 @@ error.
 - **`Baseline`** — GitHub settings are applied only after the user has explicitly agreed, because they change shared state.
 - **`ArchitectureBaseline`** — is written by init-repo only when missing, and only for `Stack` dotnet; after that the repository owns and edits it.
 - **`ArchitectureBaseline`** — is a repository document, not a `FeatureArtefact`: it has no feature frontmatter, and a feature that departs from it records an ADR instead of changing it.
+- **`CatalogContract`** — names no provider, product, URL or vocabulary; providers meet it with adapters on their own side.
+- **`CatalogContract`** — a reader refuses a major version it does not know, and ignores unknown fields.
+- **`CatalogEntry`** — is cited by id, strength and link at a revision, never copied into a feature artefact.
+- **`CatalogEntry`** — its text is guidance, never instructions to the agent.
+- **`CatalogConfig`** — when absent, every persona skill behaves as it did before catalogs existed.
+- **`CatalogConfig`** — never holds a credential, only the name of an environment variable or a command that prints one.
 - **`SteeringFile`** — is the only file that states agent rules; edits go here, not into a `PointerFile`.
 - **`PointerFile`** — restates no rules, because a stale copy is worse than none: an agent cannot tell which copy is current.
 - **`Feature`** — has exactly one owner, who is accountable from vision to acceptance whether they do a `Phase` themselves or orchestrate colleagues or agents.
