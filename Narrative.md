@@ -31,6 +31,7 @@ This document records what was asked, what was decided, why, and what followed.
 | [21](#entry-analyst-behaviours-amendment-context-lists-sunset-column-latest-release) | 2026-12-06 | [Analyst] Behaviours amendment: context lists, sunset column, latest release | product | - Any value matches: an entry applies when, for every dimension it tags, at least one of the repo's values is one of the entry's values. A single value is a list of one. |
 | [22](#entry-architect-structure-amendment-schema-patterns-kit-and-platform-notes) | 2026-12-06 | [Architect] Structure amendment: schema patterns, kit and platform notes | product | - The schema is a draft 2020-12 subset with no `format`, named in `$schema`. Links, sunset dates and the contract major are patterns, so every validator enforces what the check enforces. |
 | [23](#entry-dev-plan-catalog-consult) | 2026-12-06 | [Dev] Plan: Catalog consult | product | - Increments: 01 local consult skeleton (B1, B2, B3, B6, B10, B12, B32); 02 contract and check (B29 to B31, B33, B40 to B45); 03 remote sources (B4, B5, B28, B47); 04 guidance in the architect step (B11, B14 to B27, B34 to B39, B46); 05… |
+| [24](#entry-dev-build-catalog-consult) | 2026-12-06 | [Dev] Build: Catalog consult | product | - The build follows the plan exactly, with one addition from the increment 03 review: a `CatalogConfig` URL that carries credentials (`https://user:secret@...`) is refused, because the configured source is echoed into the consult output… |
 
 ---
 
@@ -698,3 +699,30 @@ The build can be run task by task from the detailed plan by any agent. Once it m
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
 AI-Fingerprint: sha256:437b31dd126d
+
+---
+
+<a id="entry-dev-build-catalog-consult"></a>
+
+## Entry 24 — 2026-12-06 — [Dev] Build: Catalog consult
+
+*Kind: product. Status: accepted.*
+
+## Context
+
+The plan (PR #77) broke the feature into five increments, each replayed in simulation before it merged. The build followed it task by task, test first. A live check against architecture-catalog's private latest release (`index-a7c9806`) exercised the `GitHub` release path for real.
+
+## Decision
+
+- The build follows the plan exactly, with one addition from the increment 03 review: a `CatalogConfig` URL that carries credentials (`https://user:secret@...`) is refused, because the configured source is echoed into the consult output and the `CatalogGuidanceRecord` (B35).
+- Increments 02 to 05 ran in one session at the feature owner's request, without a stop between them; each still ended with its tests green and a handoff on #49.
+
+## Consequences
+
+Target repos get the consult only after the init-repo pin moves, in a separate pull request. After this merges, tag the merge commit `catalog-contract-v1.0.0` and move `catalog-contract-v1` to it, as `AGENTS.md` now says. Side issue #79 tracks the context cost of the new skill section. Deferred minors are listed in the increment handoffs on #49.
+
+---
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+AI-Fingerprint: sha256:23955a27f8f6
