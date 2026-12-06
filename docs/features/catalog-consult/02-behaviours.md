@@ -31,7 +31,7 @@ In these scenarios, "the architect" means an agent running the feature-architect
 
 **B6 (P1): An invalid config.** Given a `CatalogConfig` that is not valid JSON, has no source, or names a source that is not one of a relative path, an https URL, or a GitHub release with a repository and an asset name (and, if it gives an API address, an https one) When the architect runs the architect phase Then it tells the user the config is invalid and why And records "Catalog not consulted" with the reason And carries on as it would with no catalog.
 
-**B7 (P2): Unknown config keys.** Given a `CatalogConfig` that carries keys this contract version does not define When the architect consults the catalog Then it ignores those keys, names them once to the user, and consults as normal.
+**B7 (P2): Unknown config keys.** Given a `CatalogConfig` that carries keys the consult does not define When the architect consults the catalog Then it ignores those keys, names them once to the user, and consults as normal.
 
 **B8 (P2): Unset context dimensions are reported.** Given a `CatalogConfig` whose `RepoContext` leaves unset a dimension that at least one applicable entry is tagged with When the architect writes the record Then the record lists each such dimension with the values the catalog's applicability vocabulary offers for it And the architect does not change the `CatalogConfig` itself.
 
@@ -125,7 +125,7 @@ For each need, entries are split by stance. Required, preferred and permitted en
 
 **B40 (P1): The contract is published.** Given a released `CatalogContract` version When a provider reads it Then it finds a contract document and a JSON Schema for the snapshot, each at a URL that names the contract version and does not change once published.
 
-**B41 (P1): The check passes a valid snapshot.** Given a `CatalogSnapshot` that meets every MUST rule of the contract When a provider runs the contract check on it with a pinned npx command Then the check exits 0 And lists a warning, by entry id and field, for each missing SHOULD field: concerns, domain, agent considerations, and an alternative for a discouraged or prohibited entry.
+**B41 (P1): The check passes a valid snapshot.** Given a `CatalogSnapshot` that meets every MUST rule of the contract When a provider runs the contract check on it with an npx command pinned to a contract major Then the check exits 0 And lists a warning, by entry id and field, for each missing SHOULD field: concerns, domain, agent considerations, and an alternative for a discouraged or prohibited entry.
 
 **B42 (P1): The check reports errors.** Given a `CatalogSnapshot` that breaks one or more MUST rules: a missing MUST field, a strength off the `GuidanceStrength` scale, a concern off the `CatalogConcern` list, a link that is not an absolute https URL, a duplicate entry id, an alternative naming an id the snapshot does not hold, or a contract major the check does not support When a provider runs the contract check on it Then the check exits 2 And lists every error by entry id and field.
 
@@ -198,7 +198,7 @@ The contract follows semantic versioning. A reader ignores fields it does not kn
 | U2 | Does an entry apply when the repo leaves one of its dimensions unset? | Yes, marked "fit unconfirmed", at full strength; the record lists unset dimensions (B8, B11). Missing a prohibited entry costs more than an extra one. | User |
 | U3 | What happens when a baseline line conflicts with a required or prohibited entry? | The entry wins; the usual baseline-departure ADR cites it, and the architect suggests updating the baseline (B22). | User |
 | U4 | What does "the strongest applicable entry for a need" mean when several apply? | Entries are split by stance. Every required entry is proposed; otherwise the strongest positive tier gives the candidates, and the architect picks among several as its call. Discouraged and prohibited entries are never proposed and keep their ADR rule (B16 to B20). | User |
-| U5 | What is the contract check, and what passes? | A published JSON Schema plus a pinned npx check that adds the cross-entry rules. Exit 0 passes, with warnings for SHOULD fields; 2 lists errors; 1 means the file could not be read (B41 to B44). | User |
+| U5 | What is the contract check, and what passes? | A published JSON Schema plus an npx check, pinned to a contract major, that adds the cross-entry rules. Exit 0 passes, with warnings for SHOULD fields; 2 lists errors; 1 means the file could not be read (B41 to B44). | User |
 | U6 | How does an entry's applicability match the repo's context? | Every dimension the entry tags must match one of its values; values within a dimension are alternatives; no tags means everywhere (B10). | Analyst's call |
 | U7 | What happens when the catalog is unreachable, unauthorised or times out, uses an unknown contract major, breaks the contract, or has nothing applicable? | Each is named to the user and recorded; the phase carries on without the catalog (B28 to B33, B39). The user may retry an unreachable catalog. | Analyst's call |
 | U8 | Is a snapshot with one bad entry partly usable? | No. A snapshot that fails the check is not consulted at all (B30), so guidance never depends on which entries happened to parse. Repos point at the latest release, so a broken release reaches them at once: the provider's own CI check (B41, B42) is the safeguard, and B30 names the contact route so the user can report it. | Analyst's call |
@@ -223,16 +223,18 @@ The contract follows semantic versioning. A reader ignores fields it does not kn
 | U27 | Should a match on only some of a repo's values be visible? | Yes, as the "fit partial" mark (B48), so a feature touching only one part of a repo can see that an entry fits another part. | Analyst's call |
 | U28 | Where does a followed entry's sunset date appear, and does a passed sunset count on a re-run? | In its own column of the record's table (B36); a cited entry whose sunset has passed is named as now retired on a re-run (B34). No status column is needed, because every cited entry is active at the cited revision (B12). | User |
 | U29 | Which release is "latest" for a `GitHub` release source? | The one `GitHub` marks as latest, which a maintainer may set by hand (B47), rather than the newest by date. | User |
+| U30 | Is the provider's check pinned to an exact contract version or to a major? | To a major: providers run the check at the moving `catalog-contract-v1` tag, so compatible improvements arrive without a CI change (B41). An exact version tag stays available. Applied directly in the architect amendment at the feature owner's request, without pushback, since only B41's wording changes. | User |
+| U31 | Who defines a `CatalogConfig`'s keys? | The consult, not the `CatalogContract`: the contract covers what a provider publishes, and the config belongs to the repo. B7 now says keys "the consult does not define". Applied with the Terms list update directly in the architect amendment at the feature owner's request, without pushback, since only wording changes. | User |
 
 ## Terms
 
 New ontology terms this feature introduces:
 
 - `CatalogContract`: the versioned, provider-neutral contract Pencils Down owns.
-- `CatalogSnapshot`: one file holding a whole catalog at one revision, at a URL or a path.
+- `CatalogSnapshot`: one file holding a whole catalog at one revision, at a URL, at a path, or attached to a `GitHub` release.
 - `CatalogEntry`: one pattern, technology, standard or principle in a catalog, with its strength.
 - `CatalogConfig`: the optional, hand-written `.pencils-down/catalog.json` that points a repo at a catalog.
-- `RepoContext`: the dimension and value pairs in a `CatalogConfig` that say what the repo is.
+- `RepoContext`: the dimensions in a `CatalogConfig`, each with one value or a list of values, that say what the repo is.
 - `CatalogGuidanceRecord`: the section of the architecture that records what was consulted and what happened to each entry.
 - `GuidanceStrength`: required, preferred, permitted, discouraged, prohibited.
 - `CatalogEntryStatus`: proposed, active, retired.

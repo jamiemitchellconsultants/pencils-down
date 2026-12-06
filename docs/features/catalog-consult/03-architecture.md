@@ -16,12 +16,12 @@ There is no `docs/architecture-baseline.md` in this repository, no earlier featu
 | # | Component | Responsibility | Behaviours and qualities served |
 | --- | --- | --- | --- |
 | C1 | Contract files, `installer/assets/catalog-contract/1.0.0/` | `contract.md` (strength scale, snapshot content, entry fields, operations, versioning, how to run the check), `catalog-snapshot.schema.json`, and `example-snapshot.json` covering every strength and status. A published folder is never edited. | B40, B44, B45, Q7 |
-| C2 | Catalog core, `scripts/feature-catalog.mjs` (kit) | No I/O. Parses and validates the `CatalogConfig`; exports the snapshot schema and interprets it (0002); runs the cross-entry rules and the SHOULD warnings; matches applicability against the `RepoContext`; applies status and sunset; orders entries; builds the summaries and the header; reports unset and unknown context; enforces the 1,000-entry limit. | B6, B7, B8, B9, B10, B11, B12, B13, B29, B30, B31, B32, B33, B41, B42, Q3, Q5, Q7 |
+| C2 | Catalog core, `scripts/feature-catalog.mjs` (kit) | No I/O. Parses and validates the `CatalogConfig`; reads the contract major first, so an unsupported one is reported as B29 rather than as a failed check; exports the snapshot schema, a draft 2020-12 subset with no `format`, and interprets it (0002); runs the cross-entry rules and the SHOULD warnings; matches applicability against the `RepoContext`, where any of a dimension's values may match, and marks fit unconfirmed or fit partial; applies status and sunset, comparing dates as text; orders entries; builds the summaries and the header; reports unset and unknown context, value by value; enforces the 1,000-entry limit. | B6, B7, B8, B9, B10, B11, B12, B13, B29, B30, B31, B32, B33, B41, B42, B48, Q3, Q5, Q7 |
 | C3 | Catalog reader, `scripts/feature-catalog-fetch.mjs` (kit) | Every read: a relative path, an https URL, or a `GitHub` release (0004). Gets the token from an environment variable or a command run without a shell. Follows redirects itself and sends the token only to the configured host. Applies the 30-second limit and the 5 MB cap, and names each failure. Takes `fetch` and the command runner as arguments. | B3, B4, B5, B28, B33, B47, Q2, Q4 |
 | C4 | Catalog commands in `scripts/feature.mjs` (kit) | `catalog consult` reads the snapshot once, saves it to the temp folder and prints JSON. `catalog get --id --snapshot` reads one full entry from the saved file, and reports an id the revision does not hold. `catalog check <file>` runs the check. Exits 0 for every consult outcome, because the consult is not a gate. | B3, B4, B28 to B33, B34, B39, B46 |
 | C5 | Provider check, `installer/scripts/catalog-check.mjs` | The `pencils-down-catalog-check` bin in `package.json`. Runs C2's check on a file: exit 0 with warnings, 2 with errors listed by entry id and field, 1 when the file cannot be read. Never touches the network. | B41, B42, B43, Q6 |
-| C6 | Consult step in `skills/feature-architect/SKILL.md` (kit) | A conditional step between reading the inputs and settling the deployment: the stance rules, the precedence, when an ADR is needed and what it opens with, failure handling and retry, catalog text as data, re-runs against a later revision, and writing the `CatalogGuidanceRecord`. Other persona skills are not touched. | B1, B2, B11, B14 to B27, B34 to B39, B46, B47 |
-| C7 | Tests, `installer/tests/catalog-*.test.mjs` | Fixture snapshots (including a generated 1,000-entry one), a fake `fetch` and a fake command runner. Covers C2 to C6, the schema-file rules of 0002, and a no-network guard for Q1. | Q1, Q2, Q3, Q4, Q5, Q6 |
+| C6 | Consult step in `skills/feature-architect/SKILL.md` (kit) | A conditional step between reading the inputs and settling the deployment: the stance rules, the precedence, when an ADR is needed and what it opens with, weighing partial and unconfirmed fits, failure handling and retry, catalog text as data, re-runs against a later revision (including passed sunsets), and writing the `CatalogGuidanceRecord` with its sunset column. No other skill is touched: not the other persona skills, and not feature-analyze. | B1, B2, B11, B14 to B27, B34 to B39, B46, B47, B48 |
+| C7 | Tests, `installer/tests/catalog-*.test.mjs` | Fixture snapshots (including a generated 1,000-entry one), a fake `fetch` and a fake command runner. Covers C2 to C6, the schema-file rules of 0002 (including that no `format` keyword is used), a test that no skill other than feature-architect mentions the catalog (B2), and a no-network guard for Q1. Runs on Linux with Node 20 only. | Q1, Q2, Q3, Q4, Q5, Q6 |
 | C8 | Release step | Tags `catalog-contract-v1.0.0` and moves `catalog-contract-v1` (0003), adds the rule to AGENTS.md, and moves the init-repo pin so target repos receive C2 to C4 and C6. | B40, B41 |
 
 ### The config file
@@ -38,7 +38,7 @@ There is no `docs/architecture-baseline.md` in this repository, no earlier featu
 
 - `source` is exactly one of `{ "path": "<relative path>" }`, `{ "url": "https://…" }` or `{ "githubRelease": { "repo", "asset", "release"?, "api"? } }`. `release` is `"latest"` (the default) or a tag. `api` defaults to `https://api.github.com`.
 - `token` is optional, and is either `{ "env": "<variable name>" }` or `{ "command": ["<program>", "<arg>", …] }`. The command is an array and runs without a shell, so there is no quoting to get wrong and no shell expansion. It must print the token within 10 seconds.
-- `context` maps each dimension to one value or a list of values.
+- `context` maps each dimension to one value or a list of values. An entry matches when any of the listed values is one of its values for that dimension (B10), and one that matches only some of them is marked fit partial (B48).
 - Any other key is ignored and named once (B7).
 
 ### What `catalog consult` prints
@@ -47,7 +47,7 @@ One JSON object on standard output:
 
 - `status`: `consulted`, `not-consulted` (with `reason`) or `nothing-applicable`.
 - `catalog`: name, contract version, revision, contact, the source as configured, and the release tag for a `GitHub` release.
-- `entries`: the applicable active entries as summaries (id, title, summary, strength, concerns, status, sunset, link, and the marks `fit-unconfirmed` and its dimensions), strongest first, then by id.
+- `entries`: the applicable active entries as summaries (id, title, summary, strength, concerns, status, sunset, link, and the marks `fit-unconfirmed` with its dimensions and `fit-partial` with the dimension and matched values), strongest first, then by id.
 - `proposed`: entries that are only proposed, shown as information.
 - `unsetDimensions`, `unknownContext` and `ignoredConfigKeys`.
 - `snapshotFile`: where the saved copy is, for `catalog get`.
@@ -132,6 +132,8 @@ The skill decides whether there is a catalog by checking whether the config file
 - **One overall limit of 30 seconds** covers the release lookup, the download and every redirect. That is simpler to reason about than a limit per request.
 - **Exit 0 for every consult outcome.** A not-consulted catalog is a result, not an error, so the skill reads `status` rather than the exit code. Exit 1 is kept for usage errors.
 - **The architect does not write the config.** Unset and unknown context goes in the record (B8, B9), as the behaviours require.
+- **A repo's kit must include the consult.** A target repo runs its own copies of the kit (0001), so "no other setup" (vision outcome 2, B3) holds for a repo whose kit is at or after the init-repo pin that C8 moves. A repo with an older kit needs one refresh first, by re-applying the kit with `init-files.mjs --skills-only`, before adding `.pencils-down/catalog.json` has any effect. The user phase states this in the user guide and checks it in acceptance.
+- **Q6 is verified on Linux only.** CI runs the tests on Ubuntu with Node 20, and nothing exercises other coding agents. macOS, Windows and the other agents are supported by design (Node 20 built-ins only, no shell for the token command, `os.tmpdir()` for the saved copy) but not verified, and no CI matrix or agent test is added. The user phase states this in the user guide and records it in acceptance as untested.
 - **The guidance record sits under Deployment and runtime** in `03-architecture.md`, beside the adapters it informs. In lite mode it goes in the Architect section of `feature.md`.
 
 ## Traceability
@@ -139,7 +141,7 @@ The skill decides whether there is a catalog by checking whether the config file
 | Id | Served by |
 | --- | --- |
 | B1 | C6 (existence check before any command), C7 (no-network guard) |
-| B2 | C6 (only feature-architect changes), C7 (test that no other persona skill mentions the catalog) |
+| B2 | C6 (only feature-architect changes), C7 (test that no other skill, feature-analyze included, mentions the catalog) |
 | B3 | C3 (path read), C4 (consult), C6 (one-line report) |
 | B4 | C3 (https read), C4 |
 | B5 | C3 (token sources, host rule, own redirects), 0004 |
@@ -147,10 +149,10 @@ The skill decides whether there is a catalog by checking whether the config file
 | B7 | C2 (`ignoredConfigKeys`), C6 |
 | B8 | C2 (`unsetDimensions` with vocabulary values), C6 (record) |
 | B9 | C2 (`unknownContext`), C6 |
-| B10 | C2 (applicability matching) |
+| B10 | C2 (applicability matching, any value of a list) |
 | B11 | C2 (`fit-unconfirmed` mark), C6 |
 | B12 | C2 (status filter, `proposed` list), C6 |
-| B13 | C2 (sunset against today's date) |
+| B13 | C2 (sunset against today's date), C6 (sunset column in the record) |
 | B14 | C6 (match by concern, using the `CatalogConcern` headings) |
 | B15 | C6 (match by summary, record mark) |
 | B16 | C6 (stance rules) |
@@ -171,26 +173,27 @@ The skill decides whether there is a catalog by checking whether the config file
 | B31 | C2 (unknown fields ignored) |
 | B32 | C2 (`nothing-applicable`), C6 |
 | B33 | C3 (5 MB cap), C2 (1,000-entry limit), C4 |
-| B34 | C6 (compare the record with the new list), C4 (`get` reports ids no longer held) |
+| B34 | C6 (compare the record with the new list, including passed sunsets), C4 (`get` reports ids no longer held) |
 | B35 | C6 (record header), C4 (`catalog` block with tag) |
-| B36 | C6 (record table) |
+| B36 | C6 (record table, with its sunset column) |
 | B37 | C6 |
 | B38 | C6 |
 | B39 | C6, C4 (`not-consulted` reason) |
 | B40 | C1, C8, 0003 |
 | B41 | C2 (warnings), C5 |
-| B42 | C2 (schema subset and cross-entry rules), C5, 0002 |
+| B42 | C2 (schema subset with patterns, not `format`, and cross-entry rules), C5, 0002 |
 | B43 | C5 |
-| B44 | C1 (schema file), 0002 |
+| B44 | C1 (schema file, draft 2020-12 with no `format`), 0002 |
 | B45 | C1 (example snapshot), C7 (passes the check with no warnings) |
 | B46 | C4 (one read, saved copy, `get --snapshot`), 0001 |
 | B47 | C3 (releases API), 0004 |
+| B48 | C2 (`fit-partial` mark), C6 (weighed and recorded) |
 | Q1 | C6, C7 |
 | Q2 | C3 (overall limit), C7 (timing on the 1,000-entry fixture) |
 | Q3 | C2, C3, C7 (summary size on the fixture) |
 | Q4 | C3, C7 (sentinel token) |
 | Q5 | C2 (ordering), C7 |
-| Q6 | C2 to C5 (Node 20 built-ins only), C7 on CI, 0001 |
+| Q6 | C2 to C5 (Node 20 built-ins only), C7 on CI for Linux only; macOS, Windows and other agents supported by design but not verified, 0001 |
 | Q7 | C1, C2, 0002 (frozen published versions) |
 
 ## Decisions
