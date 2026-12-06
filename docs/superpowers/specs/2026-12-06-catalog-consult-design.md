@@ -183,11 +183,11 @@ This spec adds `CatalogContract`, `CatalogEntry`, `CatalogConfig`, `CatalogBindi
 - No provider names, URLs or vocabulary in shipped text. Fixtures use an invented provider.
 - TDD: tests first in `installer/tests/`, with fixture snapshots for a valid catalog, an empty one, an unknown major, a mapped vocabulary and a malformed one, plus a local HTTP server for the URL and auth paths.
 
-## Open decisions (awaiting the maintainer)
+## Decisions and open questions
 
-Each has a recommended answer that this spec assumes until it is decided.
+The open ones have a recommended answer that this spec assumes until they are decided.
 
-1. **Should a provider be expected to support `required`?** The contract keeps `required` either way, because house mandates exist. Recommended: yes, and the reference adapter's catalog adds it, since a mandate written as `preferred` reads as optional.
+1. **Should a provider be expected to support `required`?** *Decided (maintainer): yes.* The contract keeps `required`, and the reference provider adds it, so a house mandate publishes as `required` rather than `preferred`.
 2. **Does the repo baseline outrank catalog `preferred` entries?** Recommended: yes, as in Precedence above. The repo owns its opinion, and the baseline is reviewed under the repo's CODEOWNERS.
 3. **Is an ADR plus a suggested reviewer enough for a `prohibited` choice, or should the phase pause for the domain authority?** Recommended: ADR plus suggested reviewer, keeping "guidance, not a gate".
 
