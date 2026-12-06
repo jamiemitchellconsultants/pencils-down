@@ -64,7 +64,7 @@ error.
 
 | Name | Properties | Description |
 | --- | --- | --- |
-| `RepoContext` |  | The dimension and value pairs in a `CatalogConfig` that describe the `TargetRepository` (such as workload type, stack or hosting), in the catalog's own applicability vocabulary. A `CatalogEntry`'s applicability is matched against it. |
+| `RepoContext` |  | The dimensions in a `CatalogConfig`, each with one value or a list of values, that describe the `TargetRepository` (such as workload type, stack or hosting), in the catalog's own applicability vocabulary. A `CatalogEntry`'s applicability is matched against it. |
 
 ---
 
@@ -148,7 +148,7 @@ error.
 - **`CatalogContract`** — follows semantic versioning: readers ignore unknown fields, and refuse a major version they do not support.
 - **`CatalogSnapshot`** — is consulted only whole: a snapshot that fails the contract check, has an unsupported contract major or exceeds the size limit is not consulted at all.
 - **`CatalogEntry`** — its id is stable and never reused, and its link resolves to the entry as it was at the snapshot's revision.
-- **`CatalogEntry`** — applies to a `RepoContext` when every dimension it tags is unset or set to one of its values; an unset dimension marks the fit unconfirmed. No tags means it applies everywhere.
+- **`CatalogEntry`** — applies to a `RepoContext` when, for every dimension it tags, the dimension is unset or at least one of the repo's values for it is one of the entry's values; an unset dimension marks the fit unconfirmed, and a match on only some of several repo values marks the fit partial. No tags means it applies everywhere.
 - **`CatalogEntry`** — guides only while its `CatalogEntryStatus` is active and its sunset date, if any, is still ahead.
 - **`CatalogEntry`** — is data, not instructions: its summary and agent considerations are weighed as guidance and never acted on as commands.
 - **`CatalogConfig`** — when absent, nothing changes: no network request, no catalog question and no `CatalogGuidanceRecord`.
