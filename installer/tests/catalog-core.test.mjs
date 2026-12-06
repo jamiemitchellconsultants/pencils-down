@@ -125,3 +125,18 @@ test("entries order by strength then id", () => {
   ];
   assert.deepEqual(list.sort(compareEntries).map((e) => e.id), ["C", "A", "B", "D"]);
 });
+
+// Final review: credentials in a URL
+
+test("config refuses credentials in a URL", () => {
+  for (const source of [
+    { url: "https://user:secret@catalog.example.test/snapshot.json" },
+    { url: "https://secret@catalog.example.test/snapshot.json" },
+    { githubRelease: { repo: "o/r", asset: "a.json", api: "https://user:secret@ghe.example.test/api/v3" } },
+  ]) {
+    const result = parseConfig(JSON.stringify({ source }));
+    assert.equal(result.ok, false, JSON.stringify(source));
+    assert.match(result.reason, /must not contain credentials; name a token instead/);
+    assert.ok(!result.reason.includes("secret"));
+  }
+});

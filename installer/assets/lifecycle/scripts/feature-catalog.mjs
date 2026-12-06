@@ -41,6 +41,16 @@ function isHttps(value) {
   }
 }
 
+// A URL in the config is echoed into the output and the guidance record, so it must not carry a secret.
+function hasCredentials(value) {
+  try {
+    const url = new URL(value);
+    return url.username !== "" || url.password !== "";
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Parses and validates the text of `.pencils-down/catalog.json`.
  * @param {string} text - The file's text.
@@ -80,6 +90,7 @@ function parseSource(source) {
     return { kind, path };
   }
   if (kind === "url") {
+    if (hasCredentials(source.url)) return "source.url must not contain credentials; name a token instead";
     if (!isHttps(source.url)) return `source.url must be an https URL: ${source.url}`;
     return { kind, url: source.url };
   }
@@ -93,6 +104,7 @@ function parseSource(source) {
     return 'source.githubRelease.release must be "latest" or a tag';
   }
   const api = release.api ?? DEFAULT_API;
+  if (hasCredentials(api)) return "source.githubRelease.api must not contain credentials; name a token instead";
   if (!isHttps(api)) return `source.githubRelease.api must be an https URL: ${api}`;
   return { kind, repo: release.repo, asset: release.asset, release: release.release ?? "latest", api: api.replace(/\/+$/, "") };
 }
