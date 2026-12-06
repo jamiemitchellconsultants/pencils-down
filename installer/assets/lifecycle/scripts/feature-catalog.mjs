@@ -204,7 +204,9 @@ export function describeSource(source) {
   return { githubRelease: { repo, asset, release, api } };
 }
 
-function summarise(entry) {
+function summarise(entry, match) {
+  const marks = [];
+  if (match.unconfirmed.length > 0) marks.push({ mark: "fit-unconfirmed", dimensions: match.unconfirmed });
   const summary = {
     id: entry.id,
     title: entry.title,
@@ -216,6 +218,7 @@ function summarise(entry) {
   // Fields that hold their default are left out, to keep 1,000 summaries within Q3's 250 KB.
   if ((entry.status ?? "active") !== "active") summary.status = entry.status;
   if (entry.sunset !== undefined) summary.sunset = entry.sunset;
+  if (marks.length > 0) summary.marks = marks;
   return summary;
 }
 
@@ -243,8 +246,8 @@ export function consultSnapshot({ snapshot, config, ignoredKeys = [], today, rel
   for (const entry of snapshot.entries) {
     const match = matchEntry(entry, config.context);
     if (!match.applies) continue;
-    if ((entry.status ?? "active") === "proposed") proposed.push(summarise(entry));
-    else if (isActive(entry, today)) entries.push(summarise(entry));
+    if ((entry.status ?? "active") === "proposed") proposed.push(summarise(entry, match));
+    else if (isActive(entry, today)) entries.push(summarise(entry, match));
   }
   entries.sort(compareEntries);
   proposed.sort(compareEntries);
@@ -488,4 +491,12 @@ export function formatCheck({ errors, warnings }) {
     ...warnings.map((finding) => line("warning", finding)),
     `check: ${errors.length} errors, ${warnings.length} warnings`,
   ];
+}
+
+/**
+ * Finds one entry in a snapshot (B46: read from the saved copy, never the source).
+ * @returns {object|null}
+ */
+export function getEntry(snapshot, id) {
+  return (snapshot.entries ?? []).find((entry) => isObject(entry) && entry.id === id) ?? null;
 }

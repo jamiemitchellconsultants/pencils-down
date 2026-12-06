@@ -140,3 +140,40 @@ test("consult of 1000 entries takes under 2 seconds", async () => {
   assert.equal(json.status, "consulted");
   assert.ok(performance.now() - started < 2000);
 });
+
+// Task 14: catalog get and one revision per run
+
+test("get returns a full entry from the saved copy", async () => {
+  const io = fakeIo();
+  const { json } = await consult(snapshot([entry({ id: "D1", strength: "discouraged", alternatives: ["E1"] }), entry()]), PATH_CONFIG, io);
+  const got = await runCatalog(["get", "--id", "D1", "--snapshot", json.snapshotFile], { cwd: repoWith(), io });
+  assert.equal(got.code, 0);
+  assert.equal(got.json.status, "found");
+  assert.equal(got.json.revision, "rev-1");
+  assert.deepEqual(got.json.entry.alternatives, ["E1"]);
+  assert.equal(got.json.entry.domain.authority, "Identity board");
+});
+
+test("get reports an id the revision does not hold", async () => {
+  const { json } = await consult(snapshot());
+  const got = await runCatalog(["get", "--id", "GONE", "--snapshot", json.snapshotFile], { cwd: repoWith(), io: fakeIo() });
+  assert.deepEqual(got.json, { status: "not-found", id: "GONE", revision: "rev-1" });
+});
+
+test("get never reads the source again", async () => {
+  const cwd = repoWith({ config: PATH_CONFIG, files: { "catalog/snapshot.json": snapshot() } });
+  const io = fakeIo();
+  const { json } = await runCatalog(["consult"], { cwd, io });
+  writeFileSync(join(cwd, "catalog/snapshot.json"), JSON.stringify(snapshot([entry()], { revision: "rev-2" })));
+  const got = await runCatalog(["get", "--id", "E1", "--snapshot", json.snapshotFile], { cwd, io });
+  assert.equal(got.json.revision, "rev-1");
+  assert.ok(existsSync(json.snapshotFile));
+});
+
+test("consult marks fit unconfirmed with the unset dimensions", async () => {
+  const { json } = await consult(snapshot([entry({ applicability: ["hosting:cloud", "workload-type:online"] })]), {
+    ...PATH_CONFIG,
+    context: { "workload-type": "online" },
+  });
+  assert.deepEqual(json.entries[0].marks, [{ mark: "fit-unconfirmed", dimensions: ["hosting"] }]);
+});

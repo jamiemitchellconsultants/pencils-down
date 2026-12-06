@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { makeGh } from "./feature-gh.mjs";
-import { CONFIG_PATH, checkSnapshot, consultText, formatCheck, notConsulted, parseConfig } from "./feature-catalog.mjs";
+import { CONFIG_PATH, checkSnapshot, consultText, formatCheck, getEntry, notConsulted, parseConfig } from "./feature-catalog.mjs";
 import { makeCatalogIo, readSnapshot, saveSnapshot } from "./feature-catalog-fetch.mjs";
 import {
   FULL_ARTEFACTS,
@@ -405,6 +405,15 @@ async function catalogConsult({ out, cwd, io }) {
   return printJson(out, result);
 }
 
+function catalogGet(opts, { out }) {
+  need(opts, "id", "snapshot");
+  if (!existsSync(opts.snapshot)) throw new UsageError(`no saved snapshot at ${opts.snapshot}; run catalog consult first`);
+  const snapshot = JSON.parse(readFileSync(opts.snapshot, "utf8"));
+  const entry = getEntry(snapshot, opts.id);
+  if (!entry) return printJson(out, { status: "not-found", id: opts.id, revision: snapshot.revision });
+  return printJson(out, { status: "found", revision: snapshot.revision, entry });
+}
+
 /**
  * Runs the contract check on a snapshot file and prints its findings.
  * @returns {number} 0 when it passes, 2 when it has errors, 1 when the file cannot be read.
@@ -424,6 +433,7 @@ export function runCatalogCheck(file, out) {
 
 function catalog(opts, { out, cwd, io }) {
   if (opts.action === "consult") return catalogConsult({ out, cwd, io });
+  if (opts.action === "get") return catalogGet(opts, { out });
   if (opts.action === "check") {
     need(opts, "file");
     return runCatalogCheck(resolve(cwd, opts.file), out);
