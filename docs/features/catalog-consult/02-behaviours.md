@@ -25,9 +25,11 @@ In these scenarios, "the architect" means an agent running the feature-architect
 
 **B4 (P1): A snapshot at a URL.** Given a `CatalogConfig` whose source is an https URL serving a `CatalogSnapshot` that meets the `CatalogContract` When the architect runs the architect phase Then it fetches the snapshot and behaves as B3 does.
 
-**B5 (P1): A private snapshot.** Given a `CatalogConfig` whose source is an https URL and whose token source names an environment variable or a command that prints a token When the architect consults the catalog Then the token is sent with the request to the configured host only, and not to any other host a redirect points at And the token appears in no output, artefact, ADR or commit.
+**B5 (P1): A private snapshot.** Given a `CatalogConfig` whose source is an https URL or a GitHub release, and whose token source names an environment variable or a command that prints a token When the architect consults the catalog Then the token is sent only to the configured host (for a GitHub release, the GitHub API host), and not to any other host a redirect points at And the token appears in no output, artefact, ADR or commit.
 
-**B6 (P1): An invalid config.** Given a `CatalogConfig` that is not valid JSON, has no source, or names a source that is neither a relative path nor an https URL When the architect runs the architect phase Then it tells the user the config is invalid and why And records "Catalog not consulted" with the reason And carries on as it would with no catalog.
+**B47 (P1): A snapshot in a GitHub release.** Given a `CatalogConfig` whose source is a GitHub release: a repository, an asset name, either the latest release or a named release, and optionally the https address of a GitHub Enterprise API When the architect runs the architect phase Then it asks `GitHub` for that release (the latest being the newest release that is neither a draft nor a prerelease), finds the asset by its name and downloads it And behaves as B3 does, also telling the user the release's tag.
+
+**B6 (P1): An invalid config.** Given a `CatalogConfig` that is not valid JSON, has no source, or names a source that is not one of a relative path, an https URL, or a GitHub release with a repository and an asset name (and, if it gives an API address, an https one) When the architect runs the architect phase Then it tells the user the config is invalid and why And records "Catalog not consulted" with the reason And carries on as it would with no catalog.
 
 **B7 (P2): Unknown config keys.** Given a `CatalogConfig` that carries keys this contract version does not define When the architect consults the catalog Then it ignores those keys, names them once to the user, and consults as normal.
 
@@ -87,7 +89,7 @@ For each need, entries are split by stance. Required, preferred and permitted en
 
 #### When the catalog cannot be consulted
 
-**B28 (P1): Unreachable, unauthorised or timed out.** Given a `CatalogConfig` whose snapshot cannot be read because the host is unreachable, the request is refused as unauthorised, the file is missing, or the read times out When the architect runs the architect phase Then it tells the user which of these happened and why And offers to retry or to carry on without the catalog And on carrying on, records "Catalog not consulted" with the reason and works as it would with no catalog.
+**B28 (P1): Unreachable, unauthorised or timed out.** Given a `CatalogConfig` whose snapshot cannot be read because the host is unreachable, the request is refused as unauthorised, the file is missing, a GitHub release source names a release or an asset that does not exist, or the read times out When the architect runs the architect phase Then it tells the user which of these happened and why And offers to retry or to carry on without the catalog And on carrying on, records "Catalog not consulted" with the reason and works as it would with no catalog.
 
 **B29 (P1): An unknown contract major.** Given a `CatalogSnapshot` whose contract version has a major number the consult does not support When the architect consults the catalog Then it does not consult it, and names the snapshot's version and the supported major And records "Catalog not consulted" with that reason.
 
@@ -107,7 +109,7 @@ For each need, entries are split by stance. Required, preferred and permitted en
 
 ### Outcome 4: Reviewers can see what was consulted
 
-**B35 (P1): The record's header.** Given a consulted catalog When the architect writes `03-architecture.md` (or the Architect section of `feature.md` in lite mode) Then it includes a `CatalogGuidanceRecord` that names the catalog, the contract version, the catalog revision, the source as configured, and how many entries applied And the source never includes a token.
+**B35 (P1): The record's header.** Given a consulted catalog When the architect writes `03-architecture.md` (or the Architect section of `feature.md` in lite mode) Then it includes a `CatalogGuidanceRecord` that names the catalog, the contract version, the catalog revision, the source as configured (for a GitHub release, also the release tag it resolved to), and how many entries applied And the source never includes a token.
 
 **B36 (P1): The record's table.** Given a consulted catalog When the architect writes the record Then it has one row per need and applicable entry matched to it, giving the need, the entry id linked by the entry's link at the revision, the strength, the `GuidanceOutcome`, the reason for any departure (an ADR link, a baseline line, or where the choice is built), and any match marks ("by summary", "fit unconfirmed") And it has one row with the outcome "no guidance" for each need that no entry matched.
 
@@ -174,11 +176,11 @@ The contract follows semantic versioning. A reader ignores fields it does not kn
 
 **Q1 (outcome 1): No footprint without a config.** With no `CatalogConfig`, the consult makes zero network requests and reads no file except to find that the config is absent. A test that fails on any network call shows this, alongside the existing lifecycle tests passing unchanged.
 
-**Q2 (outcomes 2 and 3): A bounded wait.** Reading a snapshot from a URL gives up after 30 seconds and reports a time-out (B28). Reading a 1,000-entry snapshot from a local path, matching it and listing the applicable entries takes under 2 seconds.
+**Q2 (outcomes 2 and 3): A bounded wait.** Reading a snapshot from a URL or a GitHub release gives up after 30 seconds in all, including the release lookup, and reports a time-out (B28). Reading a 1,000-entry snapshot from a local path, matching it and listing the applicable entries takes under 2 seconds.
 
 **Q3 (outcome 3): A snapshot the agent can read whole.** A snapshot of up to 1,000 entries and 5 MB is consulted in full, with no search. The applicable list the architect reads holds summaries only (id, title, summary, strength, concerns, status, sunset, link and match marks), and for the 1,000-entry test fixture it is at most 250 KB.
 
-**Q4 (outcome 2): The token stays secret.** In a test run with a sentinel token, the token appears in no standard output, standard error, artefact, ADR or commit, and is sent only over https to the configured host.
+**Q4 (outcome 2): The token stays secret.** In a test run with a sentinel token, the token appears in no standard output, standard error, artefact, ADR or commit, and is sent only over https to the configured host (for a GitHub release, the API host), never to the host a download redirects to.
 
 **Q5 (outcome 4): Repeatable results.** The same snapshot and the same `CatalogConfig` give the same applicable list in the same order: strongest first, then by id.
 
@@ -198,11 +200,10 @@ The contract follows semantic versioning. A reader ignores fields it does not kn
 | U6 | How does an entry's applicability match the repo's context? | Every dimension the entry tags must match one of its values; values within a dimension are alternatives; no tags means everywhere (B10). | Analyst's call |
 | U7 | What happens when the catalog is unreachable, unauthorised or times out, uses an unknown contract major, breaks the contract, or has nothing applicable? | Each is named to the user and recorded; the phase carries on without the catalog (B28 to B33, B39). The user may retry an unreachable catalog. | Analyst's call |
 | U8 | Is a snapshot with one bad entry partly usable? | No. A snapshot that fails the check is not consulted at all (B30), so guidance never depends on which entries happened to parse. Repos point at the latest release, so a broken release reaches them at once: the provider's own CI check (B41, B42) is the safeguard, and B30 names the contact route so the user can report it. | Analyst's call |
-| U23 | Will repos name a fixed catalog release or always the latest? | Always the latest. The record's revision is what pins a feature's guidance (B35); one run reads one revision (B46); a re-run reports what changed since the cited revision (B34, raised to P1). | User |
 | U9 | Can outcome 1 be shown by the existing tests passing unchanged? | Not alone: they do not prove that no network call is made. Q1 adds a test that fails on any network call. feature-architect's skill text does change, so "prompts identical" is read as "nothing a user sees or is asked changes" (B1). | Analyst's call |
 | U10 | Is one snapshot, read in full, small enough to consult without search? | Yes, up to 1,000 entries and 5 MB, with the architect reading summaries only (Q3). A larger snapshot is not consulted (B33); search belongs to #56. architecture-catalog is expected to stay under 1,000 entries. | User |
 | U11 | How is a token supplied? | The config names an environment variable or a command that prints a token; the token is never stored in the file (B5, Q4). The command runs from a committed, code-owner-reviewed file, as other repo scripts do. Both are kept: a signed-in GitHub CLI suits a laptop, an environment variable suits CI and cloud sessions. | User |
-| U12 | Which sources may the config name? | A path relative to the repo root, or an https URL. Plain http is refused, so a token is never sent in clear (B6). | Analyst's call |
+| U12 | Which sources may the config name? | A path relative to the repo root, an https URL, or a GitHub release (B47, added by amendment). Plain http is refused, so a token is never sent in clear (B6). | Analyst's call |
 | U13 | Does departing from a preferred entry need an ADR? | Yes, unless the baseline is the reason (B17, B21), matching the vision's "an ADR where the departure is significant, and the repo's baseline where it outranks a preferred entry". Departing from permitted never needs one (B18). | Analyst's call |
 | U14 | What about a conflicting choice that is already built? | What is built is kept, but building on it against a required, discouraged or prohibited entry needs an ADR that suggests the domain authority as a reviewer, unless an accepted ADR already records that departure at the same strength (B23). A prohibited choice cannot carry on unrecorded. A choice the vision makes gets its ADR too (B24). | User |
 | U15 | How do entry status and sunset dates count? | Only active entries guide; proposed entries are information; retired and past-sunset entries are left out (B12, B13). | Analyst's call |
@@ -213,6 +214,9 @@ The contract follows semantic versioning. A reader ignores fields it does not kn
 | U20 | Should feature-analyze check that departures carry ADRs, or that cited strengths have changed? | Not in this feature (B2). | Deferred to #56 |
 | U21 | Does the check confirm that each link resolves at its revision? | No: it checks the link is an absolute https URL, needing no network (Q6). Resolving is the provider's MUST, and acceptance samples it against the first provider. | Analyst's call |
 | U22 | Is the architecture-catalog snapshot, or its `required` strength, part of this feature? | No; both are architecture-catalog's own feature (#54 there). This feature is tested against a fixture snapshot. | Vision (out of scope) |
+| U23 | Will repos name a fixed catalog release or always the latest? | Always the latest. The record's revision is what pins a feature's guidance (B35); one run reads one revision (B46); a re-run reports what changed since the cited revision (B34, raised to P1). | User |
+| U24 | How does a repo reach the latest snapshot of a catalog kept in a private `GitHub` repository's releases? | `GitHub` refuses a private "latest release" download URL even with a token, so the consult uses the releases API to find and download the named asset (B47). Raised by the architect as pushback; the feature owner chose this over asking the provider to commit the snapshot to a fixed file. | User |
+| U25 | Is a GitHub release source within the vision? | Yes. It is still one snapshot file with an optional token for private hosting, as the vision's scope says; `GitHub` is a host, not a catalog provider, so no provider name ships. The vision's out-of-scope "HTTP API" is a catalog's own query API (describe, applicable, search), which stays in #56. | Analyst's call |
 
 ## Terms
 

@@ -436,7 +436,7 @@
 :CatalogSnapshot a owl:Class ;
     rdfs:subClassOf kit:Entity ;
     rdfs:label "CatalogSnapshot" ;
-    rdfs:comment "One JSON file holding a whole catalog at one revision, served at an https URL or kept at a path in the `TargetRepository`: its contract version, name, revision, contact route, applicability vocabulary and every `CatalogEntry`." ;
+    rdfs:comment "One JSON file holding a whole catalog at one revision, served at an https URL, attached to a `GitHub` release, or kept at a path in the `TargetRepository`: its contract version, name, revision, contact route, applicability vocabulary and every `CatalogEntry`." ;
     kit:hasProperty "contractVersion" ;
     kit:hasProperty "name" ;
     kit:hasProperty "revision" ;
@@ -473,7 +473,7 @@
 :CatalogConfig a owl:Class ;
     rdfs:subClassOf kit:Entity ;
     rdfs:label "CatalogConfig" ;
-    rdfs:comment "The optional, hand-written `.pencils-down/catalog.json` in a `TargetRepository` that names a `CatalogSnapshot` source (a relative path or an https URL), an optional token source (an environment variable or a command) and the repo's `RepoContext`." ;
+    rdfs:comment "The optional, hand-written `.pencils-down/catalog.json` in a `TargetRepository` that names a `CatalogSnapshot` source (a relative path, an https URL, or a `GitHub` release with its repository and asset name), an optional token source (an environment variable or a command) and the repo's `RepoContext`." ;
     kit:hasProperty "source" ;
     kit:hasProperty "token" ;
     kit:hasProperty "context" ;
