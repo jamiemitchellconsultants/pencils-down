@@ -3,7 +3,8 @@
 // it takes its side effects as an `io` object so tests can replace them.
 
 import { execFile } from "node:child_process";
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { MAX_BYTES } from "./feature-catalog.mjs";
@@ -60,4 +61,18 @@ export async function readSnapshot(config, { cwd, io }) {
   const { source } = config;
   if (source.kind === "path") return readPath(cwd, source.path);
   return { ok: false, reason: `${source.kind} sources are not supported yet` };
+}
+
+/**
+ * Saves the snapshot one run read, so `catalog get` uses the same revision (B46).
+ * @returns {string} The saved file's path.
+ */
+export function saveSnapshot(text, revision, io) {
+  const dir = join(io.tempDir, "pencils-down-catalog");
+  mkdirSync(dir, { recursive: true });
+  const safe = String(revision).replace(/[^A-Za-z0-9._-]/g, "_").slice(0, 64);
+  const hash = createHash("sha256").update(text).digest("hex").slice(0, 12);
+  const file = join(dir, `${safe}-${hash}.json`);
+  writeFileSync(file, text);
+  return file;
 }

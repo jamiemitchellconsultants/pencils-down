@@ -177,3 +177,88 @@ export function compareEntries(a, b) {
   if (byStrength !== 0) return byStrength;
   return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
 }
+
+/** The consult result for every case where the catalog was not consulted. */
+export function notConsulted(reason, extra = {}) {
+  return { status: "not-consulted", reason, ...extra };
+}
+
+/** The source as configured, for the output and the record. Never holds a token. */
+export function describeSource(source) {
+  if (source.kind === "path") return { path: source.path };
+  if (source.kind === "url") return { url: source.url };
+  const { repo, asset, release, api } = source;
+  return { githubRelease: { repo, asset, release, api } };
+}
+
+function summarise(entry) {
+  const summary = {
+    id: entry.id,
+    title: entry.title,
+    summary: entry.summary,
+    strength: entry.strength,
+    concerns: entry.concerns ?? [],
+    link: entry.link,
+  };
+  // Fields that hold their default are left out, to keep 1,000 summaries within Q3's 250 KB.
+  if ((entry.status ?? "active") !== "active") summary.status = entry.status;
+  if (entry.sunset !== undefined) summary.sunset = entry.sunset;
+  return summary;
+}
+
+/**
+ * Builds the consult result from a snapshot that has passed the check.
+ * @param {object} options
+ * @param {object} options.snapshot - The parsed snapshot.
+ * @param {CatalogConfig} options.config - The parsed config.
+ * @param {string[]} [options.ignoredKeys] - Unknown config keys (B7).
+ * @param {string} options.today - Today as YYYY-MM-DD.
+ * @param {string|null} [options.releaseTag] - The release tag for a GitHub release source.
+ * @returns {ConsultResult} Without `snapshotFile`, which the caller adds.
+ */
+export function consultSnapshot({ snapshot, config, ignoredKeys = [], today, releaseTag = null }) {
+  const catalog = {
+    name: snapshot.name,
+    contractVersion: snapshot.contractVersion,
+    revision: snapshot.revision,
+    contact: snapshot.contact ?? null,
+    source: describeSource(config.source),
+    releaseTag,
+  };
+  const entries = [];
+  const proposed = [];
+  for (const entry of snapshot.entries) {
+    const match = matchEntry(entry, config.context);
+    if (!match.applies) continue;
+    if ((entry.status ?? "active") === "proposed") proposed.push(summarise(entry));
+    else if (isActive(entry, today)) entries.push(summarise(entry));
+  }
+  entries.sort(compareEntries);
+  proposed.sort(compareEntries);
+  return {
+    status: entries.length > 0 ? "consulted" : "nothing-applicable",
+    catalog,
+    entries,
+    proposed,
+    unsetDimensions: [],
+    unknownContext: [],
+    ignoredConfigKeys: [],
+  };
+}
+
+/**
+ * Turns the text of a snapshot into the consult result. Task 9 adds the contract check.
+ * @param {string} text - The snapshot's text.
+ * @param {object} options - As for consultSnapshot, without `snapshot`.
+ * @returns {ConsultResult}
+ */
+export function consultText(text, options) {
+  let snapshot;
+  try {
+    snapshot = JSON.parse(text);
+  } catch {
+    return notConsulted("the snapshot is not valid JSON");
+  }
+  if (!isObject(snapshot) || !Array.isArray(snapshot.entries)) return notConsulted("the snapshot is not a JSON object with entries");
+  return consultSnapshot({ snapshot, ...options });
+}
