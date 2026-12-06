@@ -33,6 +33,13 @@ pencils-down: Pencils Down, a way of delivering features in which the developer 
   occurrence of the pin in `plugins/pencils-down/skills/init-repo/SKILL.md` to a commit on `main`,
   tags that commit `installer-v<version>` so a squash or rebase merge cannot orphan it, and bumps
   `version` in `package.json` and the plugin's `plugin.json`.
+- The catalog contract lives in `installer/assets/catalog-contract/<version>/`, and a published
+  version folder is never edited: `installer/assets/catalog-contract/published.json` records each
+  file's hash, and `installer/tests/catalog-contract.test.mjs` fails if one changes. After a pull
+  request that adds a contract version merges, tag its commit on `main`
+  `catalog-contract-v<major>.<minor>.<patch>`, which never moves, move `catalog-contract-v<major>`
+  to the same commit, and push both tags. Providers run `pencils-down-catalog-check` at the major
+  tag.
 
 ## Detailed implementation plans
 
