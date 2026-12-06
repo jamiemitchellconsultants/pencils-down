@@ -423,3 +423,224 @@
     rdfs:range :Feature ;
     rdfs:label "parkedFrom" ;
     kit:cardinality "many → 1" .
+
+:CatalogContract a owl:Class ;
+    rdfs:subClassOf kit:Entity ;
+    rdfs:label "CatalogContract" ;
+    rdfs:comment "The small, versioned, provider-neutral contract a catalog meets so feature-architect can consult it: the `GuidanceStrength` scale, the fields of a `CatalogEntry`, the content of a `CatalogSnapshot` and the describe, applicable and get operations. Published by this marketplace as a document and a JSON Schema for each version." ;
+    kit:hasProperty "version" ;
+    kit:invariant "is owned by Pencils Down: providers adapt to it, and no provider name, URL or vocabulary is shipped in the `Plugin` or the `LifecycleKit`." ;
+    kit:invariant "follows semantic versioning: readers ignore unknown fields, and refuse a major version they do not support." ;
+    kit:definedIn "[behaviours](features/catalog-consult/02-behaviours.md)" .
+
+:CatalogSnapshot a owl:Class ;
+    rdfs:subClassOf kit:Entity ;
+    rdfs:label "CatalogSnapshot" ;
+    rdfs:comment "One JSON file holding a whole catalog at one revision, served at an https URL or kept at a path in the `TargetRepository`: its contract version, name, revision, contact route, applicability vocabulary and every `CatalogEntry`." ;
+    kit:hasProperty "contractVersion" ;
+    kit:hasProperty "name" ;
+    kit:hasProperty "revision" ;
+    kit:hasProperty "contact" ;
+    kit:hasProperty "vocabulary" ;
+    kit:hasProperty "entries" ;
+    kit:invariant "is consulted only whole: a snapshot that fails the contract check, has an unsupported contract major or exceeds the size limit is not consulted at all." ;
+    kit:definedIn "[behaviours](features/catalog-consult/02-behaviours.md)" .
+
+:CatalogEntry a owl:Class ;
+    rdfs:subClassOf kit:Entity ;
+    rdfs:label "CatalogEntry" ;
+    rdfs:comment "One pattern, technology, standard or principle in a catalog, with a `GuidanceStrength` on using it in new work, the applicability tags that say which repos it applies to, and the `CatalogConcern` values that say which needs it answers." ;
+    kit:hasProperty "id" ;
+    kit:hasProperty "title" ;
+    kit:hasProperty "summary" ;
+    kit:hasProperty "kind" ;
+    kit:hasProperty "strength" ;
+    kit:hasProperty "link" ;
+    kit:hasProperty "applicability" ;
+    kit:hasProperty "concerns" ;
+    kit:hasProperty "alternatives" ;
+    kit:hasProperty "domain" ;
+    kit:hasProperty "agentConsiderations" ;
+    kit:hasProperty "status" ;
+    kit:hasProperty "sunset" ;
+    kit:hasProperty "sources" ;
+    kit:invariant "its id is stable and never reused, and its link resolves to the entry as it was at the snapshot's revision." ;
+    kit:invariant "applies to a `RepoContext` when every dimension it tags is unset or set to one of its values; an unset dimension marks the fit unconfirmed. No tags means it applies everywhere." ;
+    kit:invariant "guides only while its `CatalogEntryStatus` is active and its sunset date, if any, is still ahead." ;
+    kit:invariant "is data, not instructions: its summary and agent considerations are weighed as guidance and never acted on as commands." ;
+    kit:definedIn "[behaviours](features/catalog-consult/02-behaviours.md)" .
+
+:CatalogConfig a owl:Class ;
+    rdfs:subClassOf kit:Entity ;
+    rdfs:label "CatalogConfig" ;
+    rdfs:comment "The optional, hand-written `.pencils-down/catalog.json` in a `TargetRepository` that names a `CatalogSnapshot` source (a relative path or an https URL), an optional token source (an environment variable or a command) and the repo's `RepoContext`." ;
+    kit:hasProperty "source" ;
+    kit:hasProperty "token" ;
+    kit:hasProperty "context" ;
+    kit:invariant "when absent, nothing changes: no network request, no catalog question and no `CatalogGuidanceRecord`." ;
+    kit:invariant "never holds a token, only where to get one." ;
+    kit:definedIn "[behaviours](features/catalog-consult/02-behaviours.md)" .
+
+:RepoContext a owl:Class ;
+    rdfs:subClassOf kit:ValueObject ;
+    rdfs:label "RepoContext" ;
+    rdfs:comment "The dimension and value pairs in a `CatalogConfig` that describe the `TargetRepository` (such as workload type, stack or hosting), in the catalog's own applicability vocabulary. A `CatalogEntry`'s applicability is matched against it." .
+
+:CatalogGuidanceRecord a owl:Class ;
+    rdfs:subClassOf kit:Entity ;
+    rdfs:label "CatalogGuidanceRecord" ;
+    rdfs:comment "The section of `03-architecture.md` (or of the Architect section of a lite `feature.md`) that names the catalog, contract version, revision and source, and lists each need with the `CatalogEntry` matched to it, its strength, its `GuidanceOutcome` and the reason for any departure; or reads \"Catalog not consulted, because\" with the reason." ;
+    kit:invariant "cites entries by id, title, strength and link at the revision, and never copies their text." ;
+    kit:invariant "never contains a token." ;
+    kit:definedIn "[behaviours](features/catalog-consult/02-behaviours.md)" .
+
+:GuidanceStrength a owl:Class ;
+    rdfs:subClassOf kit:Enum ;
+    rdfs:label "GuidanceStrength" ;
+    rdfs:comment "The `CatalogContract`'s one canonical scale for a `CatalogEntry`'s stance on new work, strongest first." .
+
+:GuidanceStrength_required a :GuidanceStrength ;
+    rdfs:label "required" ;
+    rdfs:comment "Must be used where it applies. Outranks the `ArchitectureBaseline`." .
+
+:GuidanceStrength_preferred a :GuidanceStrength ;
+    rdfs:label "preferred" ;
+    rdfs:comment "The default choice for its need. The `ArchitectureBaseline` outranks it." .
+
+:GuidanceStrength_permitted a :GuidanceStrength ;
+    rdfs:label "permitted" ;
+    rdfs:comment "May be chosen without justification." .
+
+:GuidanceStrength_discouraged a :GuidanceStrength ;
+    rdfs:label "discouraged" ;
+    rdfs:comment "Avoid it, and name the alternative." .
+
+:GuidanceStrength_prohibited a :GuidanceStrength ;
+    rdfs:label "prohibited" ;
+    rdfs:comment "Must not be used. Choosing it needs an ADR that suggests the domain authority as a reviewer. Outranks the `ArchitectureBaseline`." .
+
+:CatalogEntryStatus a owl:Class ;
+    rdfs:subClassOf kit:Enum ;
+    rdfs:label "CatalogEntryStatus" ;
+    rdfs:comment "Where a `CatalogEntry` is in its life, separate from its `GuidanceStrength`. Active when absent." .
+
+:CatalogEntryStatus_proposed a :CatalogEntryStatus ;
+    rdfs:label "proposed" ;
+    rdfs:comment "Shown as information only." .
+
+:CatalogEntryStatus_active a :CatalogEntryStatus ;
+    rdfs:label "active" ;
+    rdfs:comment "Guides the architect." .
+
+:CatalogEntryStatus_retired a :CatalogEntryStatus ;
+    rdfs:label "retired" ;
+    rdfs:comment "Left out of the consult." .
+
+:CatalogConcern a owl:Class ;
+    rdfs:subClassOf kit:Enum ;
+    rdfs:label "CatalogConcern" ;
+    rdfs:comment "The closed list of needs a `CatalogEntry` can answer, matching feature-architect's infrastructure scan headings. An entry with none, or only other, is matched to needs by its summary." .
+
+:CatalogConcern_identity a :CatalogConcern ;
+    rdfs:label "identity" ;
+    rdfs:comment "Who signs in, and with what accounts." .
+
+:CatalogConcern_storage a :CatalogConcern ;
+    rdfs:label "storage" ;
+    rdfs:comment "Stored files, documents and data." .
+
+:CatalogConcern_messaging a :CatalogConcern ;
+    rdfs:label "messaging" ;
+    rdfs:comment "Outgoing messages: email, text, push." .
+
+:CatalogConcern_scheduling a :CatalogConcern ;
+    rdfs:label "scheduling" ;
+    rdfs:comment "Scheduled or background work." .
+
+:CatalogConcern_integration a :CatalogConcern ;
+    rdfs:label "integration" ;
+    rdfs:comment "External systems and integrations." .
+
+:CatalogConcern_mobile a :CatalogConcern ;
+    rdfs:label "mobile" ;
+    rdfs:comment "Phones, offline use or app-store distribution." .
+
+:CatalogConcern_access a :CatalogConcern ;
+    rdfs:label "access" ;
+    rdfs:comment "Who must reach it, and from where." .
+
+:CatalogConcern_scaling a :CatalogConcern ;
+    rdfs:label "scaling" ;
+    rdfs:comment "Load and response time." .
+
+:CatalogConcern_availability a :CatalogConcern ;
+    rdfs:label "availability" ;
+    rdfs:comment "Redundancy and uptime." .
+
+:CatalogConcern_backup a :CatalogConcern ;
+    rdfs:label "backup" ;
+    rdfs:comment "Data retention and recovery." .
+
+:CatalogConcern_security a :CatalogConcern ;
+    rdfs:label "security" ;
+    rdfs:comment "Secrets, encryption and where data is kept." .
+
+:CatalogConcern_other a :CatalogConcern ;
+    rdfs:label "other" ;
+    rdfs:comment "Anything else; matched by summary." .
+
+
+:GuidanceOutcome a owl:Class ;
+    rdfs:subClassOf kit:Enum ;
+    rdfs:label "GuidanceOutcome" ;
+    rdfs:comment "What happened to a need in a `CatalogGuidanceRecord`." .
+
+:GuidanceOutcome_followed a :GuidanceOutcome ;
+    rdfs:label "followed" ;
+    rdfs:comment "The entry's stance was respected: a required, preferred or permitted entry was used, or a discouraged or prohibited one was not." .
+
+:GuidanceOutcome_departed a :GuidanceOutcome ;
+    rdfs:label "departed" ;
+    rdfs:comment "The stance was not respected; the reason is an ADR, a baseline line or where the choice is already built." .
+
+:GuidanceOutcome_noGuidance a :GuidanceOutcome ;
+    rdfs:label "no guidance" ;
+    rdfs:comment "No applicable active entry matched the need." .
+
+:ConsultCatalog a owl:Class ;
+    rdfs:subClassOf kit:UseCase ;
+    rdfs:label "ConsultCatalog" ;
+    rdfs:comment "Reads the `CatalogSnapshot` a `CatalogConfig` names, lists the active entries that apply to its `RepoContext`, lets their `GuidanceStrength` shape what the architect proposes, asks and records in ADRs, and writes the `CatalogGuidanceRecord`. Never blocks the phase; a failure is recorded as not consulted." ;
+    kit:actor "Agent running the feature-architect skill, when a `CatalogConfig` exists" ;
+    kit:definedIn "[behaviours](features/catalog-consult/02-behaviours.md)" .
+
+:CheckCatalogSnapshot a owl:Class ;
+    rdfs:subClassOf kit:UseCase ;
+    rdfs:label "CheckCatalogSnapshot" ;
+    rdfs:comment "Checks a `CatalogSnapshot` against the `CatalogContract`: the JSON Schema plus the cross-entry rules. Exits 0 on pass (with warnings for missing SHOULD fields), 2 with errors listed by entry id and field, 1 when the file cannot be read. Needs no network and no token." ;
+    kit:actor "Catalog provider, in its own CI, through a pinned npx command" ;
+    kit:definedIn "[behaviours](features/catalog-consult/02-behaviours.md)" .
+
+:holdsEntry a owl:ObjectProperty ;
+    rdfs:domain :CatalogSnapshot ;
+    rdfs:range :CatalogEntry ;
+    rdfs:label "holdsEntry" ;
+    kit:cardinality "1 → many" .
+
+:namesSnapshot a owl:ObjectProperty ;
+    rdfs:domain :CatalogConfig ;
+    rdfs:range :CatalogSnapshot ;
+    rdfs:label "namesSnapshot" ;
+    kit:cardinality "many → 1" .
+
+:meetsContract a owl:ObjectProperty ;
+    rdfs:domain :CatalogSnapshot ;
+    rdfs:range :CatalogContract ;
+    rdfs:label "meetsContract" ;
+    kit:cardinality "many → 1" .
+
+:citesEntry a owl:ObjectProperty ;
+    rdfs:domain :CatalogGuidanceRecord ;
+    rdfs:range :CatalogEntry ;
+    rdfs:label "citesEntry" ;
+    kit:cardinality "many → many" .

@@ -52,6 +52,19 @@ error.
 | `QualityAttribute` |  | A measurable quality the system must meet, such as performance, security or accessibility, in `02-behaviours.md` with a permanent Q id. The analyst writes it, the architect traces it to components, and acceptance proves it. |
 | `ArchitectureDecisionRecord` | `status` | An ADR written by the architect for each significant decision, at `docs/adr/NNNN-<title>.md` numbered across the whole repository, linked from `03-architecture.md` and from the PR's Narrative sections. |
 | `LifecycleKit` |  | The files `init-repo` owns and copies into a `TargetRepository`: every `PersonaSkill` plus the `feature`, `feature-park` and `feature-analyze` skills (into `.claude/skills/`, `.agents/skills/` and `.kiro/skills/`), `scripts/feature*.mjs`, and `.github/workflows/feature-gate.yml`. |
+| `CatalogContract` | `version` | The small, versioned, provider-neutral contract a catalog meets so feature-architect can consult it: the `GuidanceStrength` scale, the fields of a `CatalogEntry`, the content of a `CatalogSnapshot` and the describe, applicable and get operations. Published by this marketplace as a document and a JSON Schema for each version. |
+| `CatalogSnapshot` | `contractVersion`, `name`, `revision`, `contact`, `vocabulary`, `entries` | One JSON file holding a whole catalog at one revision, served at an https URL or kept at a path in the `TargetRepository`: its contract version, name, revision, contact route, applicability vocabulary and every `CatalogEntry`. |
+| `CatalogEntry` | `id`, `title`, `summary`, `kind`, `strength`, `link`, `applicability`, `concerns`, `alternatives`, `domain`, `agentConsiderations`, `status`, `sunset`, `sources` | One pattern, technology, standard or principle in a catalog, with a `GuidanceStrength` on using it in new work, the applicability tags that say which repos it applies to, and the `CatalogConcern` values that say which needs it answers. |
+| `CatalogConfig` | `source`, `token`, `context` | The optional, hand-written `.pencils-down/catalog.json` in a `TargetRepository` that names a `CatalogSnapshot` source (a relative path or an https URL), an optional token source (an environment variable or a command) and the repo's `RepoContext`. |
+| `CatalogGuidanceRecord` |  | The section of `03-architecture.md` (or of the Architect section of a lite `feature.md`) that names the catalog, contract version, revision and source, and lists each need with the `CatalogEntry` matched to it, its strength, its `GuidanceOutcome` and the reason for any departure; or reads "Catalog not consulted, because" with the reason. |
+
+---
+
+## Value Objects
+
+| Name | Properties | Description |
+| --- | --- | --- |
+| `RepoContext` |  | The dimension and value pairs in a `CatalogConfig` that describe the `TargetRepository` (such as workload type, stack or hosting), in the catalog's own applicability vocabulary. A `CatalogEntry`'s applicability is matched against it. |
 
 ---
 
@@ -67,6 +80,10 @@ error.
 | `AdrStatus` | `proposed`, `accepted`, `superseded`, `deprecated` | The `status` in an `ArchitectureDecisionRecord`'s frontmatter. It is the one lifecycle status kept in a file, because no issue tracks an ADR. |
 | `Persona` | `po`, `analyst`, `architect`, `dev`, `user` | The role that owns a `Phase`. Each has its own `PersonaSkill`. |
 | `PhaseId` | `po`, `analyst`, `architect`, `dev-plan`, `dev-build`, `user` | The id of a `Phase`, in order. The dev `Persona` owns two phases, so the plan is reviewed before any code is written. |
+| `GuidanceStrength` | `required`, `preferred`, `permitted`, `discouraged`, `prohibited` | The `CatalogContract`'s one canonical scale for a `CatalogEntry`'s stance on new work, strongest first. |
+| `CatalogEntryStatus` | `proposed`, `active`, `retired` | Where a `CatalogEntry` is in its life, separate from its `GuidanceStrength`. Active when absent. |
+| `CatalogConcern` | `identity`, `storage`, `messaging`, `scheduling`, `integration`, `mobile`, `access`, `scaling`, `availability`, `backup`, `security`, `other` | The closed list of needs a `CatalogEntry` can answer, matching feature-architect's infrastructure scan headings. An entry with none, or only other, is matched to needs by its summary. |
+| `GuidanceOutcome` | `followed`, `departed`, `no guidance` | What happened to a need in a `CatalogGuidanceRecord`. |
 
 ---
 
@@ -78,6 +95,8 @@ error.
 | `ApplyGitHubSettings` | Agent running the `init-repo` skill, after the user agrees | Creates each `RepositoryLabel` (including the lifecycle labels), sets Actions workflow permissions, and protects the default branch (PR required, one code-owner approval, `ai-fingerprint` and `feature-gate` required, admins not enforced, no force-push or deletion). Supports `--dry-run`. |
 | `StartFeature` | Feature owner, through the `feature` skill | Creates a `Feature`'s parent issue and, in full mode, one sub-issue per `Phase` linked to it, then the `docs/features/<slug>/` folder. Refuses a slug that an open feature already uses. |
 | `ApplyLifecycleKit` | Agent running the `init-repo` skill | Copies the `LifecycleKit` into a `TargetRepository`, overwriting earlier copies. Runs as part of `ApplyFiles`, or alone with `--skills-only`. |
+| `ConsultCatalog` | Agent running the feature-architect skill, when a `CatalogConfig` exists | Reads the `CatalogSnapshot` a `CatalogConfig` names, lists the active entries that apply to its `RepoContext`, lets their `GuidanceStrength` shape what the architect proposes, asks and records in ADRs, and writes the `CatalogGuidanceRecord`. Never blocks the phase; a failure is recorded as not consulted. |
+| `CheckCatalogSnapshot` | Catalog provider, in its own CI, through a pinned npx command | Checks a `CatalogSnapshot` against the `CatalogContract`: the JSON Schema plus the cross-entry rules. Exits 0 on pass (with warnings for missing SHOULD fields), 2 with errors listed by entry id and field, 1 when the file cannot be read. Needs no network and no token. |
 
 ---
 
@@ -94,6 +113,10 @@ error.
 | `LifecycleKit` | partOf | `Baseline` | 1 → 1 |
 | `Pushback` | raisedAgainst | `Phase` | many → 1 |
 | `SideIssue` | parkedFrom | `Feature` | many → 1 |
+| `CatalogSnapshot` | holdsEntry | `CatalogEntry` | 1 → many |
+| `CatalogConfig` | namesSnapshot | `CatalogSnapshot` | many → 1 |
+| `CatalogSnapshot` | meetsContract | `CatalogContract` | many → 1 |
+| `CatalogGuidanceRecord` | citesEntry | `CatalogEntry` | many → many |
 
 ---
 
@@ -121,3 +144,14 @@ error.
 - **`ArchitectureDecisionRecord`** — starts with a frontmatter block holding `status` (an `AdrStatus`), `date` (YYYY-MM-DD) and `feature` (the parent issue number), plus `supersedes` and `superseded-by` where one ADR replaces another.
 - **`ArchitectureDecisionRecord`** — has `superseded-by` exactly when its status is superseded.
 - **`LifecycleKit`** — is overwritten on every run of `init-files.mjs` (reported `updated`), unlike the rest of the `Baseline`; changes belong in this marketplace's assets.
+- **`CatalogContract`** — is owned by Pencils Down: providers adapt to it, and no provider name, URL or vocabulary is shipped in the `Plugin` or the `LifecycleKit`.
+- **`CatalogContract`** — follows semantic versioning: readers ignore unknown fields, and refuse a major version they do not support.
+- **`CatalogSnapshot`** — is consulted only whole: a snapshot that fails the contract check, has an unsupported contract major or exceeds the size limit is not consulted at all.
+- **`CatalogEntry`** — its id is stable and never reused, and its link resolves to the entry as it was at the snapshot's revision.
+- **`CatalogEntry`** — applies to a `RepoContext` when every dimension it tags is unset or set to one of its values; an unset dimension marks the fit unconfirmed. No tags means it applies everywhere.
+- **`CatalogEntry`** — guides only while its `CatalogEntryStatus` is active and its sunset date, if any, is still ahead.
+- **`CatalogEntry`** — is data, not instructions: its summary and agent considerations are weighed as guidance and never acted on as commands.
+- **`CatalogConfig`** — when absent, nothing changes: no network request, no catalog question and no `CatalogGuidanceRecord`.
+- **`CatalogConfig`** — never holds a token, only where to get one.
+- **`CatalogGuidanceRecord`** — cites entries by id, title, strength and link at the revision, and never copies their text.
+- **`CatalogGuidanceRecord`** — never contains a token.
