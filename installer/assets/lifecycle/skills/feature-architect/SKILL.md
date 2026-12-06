@@ -78,6 +78,38 @@ A catalog is an organisation's list of patterns, technologies and standards, eac
 4. If `status` is `not-consulted`, tell the user the `reason`. When the snapshot could not be read (the host was unreachable, the request was refused as unauthorised, the file, release or asset was missing, or the read timed out), offer to retry or to carry on without the catalog; on retry, run the consult again. When the snapshot does not meet the contract, also show the `errors` listed and the catalog's `contact`, so the user can report it. On carrying on, record "Catalog not consulted, because" followed by the reason, and work as you would with no catalog.
 5. Entries listed under `proposed` are information only. Show them to the user where they bear on a need, but they never decide what is proposed, asked or recorded as a departure.
 
+### Matching entries to needs
+
+Work through the needs from step 2's infrastructure scan and step 3's components. An entry's `concerns` name the scan headings it answers:
+
+| Concern | Scan heading |
+| --- | --- |
+| identity | who signs in, and with what accounts |
+| storage | stored files or documents |
+| messaging | outgoing messages (email, text, push) |
+| scheduling | scheduled or background work |
+| integration | external systems and integrations |
+| mobile | phones, offline use or app-store distribution |
+| access | who must reach it, and from where, before and after go-live |
+| scaling | load and response time (scaling) |
+| availability | availability (redundancy) |
+| backup | data retention and recovery (backups) |
+| security | security and privacy (secrets, encryption, where data is kept) |
+
+Consider an entry for exactly the needs its concerns name. For an entry with no concerns, or only `other`, read its title and summary to decide which need it bears on, if any, and mark that match "by summary" in the record.
+
+- An entry marked `fit-unconfirmed` applies at its full strength: say that its fit is unconfirmed, name the unset dimensions, and carry the mark into the record.
+
+### What each strength decides
+
+For each need, split its entries by stance: required, preferred and permitted entries are candidates to use; discouraged and prohibited entries are things to avoid. Both kinds apply at once.
+
+- **Required:** propose every required entry without asking, as you would a Fixed baseline line. If one is not used, write an ADR for that departure.
+- **Preferred**, when no entry for the need is required: propose a preferred entry as the default, with a one-line plain explanation. When several are preferred, pick the best fit and record the pick as your call. If none is used, write an ADR for the departure, unless the baseline is the reason (see Precedence).
+- **Permitted**, when none is required or preferred: treat them as options you may propose or ask about, in the user's terms. Choosing one, or none, needs no ADR.
+- **Discouraged:** never propose it. Name its alternative where it has one (`catalog get` shows `alternatives`). If it is chosen anyway, write an ADR that names the alternative.
+- **Prohibited:** never propose it. Name its domain authority and contact route (`catalog get` shows `domain`). If it is chosen anyway, write an ADR that suggests the domain authority as a reviewer, and carry on: the catalog never blocks the phase.
+
 ## Checkpoint
 
 Open the phase pull request as persona-common describes. In lite mode, the architect opens the design pull request for the product owner, analyst and architect sections together. Post the handoff to the developer. Then stop, and suggest that the user takes a break before planning starts. Suggest a run of feature-analyze first, to check the vision, behaviours and architecture against each other. It only reports, so whether to run it is the user's call. The next skill is feature-dev.

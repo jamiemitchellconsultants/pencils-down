@@ -65,3 +65,38 @@ test("skill offers retry or carry on", () => {
 test("skill names the release tag", () => {
   has(part("### Consulting"), "For a GitHub release source, also give the release tag (`catalog.releaseTag`)");
 });
+
+// Task 15: matching and stances
+
+test("skill maps every concern to a scan heading", () => {
+  const matching = part("### Matching entries to needs");
+  const work = part("## Work");
+  for (const concern of CONCERNS.filter((c) => c !== "other")) {
+    const row = matching.split("\n").find((line) => line.startsWith(`| ${concern} |`));
+    assert.ok(row, concern);
+    const heading = row.split("|")[2].trim();
+    assert.ok(work.includes(heading), `${concern}: "${heading}" is not a scan heading`);
+  }
+});
+
+test("skill matches by summary and marks it", () => {
+  has(part("### Matching entries to needs"), "For an entry with no concerns, or only `other`, read its title and summary", 'mark that match "by summary"');
+});
+
+test("skill applies each stance", () => {
+  has(
+    part("### What each strength decides"),
+    "**Required:** propose every required entry without asking",
+    "**Preferred**, when no entry for the need is required",
+    "**Permitted**, when none is required or preferred",
+    "Choosing one, or none, needs no ADR",
+    "**Discouraged:** never propose it. Name its alternative",
+    "**Prohibited:** never propose it. Name its domain authority and contact route",
+    "suggests the domain authority as a reviewer",
+    "the catalog never blocks the phase",
+  );
+});
+
+test("skill treats unconfirmed fit at full strength", () => {
+  has(part("### Matching entries to needs"), "An entry marked `fit-unconfirmed` applies at its full strength");
+});
