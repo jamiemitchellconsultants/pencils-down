@@ -351,7 +351,7 @@ test.todo("W6 an independent JSON Schema validator agrees with the schema rules 
 // W7 to W9 — recorded architect runs, checked by the record checker
 
 const RUNS = join(FIXTURES, "runs");
-for (const [run, walkthrough] of [["w7-local", "w7"]]) {
+for (const [run, walkthrough] of [["w7-local", "w7"], ["w8-local", "w8"]]) {
   test(`${walkthrough.toUpperCase()} the recorded run ${run} passes the record checker`, async () => {
     const { checkRecord } = await import("./acceptance/check-architect-record.mjs");
     assert.deepEqual(checkRecord(join(RUNS, run), walkthrough), []);
