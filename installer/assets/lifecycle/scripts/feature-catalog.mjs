@@ -20,6 +20,7 @@ export const CONCERNS = [
   "other",
 ];
 export const SUPPORTED_MAJOR = 1;
+export const CONTRACT_VERSION = "1.0.0";
 export const MAX_ENTRIES = 1000;
 export const MAX_BYTES = 5 * 1024 * 1024;
 export const DEFAULT_API = "https://api.github.com";
@@ -261,4 +262,123 @@ export function consultText(text, options) {
   }
   if (!isObject(snapshot) || !Array.isArray(snapshot.entries)) return notConsulted("the snapshot is not a JSON object with entries");
   return consultSnapshot({ snapshot, ...options });
+}
+
+const LINK = "^https://[^/\\s]+(/\\S*)?$";
+
+const DATE = "^\\d{4}-\\d{2}-\\d{2}$";
+
+const TAG = "^[a-z][a-z0-9-]*:\\S+$";
+
+const text = { type: "string", minLength: 1 };
+
+/** The JSON Schema for a contract 1.x snapshot (ADR 0002). Published as catalog-snapshot.schema.json. */
+export const SNAPSHOT_SCHEMA = {
+  $schema: "https://json-schema.org/draft/2020-12/schema",
+  $id: "https://raw.githubusercontent.com/jamiemitchellconsultants/pencils-down/catalog-contract-v1.0.0/installer/assets/catalog-contract/1.0.0/catalog-snapshot.schema.json",
+  title: "Pencils Down catalog snapshot, contract 1.0.0",
+  type: "object",
+  required: ["contractVersion", "name", "revision", "vocabulary", "entries"],
+  properties: {
+    contractVersion: { type: "string", pattern: "^1\\.\\d+\\.\\d+$" },
+    name: text,
+    revision: text,
+    contact: text,
+    vocabulary: { type: "object" },
+    entries: {
+      type: "array",
+      items: {
+        type: "object",
+        required: ["id", "title", "summary", "kind", "strength", "link", "applicability"],
+        properties: {
+          id: text,
+          title: text,
+          summary: text,
+          kind: text,
+          strength: { type: "string", enum: STRENGTHS },
+          link: { type: "string", pattern: LINK },
+          applicability: { type: "array", items: { type: "string", pattern: TAG } },
+          concerns: { type: "array", uniqueItems: true, items: { type: "string", enum: CONCERNS } },
+          alternatives: { type: "array", items: text },
+          domain: {
+            type: "object",
+            properties: { name: text, authority: text, contact: text },
+          },
+          agentConsiderations: { type: "array", items: text },
+          status: { type: "string", enum: STATUSES },
+          sunset: { type: "string", pattern: DATE },
+          sources: { type: "array" },
+        },
+      },
+    },
+  },
+};
+
+/** The JSON Schema keywords the interpreter understands; the schema may use no others. */
+export const SCHEMA_KEYWORDS = [
+  "$schema",
+  "$id",
+  "title",
+  "description",
+  "type",
+  "properties",
+  "required",
+  "items",
+  "enum",
+  "const",
+  "pattern",
+  "minLength",
+  "uniqueItems",
+];
+
+function hasType(value, type) {
+  if (type === "object") return isObject(value);
+  if (type === "array") return Array.isArray(value);
+  if (type === "integer") return Number.isInteger(value);
+  if (type === "null") return value === null;
+  return typeof value === type;
+}
+
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+const child = (path, key) => (path === "" ? key : `${path}.${key}`);
+
+/**
+ * Validates a value against a schema written in the SCHEMA_KEYWORDS subset.
+ * @returns {{path: string, message: string}[]} Every error, with a path such as `entries[3].link`.
+ */
+export function validateSchema(value, schema, path = "") {
+  const errors = [];
+  const report = (message, at = path) => errors.push({ path: at, message });
+  if (schema.type !== undefined && !hasType(value, schema.type)) {
+    report(`must be of type ${schema.type}`);
+    return errors;
+  }
+  if (Object.hasOwn(schema, "const") && !same(value, schema.const)) report(`must be ${JSON.stringify(schema.const)}`);
+  if (schema.enum !== undefined && !schema.enum.some((option) => same(option, value))) {
+    report(`must be one of ${schema.enum.join(", ")}`);
+  }
+  if (typeof value === "string") {
+    if (schema.minLength !== undefined && [...value].length < schema.minLength) {
+      report(`must have at least ${schema.minLength} characters`);
+    }
+    if (schema.pattern !== undefined && !new RegExp(schema.pattern, "u").test(value)) {
+      report(`must match ${schema.pattern}`);
+    }
+  }
+  if (Array.isArray(value)) {
+    if (schema.uniqueItems && new Set(value.map((item) => JSON.stringify(item))).size !== value.length) {
+      report("must not repeat items");
+    }
+    if (schema.items !== undefined) {
+      value.forEach((item, i) => errors.push(...validateSchema(item, schema.items, `${path}[${i}]`)));
+    }
+  }
+  if (isObject(value)) {
+    for (const key of schema.required ?? []) if (!Object.hasOwn(value, key)) report("is required", child(path, key));
+    for (const [key, sub] of Object.entries(schema.properties ?? {})) {
+      if (Object.hasOwn(value, key)) errors.push(...validateSchema(value[key], sub, child(path, key)));
+    }
+  }
+  return errors;
 }
