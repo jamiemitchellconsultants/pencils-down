@@ -8,7 +8,8 @@
   "repository": "github:jamiemitchellconsultants/pencils-down",
   "bin": {
     "pencils-down-init": "installer/scripts/init-files.mjs",
-    "pencils-down-github-settings": "installer/scripts/apply-github-settings.sh"
+    "pencils-down-github-settings": "installer/scripts/apply-github-settings.sh",
+    "pencils-down-catalog-check": "installer/scripts/catalog-check.mjs"
   },
   "files": [
     "installer/scripts",

@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { makeGh } from "./feature-gh.mjs";
-import { CONFIG_PATH, consultText, notConsulted, parseConfig } from "./feature-catalog.mjs";
+import { CONFIG_PATH, checkSnapshot, consultText, formatCheck, notConsulted, parseConfig } from "./feature-catalog.mjs";
 import { makeCatalogIo, readSnapshot, saveSnapshot } from "./feature-catalog-fetch.mjs";
 import {
   FULL_ARTEFACTS,
@@ -405,8 +405,29 @@ async function catalogConsult({ out, cwd, io }) {
   return printJson(out, result);
 }
 
+/**
+ * Runs the contract check on a snapshot file and prints its findings.
+ * @returns {number} 0 when it passes, 2 when it has errors, 1 when the file cannot be read.
+ */
+export function runCatalogCheck(file, out) {
+  let snapshot;
+  try {
+    snapshot = JSON.parse(readFileSync(file, "utf8"));
+  } catch (error) {
+    out(`check: cannot read ${file}: ${error.code === "ENOENT" ? "no such file" : error.message}`);
+    return 1;
+  }
+  const result = checkSnapshot(snapshot);
+  for (const line of formatCheck(result)) out(line);
+  return result.errors.length > 0 ? 2 : 0;
+}
+
 function catalog(opts, { out, cwd, io }) {
   if (opts.action === "consult") return catalogConsult({ out, cwd, io });
+  if (opts.action === "check") {
+    need(opts, "file");
+    return runCatalogCheck(resolve(cwd, opts.file), out);
+  }
   throw new UsageError("catalog needs one of consult, get or check");
 }
 
