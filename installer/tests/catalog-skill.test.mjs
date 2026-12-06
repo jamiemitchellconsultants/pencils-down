@@ -55,3 +55,13 @@ test("work steps keep their numbers", () => {
     assert.ok(work.includes(step), step);
   }
 });
+
+// Task 13: failures and retry
+
+test("skill offers retry or carry on", () => {
+  has(part("### Consulting"), "offer to retry or to carry on without the catalog", "show the `errors` listed and the catalog's `contact`");
+});
+
+test("skill names the release tag", () => {
+  has(part("### Consulting"), "For a GitHub release source, also give the release tag (`catalog.releaseTag`)");
+});

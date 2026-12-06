@@ -73,9 +73,9 @@ A catalog is an organisation's list of patterns, technologies and standards, eac
 ### Consulting
 
 1. Run `node scripts/feature.mjs catalog consult` once, and read its JSON output.
-2. If `status` is `consulted`, tell the user in one line the catalog's name, its revision and how many entries apply.
+2. If `status` is `consulted`, tell the user in one line the catalog's name, its revision and how many entries apply. For a GitHub release source, also give the release tag (`catalog.releaseTag`).
 3. If `status` is `nothing-applicable`, carry on as you would with no catalog, and record "No applicable entries" with the catalog's revision.
-4. If `status` is `not-consulted`, tell the user the `reason`, then record "Catalog not consulted, because" followed by the reason, and work as you would with no catalog.
+4. If `status` is `not-consulted`, tell the user the `reason`. When the snapshot could not be read (the host was unreachable, the request was refused as unauthorised, the file, release or asset was missing, or the read timed out), offer to retry or to carry on without the catalog; on retry, run the consult again. When the snapshot does not meet the contract, also show the `errors` listed and the catalog's `contact`, so the user can report it. On carrying on, record "Catalog not consulted, because" followed by the reason, and work as you would with no catalog.
 5. Entries listed under `proposed` are information only. Show them to the user where they bear on a need, but they never decide what is proposed, asked or recorded as a departure.
 
 ## Checkpoint
