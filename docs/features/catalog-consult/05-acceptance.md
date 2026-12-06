@@ -170,7 +170,7 @@ Results are filled in as each walkthrough is run. "Walk" is the walkthrough resu
 | B1, B2 | W1 | PASS | PASS | | | 2026-12-06 | James (steps 1–3); Claude (step 4, architect run) |
 | B3, B6, B7 | W2 | PASS | PASS | | | 2026-12-06 | James |
 | B8 to B13, B48 | W3 | PASS | PASS | | | 2026-12-06 | James |
-| B4, B5, B28, B47 | W4 | | | | | | |
+| B4, B5, B28, B47 | W4 | FAIL (step 7; steps 1–6 pass) | not run (deployed only) | | | 2026-12-06 | James |
 | B29 to B33 | W5 | | | | | | |
 | B40 to B45 | W6 | | | | | | |
 | B11, B14 to B27, B35 to B38, B46, B48 | W7 | | | | | | |
@@ -182,9 +182,15 @@ Results are filled in as each walkthrough is run. "Walk" is the walkthrough resu
 | Id | Check | Local | Deployed | Date | Run by |
 | --- | --- | --- | --- | --- | --- |
 | Q1 | Executable | PASS | | 2026-12-06 | Claude, approved by James |
-| Q2 | Executable | | | | |
+| Q2 | Executable | FAIL: 1,000 entries well under 2 s (W3.7 pass), but a silent host is given up on at 10 s and reported as unreachable, not as a time-out (W4.7) | | 2026-12-06 | James |
 | Q3 | Executable | PASS | | 2026-12-06 | James (walkthrough), Claude (executable, approved by James) |
-| Q4 | Executable | | | | |
+| Q4 | Executable | PASS (W4.3: the real token is in no output, saved snapshot or file) | | 2026-12-06 | James |
 | Q5 | Executable | PASS | | 2026-12-06 | James (walkthrough), Claude (executable, approved by James) |
 | Q6 | Inspection | | | | |
 | Q7 | Executable | | | | |
+
+### Findings
+
+| Date | Walkthrough | Finding | Raised |
+| --- | --- | --- | --- |
+| 2026-12-06 | W4 step 7, local build | A host that accepts the connection but never answers is given up on after 10 seconds with "the catalog host is unreachable (UND_ERR_CONNECT_TIMEOUT)". Node's fetch has its own 10-second connect limit, which fires before the consult's 30-second limit. B28 and Q2 expect it to be reported as a time-out. | Pushback to the build (#54) |
