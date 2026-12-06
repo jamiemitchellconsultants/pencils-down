@@ -11,6 +11,7 @@ import { MAX_BYTES } from "./feature-catalog.mjs";
 
 export const MAX_REDIRECTS = 5;
 export const USER_AGENT = "pencils-down-catalog";
+export const TOKEN_COMMAND_MS = 10_000;
 
 /** A failure whose message is safe to show the user as the reason the catalog was not consulted. */
 export class ReadError extends Error {}
@@ -45,6 +46,31 @@ export function makeCatalogIo() {
 }
 
 export const tooLarge = (bytes) => `the snapshot is too large: ${bytes} bytes, over the limit of ${MAX_BYTES} bytes`;
+
+/**
+ * Resolves the configured token (B5). Errors never include the command's output.
+ * @param {{kind: "env", name: string} | {kind: "command", argv: string[]} | null} spec
+ * @param {CatalogIo} io
+ * @returns {Promise<string|null>}
+ */
+export async function resolveToken(spec, io) {
+  if (!spec) return null;
+  if (spec.kind === "env") {
+    const value = io.env[spec.name];
+    if (typeof value !== "string" || value.trim() === "") throw new ReadError(`the token variable ${spec.name} is not set`);
+    return value.trim();
+  }
+  let stdout;
+  try {
+    stdout = await io.runCommand(spec.argv, { timeoutMs: TOKEN_COMMAND_MS });
+  } catch (error) {
+    const code = error?.code === undefined ? "" : ` (${error.code})`;
+    throw new ReadError(`the token command ${spec.argv[0]} failed${code}`);
+  }
+  const value = String(stdout ?? "").trim();
+  if (value === "") throw new ReadError(`the token command ${spec.argv[0]} printed no token`);
+  return value;
+}
 
 function readPath(cwd, path) {
   const file = join(cwd, path);
@@ -126,7 +152,7 @@ function reasonFor(error, io) {
 }
 
 /**
- * Reads the configured snapshot once. Task 11 adds the token and Task 12 the GitHub release source.
+ * Reads the configured snapshot once. Task 12 adds the GitHub release source.
  * @param {CatalogConfig} config
  * @param {{cwd: string, io: CatalogIo}} options
  * @returns {Promise<{ok: true, text: string, releaseTag?: string} | {ok: false, reason: string}>}
@@ -137,7 +163,8 @@ export async function readSnapshot(config, { cwd, io }) {
   if (source.kind !== "url") return { ok: false, reason: `${source.kind} sources are not supported yet` };
   const signal = AbortSignal.timeout(io.timeoutMs);
   try {
-    return { ok: true, ...(await readUrl(source.url, { token: null, io, signal })) };
+    const token = await resolveToken(config.token, io);
+    return { ok: true, ...(await readUrl(source.url, { token, io, signal })) };
   } catch (error) {
     return { ok: false, reason: reasonFor(error, io) };
   }

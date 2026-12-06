@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { MAX_BYTES, parseConfig } from "../assets/lifecycle/scripts/feature-catalog.mjs";
-import { readSnapshot } from "../assets/lifecycle/scripts/feature-catalog-fetch.mjs";
+import { readSnapshot, resolveToken } from "../assets/lifecycle/scripts/feature-catalog-fetch.mjs";
 import { fakeIo, json, redirect, repoWith, routes, runCatalog, snapshot } from "./helpers/catalog-fixtures.mjs";
 
 const configOf = (value) => parseConfig(JSON.stringify(value)).config;
@@ -105,4 +105,58 @@ test("refuses a body over the size limit", async () => {
   assert.match(declared.reason, /too large: 5242890 bytes/);
   const streamed = await readUrl(fakeIo({ fetch: async () => new Response("x".repeat(MAX_BYTES + 1)) }));
   assert.match(streamed.reason, /too large/);
+});
+
+// Task 11: tokens
+
+test("reads the token from an environment variable", async () => {
+  assert.equal(await resolveToken({ kind: "env", name: "CATALOG_TOKEN" }, fakeIo({ env: { CATALOG_TOKEN: ` ${SECRET}\n` } })), SECRET);
+});
+
+test("reads the token from a command without a shell", async () => {
+  const io = fakeIo({ runCommand: async () => `${SECRET}\n` });
+  assert.equal(await resolveToken({ kind: "command", argv: ["gh", "auth", "token"] }, io), SECRET);
+  assert.deepEqual(io.commands, [{ argv: ["gh", "auth", "token"], options: { timeoutMs: 10_000 } }]);
+});
+
+test("a missing variable is a reason", async () => {
+  const config = configOf({ source: { url: URL_SOURCE }, token: { env: "CATALOG_TOKEN" } });
+  const io = fakeIo({ fetch: routes({ [URL_SOURCE]: () => json(snapshot()) }) });
+  const result = await readSnapshot(config, { cwd: repoWith(), io });
+  assert.deepEqual(result, { ok: false, reason: "the token variable CATALOG_TOKEN is not set" });
+  assert.equal(io.calls.length, 0);
+});
+
+test("a failing command is a reason without its output", async () => {
+  const config = configOf({ source: { url: URL_SOURCE }, token: { command: ["gh", "auth", "token"] } });
+  const io = fakeIo({
+    runCommand: async () => {
+      throw Object.assign(new Error(`stderr mentions ${SECRET}`), { code: 1 });
+    },
+  });
+  const result = await readSnapshot(config, { cwd: repoWith(), io });
+  assert.equal(result.reason, "the token command gh failed (1)");
+  assert.ok(!result.reason.includes(SECRET));
+});
+
+test("a redirect to another host drops the token", async () => {
+  const config = configOf({ source: { url: URL_SOURCE }, token: { env: "CATALOG_TOKEN" } });
+  const io = fakeIo({
+    env: { CATALOG_TOKEN: SECRET },
+    fetch: routes({ [URL_SOURCE]: () => redirect(ASSET_CDN), [ASSET_CDN]: () => json(snapshot()) }),
+  });
+  const result = await readSnapshot(config, { cwd: repoWith(), io });
+  assert.equal(result.ok, true);
+  assert.equal(io.calls[0].headers.Authorization, `Bearer ${SECRET}`);
+  assert.equal(io.calls[1].headers.Authorization, undefined);
+});
+
+test("the token never appears in output or reasons", async () => {
+  const config = { source: { url: URL_SOURCE }, token: { env: "CATALOG_TOKEN" } };
+  for (const fetch of [routes({ [URL_SOURCE]: () => json(snapshot()) }), async () => new Response("no", { status: 401 })]) {
+    const io = fakeIo({ env: { CATALOG_TOKEN: SECRET }, fetch });
+    const { output } = await runCatalog(["consult"], { cwd: repoWith({ config }), io });
+    assert.ok(output.length > 0);
+    assert.ok(!output.includes(SECRET));
+  }
 });
