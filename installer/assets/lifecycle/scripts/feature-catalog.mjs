@@ -382,3 +382,76 @@ export function validateSchema(value, schema, path = "") {
   }
   return errors;
 }
+
+/**
+ * Reads the major number of a snapshot's contract version.
+ * @returns {number|null} Null when there is no version of the form N.N.N.
+ */
+export function contractMajor(snapshot) {
+  const match = /^(\d+)\.\d+\.\d+$/.exec(isObject(snapshot) && typeof snapshot.contractVersion === "string" ? snapshot.contractVersion : "");
+  return match ? Number(match[1]) : null;
+}
+
+function toFinding({ path, message }, snapshot) {
+  const match = /^entries\[(\d+)\](?:\.(.+))?$/.exec(path);
+  if (!match) return { entry: null, field: path, message };
+  const entry = snapshot.entries[Number(match[1])];
+  const id = isObject(entry) && nonEmpty(entry.id) ? entry.id : `entries[${match[1]}]`;
+  return { entry: id, field: match[2] ?? "(entry)", message };
+}
+
+/**
+ * The contract check (B41, B42): the schema, then duplicate ids and missing alternatives as
+ * errors, then missing SHOULD fields as warnings. An unsupported major is reported alone.
+ * @returns {{errors: Finding[], warnings: Finding[]}} Finding is {entry: string|null, field: string, message: string}.
+ */
+export function checkSnapshot(snapshot) {
+  const errors = [];
+  const warnings = [];
+  const major = contractMajor(snapshot);
+  if (major !== null && major !== SUPPORTED_MAJOR) {
+    errors.push({
+      entry: null,
+      field: "contractVersion",
+      message: `contract major ${major} is not supported; this check supports major ${SUPPORTED_MAJOR}`,
+    });
+    return { errors, warnings };
+  }
+  for (const error of validateSchema(snapshot, SNAPSHOT_SCHEMA)) errors.push(toFinding(error, snapshot));
+  const entries = isObject(snapshot) && Array.isArray(snapshot.entries) ? snapshot.entries.filter(isObject) : [];
+  const seen = new Set();
+  for (const entry of entries) {
+    if (!nonEmpty(entry.id)) continue;
+    if (seen.has(entry.id)) errors.push({ entry: entry.id, field: "id", message: "is used by more than one entry" });
+    seen.add(entry.id);
+  }
+  for (const entry of entries) {
+    const id = nonEmpty(entry.id) ? entry.id : "(no id)";
+    const alternatives = Array.isArray(entry.alternatives) ? entry.alternatives : [];
+    for (const alternative of alternatives) {
+      if (typeof alternative === "string" && !seen.has(alternative)) {
+        errors.push({ entry: id, field: "alternatives", message: `names ${alternative}, which the snapshot does not hold` });
+      }
+    }
+    for (const field of ["concerns", "domain", "agentConsiderations"]) {
+      if (!Object.hasOwn(entry, field)) warnings.push({ entry: id, field, message: "is missing (SHOULD)" });
+    }
+    if (["discouraged", "prohibited"].includes(entry.strength) && alternatives.length === 0) {
+      warnings.push({ entry: id, field: "alternatives", message: `a ${entry.strength} entry should name an alternative (SHOULD)` });
+    }
+  }
+  return { errors, warnings };
+}
+
+/**
+ * Formats a check result as lines, errors first, ending with a count line.
+ * @returns {string[]}
+ */
+export function formatCheck({ errors, warnings }) {
+  const line = (kind, { entry, field, message }) => `${kind} ${entry ?? "snapshot"} ${field}: ${message}`;
+  return [
+    ...errors.map((finding) => line("error", finding)),
+    ...warnings.map((finding) => line("warning", finding)),
+    `check: ${errors.length} errors, ${warnings.length} warnings`,
+  ];
+}

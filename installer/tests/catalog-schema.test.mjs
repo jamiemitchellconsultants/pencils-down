@@ -1,6 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { SCHEMA_KEYWORDS, SNAPSHOT_SCHEMA, validateSchema } from "../assets/lifecycle/scripts/feature-catalog.mjs";
+import {
+  SCHEMA_KEYWORDS,
+  SNAPSHOT_SCHEMA,
+  checkSnapshot,
+  contractMajor,
+  formatCheck,
+  validateSchema,
+} from "../assets/lifecycle/scripts/feature-catalog.mjs";
 import { entry, snapshot } from "./helpers/catalog-fixtures.mjs";
 
 const errorsFor = (value) => validateSchema(value, SNAPSHOT_SCHEMA);
@@ -87,4 +94,48 @@ test("a later minor passes", () => {
 
 test("unknown fields are ignored", () => {
   assert.deepEqual(errorsFor(snapshot([entry({ score: 3 })], { publisher: "x" })), []);
+});
+
+// Task 6: the contract check
+
+test("duplicate ids are errors", () => {
+  const { errors } = checkSnapshot(snapshot([entry(), entry()]));
+  assert.deepEqual(errors, [{ entry: "E1", field: "id", message: "is used by more than one entry" }]);
+});
+
+test("an alternative naming a missing id is an error", () => {
+  const { errors } = checkSnapshot(snapshot([entry({ id: "D1", strength: "discouraged", alternatives: ["GONE"] })]));
+  assert.deepEqual(errors, [{ entry: "D1", field: "alternatives", message: "names GONE, which the snapshot does not hold" }]);
+});
+
+test("missing SHOULD fields are warnings", () => {
+  const bare = entry();
+  delete bare.concerns;
+  delete bare.domain;
+  delete bare.agentConsiderations;
+  const { errors, warnings } = checkSnapshot(snapshot([bare]));
+  assert.deepEqual(errors, []);
+  assert.deepEqual(warnings.map((w) => w.field), ["concerns", "domain", "agentConsiderations"]);
+});
+
+test("a discouraged entry without an alternative is a warning", () => {
+  const { errors, warnings } = checkSnapshot(snapshot([entry({ strength: "prohibited" })]));
+  assert.deepEqual(errors, []);
+  assert.deepEqual(warnings, [{ entry: "E1", field: "alternatives", message: "a prohibited entry should name an alternative (SHOULD)" }]);
+});
+
+test("findings name the entry id and field", () => {
+  const result = checkSnapshot(snapshot([entry({ id: "E7", link: "ftp://x" }), entry({ id: "E8", strength: "prohibited" })]));
+  assert.deepEqual(formatCheck(result), [
+    "error E7 link: must match ^https://[^/\\s]+(/\\S*)?$",
+    "warning E8 alternatives: a prohibited entry should name an alternative (SHOULD)",
+    "check: 1 errors, 1 warnings",
+  ]);
+});
+
+test("the check reports the major before anything else", () => {
+  assert.equal(contractMajor(snapshot([entry()], { contractVersion: "3.1.0" })), 3);
+  assert.equal(contractMajor({ contractVersion: "v1" }), null);
+  const { errors } = checkSnapshot(snapshot([entry({ link: "nope" })], { contractVersion: "3.1.0" }));
+  assert.deepEqual(errors, [{ entry: null, field: "contractVersion", message: "contract major 3 is not supported; this check supports major 1" }]);
 });
