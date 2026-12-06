@@ -102,6 +102,7 @@ Work through the needs from step 2's infrastructure scan and step 3's components
 Consider an entry for exactly the needs its concerns name. For an entry with no concerns, or only `other`, read its title and summary to decide which need it bears on, if any, and mark that match "by summary" in the record.
 
 - An entry marked `fit-unconfirmed` applies at its full strength: say that its fit is unconfirmed, name the unset dimensions, and carry the mark into the record.
+- An entry marked `fit-partial` fits only some of the repo's values for a dimension: weigh it at its full strength against the parts of the repo this feature touches, say which part it fits, and carry the mark into the record.
 - When an entry has a `sunset` date, tell the user the date along with the entry.
 
 ### What each strength decides
@@ -134,7 +135,7 @@ From strongest: what is built and what the vision states, then required and proh
 Put it in `03-architecture.md` under Deployment and runtime (in lite mode, in the Architect section of `feature.md`).
 
 - When the catalog was consulted, open it with the catalog's name, the contract version, the revision, the source as configured (for a GitHub release, also the release tag) and how many entries applied. Never include a token.
-- Then a table with one row per need and entry matched to it: the need; the entry id, linked by the entry's link; the strength; the sunset date, empty when it has none; the outcome; the reason for any departure (an ADR link, a baseline line, or where the choice is built); and the marks ("by summary", "fit unconfirmed"). Add one row with the outcome "no guidance" for each need no entry matched. Leave out permitted entries that were not used.
+- Then a table with one row per need and entry matched to it: the need; the entry id, linked by the entry's link; the strength; the sunset date, empty when it has none; the outcome; the reason for any departure (an ADR link, a baseline line, or where the choice is built); and the marks ("by summary", "fit unconfirmed", "fit partial"). Add one row with the outcome "no guidance" for each need no entry matched. Leave out permitted entries that were not used.
 - The outcome is followed when the entry's stance was respected: a required, preferred or permitted entry that was used, or a discouraged or prohibited entry that was not. It is departed otherwise.
 - Cite each entry by id, title, strength and link. Never copy its summary or agent considerations into the architecture or an ADR.
 - When nothing applied, write "No applicable entries" with the revision. When the catalog was not consulted, write "Catalog not consulted, because" followed by the reason, and no table.

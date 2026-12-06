@@ -173,3 +173,10 @@ test("skill reports ignored keys and context gaps", () => {
 test("skill shows a future sunset", () => {
   has(part("### Matching entries to needs"), "When an entry has a `sunset` date, tell the user the date");
 });
+
+// Task 21: the fit partial mark
+
+test("skill weighs a partial fit", () => {
+  has(part("### Matching entries to needs"), "An entry marked `fit-partial` fits only some of the repo's values");
+  has(part("### The Catalog guidance subsection"), '"fit partial"');
+});

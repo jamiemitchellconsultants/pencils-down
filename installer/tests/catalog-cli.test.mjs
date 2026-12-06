@@ -197,3 +197,13 @@ test("consult lists unknown dimensions and values one by one", async () => {
     { dimension: "workload-type", value: "streaming" },
   ]);
 });
+
+// Task 21: the fit partial mark
+
+test("fit partial names the matched values", async () => {
+  const { json } = await consult(snapshot([entry({ applicability: ["workload-type:batch"] })]), {
+    ...PATH_CONFIG,
+    context: { "workload-type": ["online", "batch"] },
+  });
+  assert.deepEqual(json.entries[0].marks, [{ mark: "fit-partial", dimension: "workload-type", matched: ["batch"] }]);
+});

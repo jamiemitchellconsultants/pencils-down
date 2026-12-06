@@ -208,6 +208,7 @@ export function describeSource(source) {
 function summarise(entry, match) {
   const marks = [];
   if (match.unconfirmed.length > 0) marks.push({ mark: "fit-unconfirmed", dimensions: match.unconfirmed });
+  for (const { dimension, matched } of match.partial) marks.push({ mark: "fit-partial", dimension, matched });
   const summary = {
     id: entry.id,
     title: entry.title,
