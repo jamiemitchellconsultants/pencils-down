@@ -31,7 +31,7 @@ In these scenarios, "the architect" means an agent running the feature-architect
 
 **B6 (P1): An invalid config.** Given a `CatalogConfig` that is not valid JSON, has no source, or names a source that is not one of a relative path, an https URL, or a GitHub release with a repository and an asset name (and, if it gives an API address, an https one) When the architect runs the architect phase Then it tells the user the config is invalid and why And records "Catalog not consulted" with the reason And carries on as it would with no catalog.
 
-**B7 (P2): Unknown config keys.** Given a `CatalogConfig` that carries keys this contract version does not define When the architect consults the catalog Then it ignores those keys, names them once to the user, and consults as normal.
+**B7 (P2): Unknown config keys.** Given a `CatalogConfig` that carries keys the consult does not define When the architect consults the catalog Then it ignores those keys, names them once to the user, and consults as normal.
 
 **B8 (P2): Unset context dimensions are reported.** Given a `CatalogConfig` whose `RepoContext` leaves unset a dimension that at least one applicable entry is tagged with When the architect writes the record Then the record lists each such dimension with the values the catalog's applicability vocabulary offers for it And the architect does not change the `CatalogConfig` itself.
 
@@ -224,16 +224,17 @@ The contract follows semantic versioning. A reader ignores fields it does not kn
 | U28 | Where does a followed entry's sunset date appear, and does a passed sunset count on a re-run? | In its own column of the record's table (B36); a cited entry whose sunset has passed is named as now retired on a re-run (B34). No status column is needed, because every cited entry is active at the cited revision (B12). | User |
 | U29 | Which release is "latest" for a `GitHub` release source? | The one `GitHub` marks as latest, which a maintainer may set by hand (B47), rather than the newest by date. | User |
 | U30 | Is the provider's check pinned to an exact contract version or to a major? | To a major: providers run the check at the moving `catalog-contract-v1` tag, so compatible improvements arrive without a CI change (B41). An exact version tag stays available. Applied directly in the architect amendment at the feature owner's request, without pushback, since only B41's wording changes. | User |
+| U31 | Who defines a `CatalogConfig`'s keys? | The consult, not the `CatalogContract`: the contract covers what a provider publishes, and the config belongs to the repo. B7 now says keys "the consult does not define". Applied with the Terms list update directly in the architect amendment at the feature owner's request, without pushback, since only wording changes. | User |
 
 ## Terms
 
 New ontology terms this feature introduces:
 
 - `CatalogContract`: the versioned, provider-neutral contract Pencils Down owns.
-- `CatalogSnapshot`: one file holding a whole catalog at one revision, at a URL or a path.
+- `CatalogSnapshot`: one file holding a whole catalog at one revision, at a URL, at a path, or attached to a `GitHub` release.
 - `CatalogEntry`: one pattern, technology, standard or principle in a catalog, with its strength.
 - `CatalogConfig`: the optional, hand-written `.pencils-down/catalog.json` that points a repo at a catalog.
-- `RepoContext`: the dimension and value pairs in a `CatalogConfig` that say what the repo is.
+- `RepoContext`: the dimensions in a `CatalogConfig`, each with one value or a list of values, that say what the repo is.
 - `CatalogGuidanceRecord`: the section of the architecture that records what was consulted and what happened to each entry.
 - `GuidanceStrength`: required, preferred, permitted, discouraged, prohibited.
 - `CatalogEntryStatus`: proposed, active, retired.
