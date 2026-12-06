@@ -39,7 +39,7 @@ Run `node scripts/feature.mjs gate --feature <n> --phase architect` and act on t
 
 ## Work
 
-1. Read `01-vision.md`, `02-behaviours.md` and the latest handoff. Also read `docs/architecture-baseline.md` when it exists, the architecture of earlier features (their `03-architecture.md`, or the Architect section of their `feature.md` in lite mode), and the accepted ADRs in `docs/adr/`. Look too at the infrastructure files already in the repo (Terraform, compose files, CI workflows, hosting configuration): they count as what is built, as earlier features' architecture does.
+1. Read `01-vision.md`, `02-behaviours.md` and the latest handoff. Also read `docs/architecture-baseline.md` when it exists, the architecture of earlier features (their `03-architecture.md`, or the Architect section of their `feature.md` in lite mode), and the accepted ADRs in `docs/adr/`. Look too at the infrastructure files already in the repo (Terraform, compose files, CI workflows, hosting configuration): they count as what is built, as earlier features' architecture does. If the repo has a `.pencils-down/catalog.json` file, also consult the catalog now, as Catalog consult below describes; if it has none, skip that section entirely.
 2. Settle the deployment, starting from the baseline.
    - What is already built, as the repo's infrastructure files, the architecture of earlier features and the accepted ADRs record it, wins over the baseline, and a departure that an accepted ADR already records is not recorded again. When the same departure appears in a second feature, because its vision or answers call for it again rather than because it is already built, suggest that the user updates `docs/architecture-baseline.md` instead of carrying it forward. Where the vision states deployment detail, follow the vision. When the vision contradicts an accepted ADR, write a new ADR that supersedes it, as step 5 describes.
    - A departure is the vision, an answer or your own call overriding a line under Fixed or Per-environment adapters in the baseline. Choosing an option the baseline allows, such as a Variable answer, another identity provider, or Lambda rather than Fargate, is not a departure. Each departure gets an ADR.
@@ -63,6 +63,20 @@ Run `node scripts/feature.mjs gate --feature <n> --phase architect` and act on t
    - Decisions, which links to the ADRs.
 5. For each significant decision, write `docs/adr/NNNN-<title>.md` from `../feature/templates/adr.md`, numbering it after the highest existing file in `docs/adr/` (0001 if there are none). Link each ADR from `03-architecture.md` and from the pull request's Narrative sections. Fill in its frontmatter: `status` (proposed, accepted, superseded or deprecated), `date`, and `feature`, the parent issue number. When a new ADR replaces an earlier one, list the earlier number in the new ADR's `supersedes`, and set the earlier ADR's `status` to superseded and its `superseded-by` to the new number. An ADR for a departure from the baseline starts its Context by naming the baseline line it departs from.
 6. Show the architecture, take the user's steering, and regenerate it until they accept it. Tick the exit criteria as they are met.
+
+## Catalog consult
+
+This section applies only when the repo has a `.pencils-down/catalog.json` file. Check whether that file exists before anything else. When it does not, skip this whole section: run no catalog command, ask no catalog question, mention no catalog to the user, and add no catalog guidance to the architecture.
+
+A catalog is an organisation's list of patterns, technologies and standards, each with a strength: required, preferred, permitted, discouraged or prohibited. It is guidance, not a gate: it changes what you propose, what you ask and what needs an ADR, and it never stops the phase.
+
+### Consulting
+
+1. Run `node scripts/feature.mjs catalog consult` once, and read its JSON output.
+2. If `status` is `consulted`, tell the user in one line the catalog's name, its revision and how many entries apply.
+3. If `status` is `nothing-applicable`, carry on as you would with no catalog, and record "No applicable entries" with the catalog's revision.
+4. If `status` is `not-consulted`, tell the user the `reason`, then record "Catalog not consulted, because" followed by the reason, and work as you would with no catalog.
+5. Entries listed under `proposed` are information only. Show them to the user where they bear on a need, but they never decide what is proposed, asked or recorded as a departure.
 
 ## Checkpoint
 

@@ -1,0 +1,57 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { CONCERNS } from "../assets/lifecycle/scripts/feature-catalog.mjs";
+import { readSkill, section } from "./helpers/skill-text.mjs";
+
+const SKILLS = join(dirname(fileURLToPath(import.meta.url)), "../assets/lifecycle/skills");
+const consult = () => section(readSkill("feature-architect"), "## Catalog consult");
+const part = (heading) => section(readSkill("feature-architect"), heading);
+const has = (text, ...needles) => {
+  for (const needle of needles) assert.ok(text.includes(needle), needle);
+};
+
+// Task 4: the consult section
+
+test("skill runs nothing without the config file", () => {
+  has(
+    consult(),
+    "applies only when the repo has a `.pencils-down/catalog.json` file",
+    "Check whether that file exists before anything else",
+    "run no catalog command, ask no catalog question, mention no catalog to the user",
+  );
+  has(part("## Work"), "If the repo has a `.pencils-down/catalog.json` file, also consult the catalog now");
+});
+
+test("skill reports the catalog in one line", () => {
+  has(part("### Consulting"), "`node scripts/feature.mjs catalog consult`", "in one line the catalog's name, its revision and how many entries apply");
+});
+
+test("skill records an invalid config and carries on", () => {
+  has(part("### Consulting"), "If `status` is `not-consulted`, tell the user the `reason`", 'record "Catalog not consulted, because" followed by the reason');
+});
+
+test("skill records no applicable entries", () => {
+  has(part("### Consulting"), "If `status` is `nothing-applicable`", 'record "No applicable entries" with the catalog\'s revision');
+});
+
+test("skill shows proposed entries as information only", () => {
+  has(part("### Consulting"), "Entries listed under `proposed` are information only");
+});
+
+test("no other skill mentions the catalog", () => {
+  for (const name of readdirSync(SKILLS)) {
+    if (name === "feature-architect") continue;
+    const text = readFileSync(join(SKILLS, name, "SKILL.md"), "utf8");
+    assert.doesNotMatch(text, /catalog/i, name);
+  }
+});
+
+test("work steps keep their numbers", () => {
+  const work = part("## Work");
+  for (const step of ["1. Read `01-vision.md`", "2. Settle the deployment", "3. Work out the rest of the shape", "4. Generate `03-architecture.md`", "5. For each significant decision", "6. Show the architecture"]) {
+    assert.ok(work.includes(step), step);
+  }
+});
