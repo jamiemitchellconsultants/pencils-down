@@ -9,6 +9,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { MAX_BYTES } from "./feature-catalog.mjs";
 
+export const MAX_REDIRECTS = 5;
+export const USER_AGENT = "pencils-down-catalog";
+
 /** A failure whose message is safe to show the user as the reason the catalog was not consulted. */
 export class ReadError extends Error {}
 
@@ -51,8 +54,79 @@ function readPath(cwd, path) {
   return { ok: true, text: readFileSync(file, "utf8") };
 }
 
+function failureFor(status, what) {
+  if (status === 401 || status === 403) return `${what} was refused as unauthorised (HTTP ${status})`;
+  if (status === 404) return `${what} was not found (HTTP 404)`;
+  return `${what} failed with HTTP ${status}`;
+}
+
 /**
- * Reads the configured snapshot once. Tasks 10 to 12 add url and GitHub release sources.
+ * Fetches a URL, following redirects itself so the token goes only to `tokenHost` (ADR 0004).
+ * @param {string} url - An https URL.
+ * @param {{headers?: object, token?: string|null, tokenHost?: string|null, io: CatalogIo, signal?: AbortSignal}} options
+ * @returns {Promise<Response>} The first response that is not a redirect.
+ */
+export async function fetchFollowing(url, { headers = {}, token = null, tokenHost = null, io, signal }) {
+  let current = url;
+  for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+    const sendToken = token !== null && new URL(current).host === tokenHost;
+    const response = await io.fetch(current, {
+      headers: { "User-Agent": USER_AGENT, ...headers, ...(sendToken ? { Authorization: `Bearer ${token}` } : {}) },
+      redirect: "manual",
+      signal,
+    });
+    const location = response.headers.get("location");
+    if (response.status >= 300 && response.status < 400 && location) {
+      const next = new URL(location, current);
+      if (next.protocol !== "https:") throw new ReadError(`a redirect pointed to a URL that is not https: ${next.origin}`);
+      current = next.href;
+      continue;
+    }
+    return response;
+  }
+  throw new ReadError(`there were too many redirects (more than ${MAX_REDIRECTS})`);
+}
+
+/**
+ * Reads a response body as text, refusing more than `maxBytes` (Q3).
+ * @returns {Promise<string>}
+ */
+export async function readBodyCapped(response, maxBytes) {
+  const declared = Number(response.headers.get("content-length"));
+  if (Number.isFinite(declared) && declared > maxBytes) throw new ReadError(tooLarge(declared));
+  if (!response.body) return "";
+  const reader = response.body.getReader();
+  const chunks = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maxBytes) {
+      await reader.cancel();
+      throw new ReadError(tooLarge(total));
+    }
+    chunks.push(value);
+  }
+  return Buffer.concat(chunks).toString("utf8");
+}
+
+async function readUrl(url, { token, io, signal }) {
+  const response = await fetchFollowing(url, { headers: { Accept: "application/json" }, token, tokenHost: new URL(url).host, io, signal });
+  if (!response.ok) throw new ReadError(failureFor(response.status, "the snapshot"));
+  return { text: await readBodyCapped(response, MAX_BYTES) };
+}
+
+function reasonFor(error, io) {
+  if (error instanceof ReadError) return error.message;
+  if (error?.name === "TimeoutError" || error?.name === "AbortError") {
+    return `the read timed out after ${io.timeoutMs / 1000} seconds`;
+  }
+  return `the catalog host is unreachable (${error?.cause?.code ?? error?.message ?? "unknown error"})`;
+}
+
+/**
+ * Reads the configured snapshot once. Task 11 adds the token and Task 12 the GitHub release source.
  * @param {CatalogConfig} config
  * @param {{cwd: string, io: CatalogIo}} options
  * @returns {Promise<{ok: true, text: string, releaseTag?: string} | {ok: false, reason: string}>}
@@ -60,7 +134,13 @@ function readPath(cwd, path) {
 export async function readSnapshot(config, { cwd, io }) {
   const { source } = config;
   if (source.kind === "path") return readPath(cwd, source.path);
-  return { ok: false, reason: `${source.kind} sources are not supported yet` };
+  if (source.kind !== "url") return { ok: false, reason: `${source.kind} sources are not supported yet` };
+  const signal = AbortSignal.timeout(io.timeoutMs);
+  try {
+    return { ok: true, ...(await readUrl(source.url, { token: null, io, signal })) };
+  } catch (error) {
+    return { ok: false, reason: reasonFor(error, io) };
+  }
 }
 
 /**

@@ -32,3 +32,77 @@ test("a file over the size limit is refused", async () => {
   assert.equal(result.ok, false);
   assert.match(result.reason, /too large: 5242881 bytes, over the limit of 5242880 bytes/);
 });
+
+// Task 10: https
+
+const readUrl = (io) => readSnapshot(configOf({ source: { url: URL_SOURCE } }), { cwd: repoWith(), io });
+
+test("reads a snapshot from an https url", async () => {
+  const io = fakeIo({ fetch: routes({ [URL_SOURCE]: () => json(snapshot()) }) });
+  const result = await readUrl(io);
+  assert.equal(result.ok, true);
+  assert.equal(JSON.parse(result.text).name, "Example catalog");
+  assert.equal(io.calls[0].redirect, "manual");
+});
+
+test("follows a redirect", async () => {
+  const moved = "https://mirror.example.test/snapshot.json";
+  const io = fakeIo({ fetch: routes({ [URL_SOURCE]: () => redirect(moved), [moved]: () => json(snapshot()) }) });
+  const result = await readUrl(io);
+  assert.equal(result.ok, true);
+  assert.deepEqual(io.calls.map((c) => c.url), [URL_SOURCE, moved]);
+});
+
+test("refuses a redirect to http", async () => {
+  const io = fakeIo({ fetch: routes({ [URL_SOURCE]: () => redirect("http://mirror.example.test/snapshot.json") }) });
+  const result = await readUrl(io);
+  assert.equal(result.ok, false);
+  assert.match(result.reason, /not https: http:\/\/mirror\.example\.test/);
+});
+
+test("stops after five redirects", async () => {
+  const io = fakeIo({ fetch: async (url) => redirect(`${url}x`) });
+  const result = await readUrl(io);
+  assert.equal(result.ok, false);
+  assert.match(result.reason, /too many redirects \(more than 5\)/);
+  assert.equal(io.calls.length, 6);
+});
+
+test("names an unauthorised response", async () => {
+  for (const status of [401, 403]) {
+    const result = await readUrl(fakeIo({ fetch: async () => new Response("no", { status }) }));
+    assert.equal(result.reason, `the snapshot was refused as unauthorised (HTTP ${status})`);
+  }
+});
+
+test("names a missing file", async () => {
+  const result = await readUrl(fakeIo({ fetch: routes({}) }));
+  assert.equal(result.reason, "the snapshot was not found (HTTP 404)");
+});
+
+test("names an unreachable host", async () => {
+  const io = fakeIo({
+    fetch: async () => {
+      throw new TypeError("fetch failed", { cause: { code: "ENOTFOUND" } });
+    },
+  });
+  const result = await readUrl(io);
+  assert.equal(result.reason, "the catalog host is unreachable (ENOTFOUND)");
+});
+
+test("names a time-out", async () => {
+  const io = fakeIo({
+    fetch: async () => {
+      throw new DOMException("The operation was aborted due to timeout", "TimeoutError");
+    },
+  });
+  const result = await readUrl(io);
+  assert.equal(result.reason, "the read timed out after 30 seconds");
+});
+
+test("refuses a body over the size limit", async () => {
+  const declared = await readUrl(fakeIo({ fetch: async () => new Response("{}", { headers: { "content-length": String(MAX_BYTES + 10) } }) }));
+  assert.match(declared.reason, /too large: 5242890 bytes/);
+  const streamed = await readUrl(fakeIo({ fetch: async () => new Response("x".repeat(MAX_BYTES + 1)) }));
+  assert.match(streamed.reason, /too large/);
+});
