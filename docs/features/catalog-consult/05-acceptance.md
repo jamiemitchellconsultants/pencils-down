@@ -168,7 +168,7 @@ Results are filled in as each walkthrough is run. "Walk" is the walkthrough resu
 | Ids | Walkthrough | Local walk | Local exec | Deployed walk | Deployed exec | Date | Walked by |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | B1, B2 | W1 | PASS | PASS | | | 2026-12-06 | James (steps 1–3); Claude (step 4, architect run) |
-| B3, B6, B7 | W2 | | | | | | |
+| B3, B6, B7 | W2 | PASS | PASS | | | 2026-12-06 | James |
 | B8 to B13, B48 | W3 | | | | | | |
 | B4, B5, B28, B47 | W4 | | | | | | |
 | B29 to B33 | W5 | | | | | | |
