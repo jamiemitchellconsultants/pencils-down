@@ -69,7 +69,7 @@ Each walkthrough is run once in each environment. "Consult" means `node scripts/
 
 1. Context `{ "workload-type": "online" }`. Expected: entries tagged `workload-type:batch` only are absent; untagged entries are present.
 2. Leave `hosting` unset. Expected: the hosting-tagged entry is present with `fit-unconfirmed` naming `hosting`, and `unsetDimensions` lists `hosting` with its vocabulary values.
-3. Context `{ "workload-type": ["online", "streaming"], "region": "eu" }`. Expected: `unknownContext` lists `region` (unknown dimension) and `streaming` (unknown value).
+3. Context `{ "workload-type": ["online", "realtime"], "region": "eu" }`. Expected: `unknownContext` lists `region` (unknown dimension) and `realtime` (unknown value).
 4. Context `{ "workload-type": ["online", "batch"] }`. Expected: the batch-only entry is present with `fit-partial` naming `batch`.
 5. Expected throughout: proposed entries only under `proposed`, retired and past-sunset entries absent, the future-sunset entry present with its `sunset` date.
 6. Consult twice. Expected: identical `entries` in the same order (Q5).
@@ -83,7 +83,7 @@ Each walkthrough is run once in each environment. "Consult" means `node scripts/
 4. Asset `no-such-asset.json`. Expected: `no such asset: … (assets: catalog-snapshot.json)`.
 5. Token `{"env":"CATALOG_ACCEPTANCE_UNSET"}`. Expected: `the token variable CATALOG_ACCEPTANCE_UNSET is not set`, and no network call.
 6. Release source without a token. Expected: `no such release: latest in …` (a private repo answers 404 without a token).
-7. URL source `https://10.255.255.1/snapshot.json` (an address that never answers). Expected: `the read timed out after 30 seconds`, returned in 30 to 35 seconds (Q2).
+7. URL source on a local port that accepts connections and never answers. Expected: `the read timed out after 30 seconds`, returned in 30 to 35 seconds (Q2).
 
 ### W5 — Snapshots that are refused (B29 to B33)
 
