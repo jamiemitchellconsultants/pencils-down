@@ -32,6 +32,7 @@ This document records what was asked, what was decided, why, and what followed.
 | [22](#entry-architect-structure-amendment-schema-patterns-kit-and-platform-notes) | 2026-12-06 | [Architect] Structure amendment: schema patterns, kit and platform notes | product | - The schema is a draft 2020-12 subset with no `format`, named in `$schema`. Links, sunset dates and the contract major are patterns, so every validator enforces what the check enforces. |
 | [23](#entry-dev-plan-catalog-consult) | 2026-12-06 | [Dev] Plan: Catalog consult | product | - Increments: 01 local consult skeleton (B1, B2, B3, B6, B10, B12, B32); 02 contract and check (B29 to B31, B33, B40 to B45); 03 remote sources (B4, B5, B28, B47); 04 guidance in the architect step (B11, B14 to B27, B34 to B39, B46); 05… |
 | [24](#entry-dev-build-catalog-consult) | 2026-12-06 | [Dev] Build: Catalog consult | product | - The build follows the plan exactly, with one addition from the increment 03 review: a `CatalogConfig` URL that carries credentials (`https://user:secret@...`) is refused, because the configured source is echoed into the consult output… |
+| [25](#entry-user-docs-acceptance-catalog-consult) | 2026-12-07 | [User] Docs & acceptance: Catalog consult | product | - W4 step 7 found that an unreachable host fails with the connect time-out at about 10 seconds and is reported as unreachable rather than as timed out. |
 
 ---
 
@@ -726,3 +727,30 @@ Target repos get the consult only after the init-repo pin moves, in a separate p
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
 AI-Fingerprint: sha256:23955a27f8f6
+
+---
+
+<a id="entry-user-docs-acceptance-catalog-consult"></a>
+
+## Entry 25 — 2026-12-07 — [User] Docs & acceptance: Catalog consult
+
+*Kind: product. Status: accepted.*
+
+## Context
+
+Acceptance ran in two layers: walkthroughs the feature owner ran from pasted fragments, and an executable layer approved from plain-language summaries. The deployed environment is the kit installed through `npx` at the published pin, a private release in semantic-index-acceptance, and the published contract tags.
+
+## Decision
+
+- W4 step 7 found that an unreachable host fails with the connect time-out at about 10 seconds and is reported as unreachable rather than as timed out. The feature owner accepted the message as it is; the test and walkthrough accept either reason within 35 seconds, and side issue #83 tracks better time-out handling.
+- The deployed W7 to W9 records repeat the local architect runs' decisions, because the published kit's consult output was identical to the local one for each.
+
+## Consequences
+
+Feature #49 can close once this merges. The `v1.1.0` tag and GitHub release are held until the feature owner says to publish. Side issues #79 (context cost) and #83 (time-out handling) stay open.
+
+---
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+AI-Fingerprint: sha256:bd7d64fee35d
