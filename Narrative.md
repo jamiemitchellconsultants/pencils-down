@@ -36,6 +36,7 @@ This document records what was asked, what was decided, why, and what followed.
 | [26](#entry-docs-catalog-sources-name-architecture-catalog-template-as-the-reference) | 2026-12-08 | docs(catalog-sources): name architecture-catalog-template as the reference provider (#56) | product | The draft names the template as the reference provider and its latest release as the example snapshot source. |
 | [27](#entry-docs-features-vision-draft-for-integration-branches-88) | 2026-12-08 | docs(features): vision draft for integration branches (#88) | product | #88 adds an optional project-branch flow alongside the existing trunk flow, which stays the default. |
 | [28](#entry-po-vision-integration-branches) | 2026-12-08 | [PO] Vision: Integration branches | product | A feature can run on its own project branch, end to end. |
+| [29](#entry-docs-integration-branches-analyst-behaviours-88) | 2026-12-08 | docs(integration-branches): analyst behaviours (#88) | product | The behaviours set these rules. A trunk feature can move to a project branch between phases, including after its build, and the move says what is already on `main`. A project feature never moves back. |
 
 ---
 
@@ -833,5 +834,31 @@ Pencils Down has to record a phase's completion itself when its pull request mer
 ---
 
 AI-Fingerprint: sha256:c6301dce9c9a
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+---
+
+<a id="entry-docs-integration-branches-analyst-behaviours-88"></a>
+
+## Entry 29 — 2026-12-08 — docs(integration-branches): analyst behaviours (#88)
+
+*Kind: product. Status: accepted.*
+
+## Context
+
+The vision for #88 lets a full-mode feature run on its own project branch, then land on `main` through one reviewed pull request after acceptance. It left open how a feature moves between trunk and a project branch, what the landing pull request checks, whether lite mode can use a project branch, and what happens where project branches cannot be protected.
+
+## Decision
+
+The behaviours set these rules. A trunk feature can move to a project branch between phases, including after its build, and the move says what is already on `main`. A project feature never moves back. Project branches are for full mode only. Where the `GitHub` plan cannot protect them, project features are refused. The landing pull request fails while any phase is unfinished or in pushback. It also fails when anything other than a sync or a decision-history proposal has merged into the project branch since acceptance, so what lands is what was accepted. Teammates' fixes merge into a project branch as they would into `main` on trunk. Syncing from `main` is described, never forced or scheduled. Project branches cannot be deleted, as `main` cannot, and an admin removes landed ones. Abandoning a feature is left to the team, because Pencils Down is supportive, not prescriptive.
+
+## Consequences
+
+The architect has to design a way to record a phase merge into a project branch, a landing check that is re-run when pushback is raised or the branch changes, and a ruleset in init-repo. A sync pull request that carries other changes after acceptance is an accepted gap: its reviewer is the safeguard. Landed project branches stay until an admin removes them. The branch name, ADR numbering across parallel branches, the landing merge method (which must keep the branch's commits) and where the repository's default is stored are passed to the architect.
+
+---
+
+AI-Fingerprint: sha256:d69a4f6fd770
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
