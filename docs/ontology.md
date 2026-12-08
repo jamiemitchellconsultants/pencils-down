@@ -40,7 +40,7 @@ error.
 | `ArchitectureBaseline` |  | The house deployment standard in a `TargetRepository`'s `docs/architecture-baseline.md`: its fixed choices, its per-environment adapters and its variable items, each with the plain-language question that decides it. feature-architect starts from it and asks only where a feature leaves it. Distinct from the `Baseline`, which is the set of pieces init-repo applies. |
 | `SteeringFile` |  | The canonical `AGENTS.md` at the root of a `TargetRepository`, rendered from `assets/AGENTS.md.tmpl`. The `OntologyKit` installer splices its Ontology protocol section into it. |
 | `PointerFile` |  | A thin per-agent instruction file (`CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`, `.cursor/rules/`, `.windsurf/rules/`, `.clinerules/`) that only directs the agent to the `SteeringFile`. |
-| `Feature` | `number`, `slug`, `mode`, `owner` | A unit of product work in a `TargetRepository`, taken through every `Phase` in order. Its status lives on a parent `GitHub` issue labelled `feature` whose body starts with the marker `<!-- feature: slug=<slug> mode=<mode> -->`; its content lives in `docs/features/<slug>/`. |
+| `Feature` | `number`, `slug`, `mode`, `owner`, `strategy` | A unit of product work in a `TargetRepository`, taken through every `Phase` in order. Its status lives on a parent `GitHub` issue labelled `feature` whose body starts with the marker `<!-- feature: slug=<slug> mode=<mode> -->`; its content lives in `docs/features/<slug>/`. |
 | `Phase` | `id`, `title`, `label`, `exitCriteria` | One stage of a `Feature`, owned by a `Persona`. In `FeatureMode` full it is a sub-issue of the parent issue whose body starts with `<!-- feature-phase: <id> -->` and holds the exit-criteria checklist; in lite it is a `###` section of the parent issue's checklist. |
 | `PersonaSkill` | `name`, `description` | A portable `SKILL.md` for one `Persona` (`feature-po`, `feature-analyst`, `feature-architect`, `feature-dev`, `feature-user`), part of the `LifecycleKit`. It opens with a role brief, checks the `Gate`, generates its `FeatureArtefact`, posts a `Handoff` and stops. |
 | `Handoff` |  | The templated comment a `PersonaSkill` posts on the parent issue at the end of its `Phase`: artefact link, summary, questions and assumptions passed on, decisions recorded, side issues parked. |
@@ -57,6 +57,9 @@ error.
 | `CatalogEntry` | `id`, `title`, `summary`, `kind`, `strength`, `link`, `applicability`, `concerns`, `alternatives`, `domain`, `agentConsiderations`, `status`, `sunset`, `sources` | One pattern, technology, standard or principle in a catalog, with a `GuidanceStrength` on using it in new work, the applicability tags that say which repos it applies to, and the `CatalogConcern` values that say which needs it answers. |
 | `CatalogConfig` | `source`, `token`, `context` | The optional, hand-written `.pencils-down/catalog.json` in a `TargetRepository` that names a `CatalogSnapshot` source (a relative path, an https URL, or a `GitHub` release with its repository and asset name), an optional token source (an environment variable or a command) and the repo's `RepoContext`. |
 | `CatalogGuidanceRecord` |  | The section of `03-architecture.md` (or of the Architect section of a lite `feature.md`) that names the catalog, contract version, revision and source, and lists each need with the `CatalogEntry` matched to it, its strength, its `GuidanceOutcome` and the reason for any departure; or reads "Catalog not consulted, because" with the reason. |
+| `ProjectBranch` |  | The long-lived branch a `Feature` with the project `BranchStrategy` runs on. It is made from the head of the default branch when the feature starts or moves to it. Every phase pull request merges into it, and it reaches the default branch only through the feature's `LandingPullRequest`. |
+| `LandingPullRequest` |  | The one pull request that brings a `Feature` from its `ProjectBranch` into the default branch, closing the parent issue. It carries no narrative-required label, because each phase's decisions are already recorded. |
+| `SyncPullRequest` |  | A pull request that brings the default branch into a `ProjectBranch`, reviewed like any other. It is not a phase pull request, and it does not reopen acceptance. |
 
 ---
 
@@ -84,6 +87,7 @@ error.
 | `CatalogEntryStatus` | `proposed`, `active`, `retired` | Where a `CatalogEntry` is in its life, separate from its `GuidanceStrength`. Active when absent. |
 | `CatalogConcern` | `identity`, `storage`, `messaging`, `scheduling`, `integration`, `mobile`, `access`, `scaling`, `availability`, `backup`, `security`, `other` | The closed list of needs a `CatalogEntry` can answer, matching feature-architect's infrastructure scan headings. An entry with none, or only other, is matched to needs by its summary. |
 | `GuidanceOutcome` | `followed`, `departed`, `no guidance` | What happened to a need in a `CatalogGuidanceRecord`. |
+| `BranchStrategy` | `trunk`, `project` | Where a `Feature` runs: trunk (every phase pull request merges into the default branch, as before) or project (into its own `ProjectBranch`, then one `LandingPullRequest`). Chosen when the feature starts; a repository's default, recorded by init-repo, is trunk unless the user chooses project. |
 
 ---
 
@@ -92,11 +96,15 @@ error.
 | Name | Actor | Description |
 | --- | --- | --- |
 | `ApplyFiles` | Agent running the `init-repo` skill | Writes the `Baseline` files into a `TargetRepository` and runs the `ProjectNarrative` and `OntologyKit` installers. Supports `--dry-run`. |
-| `ApplyGitHubSettings` | Agent running the `init-repo` skill, after the user agrees | Creates each `RepositoryLabel` (including the lifecycle labels), sets Actions workflow permissions, and protects the default branch (PR required, one code-owner approval, `ai-fingerprint` and `feature-gate` required, admins not enforced, no force-push or deletion). Supports `--dry-run`. |
-| `StartFeature` | Feature owner, through the `feature` skill | Creates a `Feature`'s parent issue and, in full mode, one sub-issue per `Phase` linked to it, then the `docs/features/<slug>/` folder. Refuses a slug that an open feature already uses. |
+| `ApplyGitHubSettings` | Agent running the `init-repo` skill, after the user agrees | Creates each `RepositoryLabel` (including the lifecycle labels), sets Actions workflow permissions, and protects the default branch (PR required, one code-owner approval, `ai-fingerprint` and `feature-gate` required, admins not enforced, no force-push or deletion), with one rule protecting every `ProjectBranch` the same way where the `GitHub` plan offers rulesets. Supports `--dry-run`. |
+| `StartFeature` | Feature owner, through the `feature` skill | Creates a `Feature`'s parent issue and, in full mode, one sub-issue per `Phase` linked to it, then the `docs/features/<slug>/` folder. Refuses a slug that an open feature already uses. For the project `BranchStrategy` (full mode only) it also creates the feature's `ProjectBranch`, and refuses when that branch exists or project branches cannot be protected. |
 | `ApplyLifecycleKit` | Agent running the `init-repo` skill | Copies the `LifecycleKit` into a `TargetRepository`, overwriting earlier copies. Runs as part of `ApplyFiles`, or alone with `--skills-only`. |
 | `ConsultCatalog` | Agent running the feature-architect skill, when a `CatalogConfig` exists | Reads the `CatalogSnapshot` a `CatalogConfig` names, lists the active entries that apply to its `RepoContext`, lets their `GuidanceStrength` shape what the architect proposes, asks and records in ADRs, and writes the `CatalogGuidanceRecord`. Never blocks the phase; a failure is recorded as not consulted. |
 | `CheckCatalogSnapshot` | Catalog provider, in its own CI, through a pinned npx command | Checks a `CatalogSnapshot` against the `CatalogContract`: the JSON Schema plus the cross-entry rules. Exits 0 on pass (with warnings for missing SHOULD fields), 2 with errors listed by entry id and field, 1 when the file cannot be read. Needs no network and no token. |
+| `MoveToProjectBranch` | Feature owner, through the `feature` skill | Moves a full-mode trunk `Feature` to the project `BranchStrategy` between phases: creates its `ProjectBranch` from the default branch and records it on the parent issue. Refuses while a phase pull request is open, for a lite feature, and where project branches cannot be protected. |
+| `RecordPhaseMerge` | Repository automation, or the feature owner through `feature.mjs` | Closes the sub-issue a phase or amendment pull request names when it merges into its `Feature`'s `ProjectBranch`, so the next `Gate` can open. Runs automatically on merge, and on demand when status finds a merge that was not recorded. |
+| `SyncProjectBranch` | Feature owner, through the `feature` skill | Merges the default branch into a working branch made from a `ProjectBranch` and opens a `SyncPullRequest`, leaving any conflict for people to resolve. |
+| `LandFeature` | Feature owner, through the `feature` skill | Opens a `Feature`'s `LandingPullRequest` from its `ProjectBranch` into the default branch. It never merges it. |
 
 ---
 
@@ -117,6 +125,8 @@ error.
 | `CatalogConfig` | namesSnapshot | `CatalogSnapshot` | many → 1 |
 | `CatalogSnapshot` | meetsContract | `CatalogContract` | many → 1 |
 | `CatalogGuidanceRecord` | citesEntry | `CatalogEntry` | many → many |
+| `Feature` | runsOn | `ProjectBranch` | 1 → 0..1 |
+| `ProjectBranch` | landsThrough | `LandingPullRequest` | 1 → 0..1 |
 
 ---
 
@@ -129,6 +139,7 @@ error.
 - **`ArchitectureBaseline`** — is a repository document, not a `FeatureArtefact`: it has no feature frontmatter, and a feature that departs from it records an ADR instead of changing it.
 - **`SteeringFile`** — is the only file that states agent rules; edits go here, not into a `PointerFile`.
 - **`PointerFile`** — restates no rules, because a stale copy is worse than none: an agent cannot tell which copy is current.
+- **`Feature`** — runs on the `BranchStrategy` chosen when it starts; the only change allowed is from trunk to project, in full mode, between phases, while no phase pull request is open.
 - **`Feature`** — has exactly one owner, who is accountable from vision to acceptance whether they do a `Phase` themselves or orchestrate colleagues or agents.
 - **`Feature`** — issues are the source of truth for status and files for content; there is no separate state file.
 - **`Phase`** — the current phase is the first one that is not done: an open sub-issue in full mode, a section with an unticked box in lite mode.
@@ -155,3 +166,10 @@ error.
 - **`CatalogConfig`** — never holds a token, only where to get one.
 - **`CatalogGuidanceRecord`** — cites entries by id, title, strength and link at the revision, and never copies their text.
 - **`CatalogGuidanceRecord`** — never contains a token.
+- **`ProjectBranch`** — holds exactly one `Feature`.
+- **`ProjectBranch`** — is protected as the default branch is (pull request, one code-owner approval, the `ai-fingerprint` and `feature-gate` checks, no force-push or deletion); where it cannot be, no `Feature` runs on one.
+- **`ProjectBranch`** — a phase or amendment pull request merged into it closes the sub-issue it names, but only a sub-issue of its own `Feature`, because `GitHub` ignores closing references outside the default branch.
+- **`ProjectBranch`** — takes no more work once its `Feature` has landed, and is never deleted by the lifecycle.
+- **`LandingPullRequest`** — its `feature-gate` check fails while any `Phase` is not done or is in `Pushback`, or while a pull request other than a `SyncPullRequest` or a `ProjectNarrative` proposal has merged into the `ProjectBranch` since the user `Phase` was done.
+- **`LandingPullRequest`** — landing keeps every commit of the `ProjectBranch` reachable from the default branch.
+- **`SyncPullRequest`** — is described by the lifecycle, never forced or scheduled by it.
