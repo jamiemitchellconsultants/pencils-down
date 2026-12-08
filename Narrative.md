@@ -34,6 +34,7 @@ This document records what was asked, what was decided, why, and what followed.
 | [24](#entry-dev-build-catalog-consult) | 2026-12-06 | [Dev] Build: Catalog consult | product | - The build follows the plan exactly, with one addition from the increment 03 review: a `CatalogConfig` URL that carries credentials (`https://user:secret@...`) is refused, because the configured source is echoed into the consult output… |
 | [25](#entry-user-docs-acceptance-catalog-consult) | 2026-12-07 | [User] Docs & acceptance: Catalog consult | product | - W4 step 7 found that an unreachable host fails with the connect time-out at about 10 seconds and is reported as unreachable rather than as timed out. |
 | [26](#entry-docs-catalog-sources-name-architecture-catalog-template-as-the-reference) | 2026-12-08 | docs(catalog-sources): name architecture-catalog-template as the reference provider (#56) | product | The draft names the template as the reference provider and its latest release as the example snapshot source. |
+| [27](#entry-docs-features-vision-draft-for-integration-branches-88) | 2026-12-08 | docs(features): vision draft for integration branches (#88) | product | #88 adds an optional project-branch flow alongside the existing trunk flow, which stays the default. |
 
 ---
 
@@ -781,3 +782,29 @@ Anyone trying #56's further sources has a public catalog to consult without a to
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
 AI-Fingerprint: sha256:249fbd59d4d9
+
+---
+
+<a id="entry-docs-features-vision-draft-for-integration-branches-88"></a>
+
+## Entry 27 — 2026-12-08 — docs(features): vision draft for integration branches (#88)
+
+*Kind: product. Status: accepted.*
+
+## Context
+
+The feature lifecycle assumes every phase pull request merges straight into the default branch. Larger teams branch a project from `main`, merge work into that branch until it is complete, and only then merge it into `main`. The lifecycle cannot run that way: GitHub only honours a `Closes #<sub-issue>` reference when a pull request merges into the default branch, so a phase merged into a project branch leaves its sub-issue open and every later gate stays shut. feature-analyze, feature-architect, init-repo's branch protection and the fingerprint instructions also assume `main`. #88 was started to fix this, and the PO needed a draft to start from.
+
+## Decision
+
+#88 adds an optional project-branch flow alongside the existing trunk flow, which stays the default. The draft scope is recording a feature's base branch, closing a phase's sub-issue when its pull request merges into a non-default branch, persona skills that target the feature's base, syncing `main` into a project branch, a single reviewed landing pull request with a feature-gate rule, protection for project branches in init-repo, and the CI workflows working on project branches. Release and hotfix branches, and deploying a project branch, are out of scope.
+
+## Consequences
+
+feature-po on #88 starts from this draft and is free to steer it. Six questions are left open for the PO: one or several features per project branch, the branch name (it cannot be `feature/<slug>`, because phase branches already sit under that name), ADR numbering across parallel branches, when Narrative entries are written, how the project lands, and where acceptance runs. Trunk users must see no change, which constrains every part of the design.
+
+---
+
+AI-Fingerprint: sha256:5b7cec4b4f22
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
