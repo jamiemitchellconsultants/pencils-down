@@ -43,7 +43,8 @@ Input for the feature-po skill on #56. A starting draft for the product owner to
 ## Research
 
 - Design doc, "Optional architecture catalog consult for pencils-down": https://claude.ai/artifact/H5x7Bwjr5sgWCCZj5qpJK6 (bindings table, other-skill changes, delivery slices).
-- architecture-catalog has a parked agent-access feature that an MCP binding could pair with.
+- The reference provider is [architecture-catalog-template](https://github.com/jamiemitchellconsultants/architecture-catalog-template), a public GitHub template that publishes a sample catalog. Every release carries a `catalog-snapshot.json` asset, so the example `.pencils-down/catalog.json` source is `{ "githubRelease": { "repo": "jamiemitchellconsultants/architecture-catalog-template", "asset": "catalog-snapshot.json" } }`, with no token. Its content is invented, so it shows a consult working, not guidance to follow. An organisation starts its own catalog from the template and points the source at its own repository.
+- The template has a parked agent-access feature ([#9](https://github.com/jamiemitchellconsultants/architecture-catalog-template/issues/9)) that an MCP binding could pair with.
 
 ## In the PO's own words (so far)
 
