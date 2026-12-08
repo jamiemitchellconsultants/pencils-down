@@ -33,6 +33,7 @@ This document records what was asked, what was decided, why, and what followed.
 | [23](#entry-dev-plan-catalog-consult) | 2026-12-06 | [Dev] Plan: Catalog consult | product | - Increments: 01 local consult skeleton (B1, B2, B3, B6, B10, B12, B32); 02 contract and check (B29 to B31, B33, B40 to B45); 03 remote sources (B4, B5, B28, B47); 04 guidance in the architect step (B11, B14 to B27, B34 to B39, B46); 05… |
 | [24](#entry-dev-build-catalog-consult) | 2026-12-06 | [Dev] Build: Catalog consult | product | - The build follows the plan exactly, with one addition from the increment 03 review: a `CatalogConfig` URL that carries credentials (`https://user:secret@...`) is refused, because the configured source is echoed into the consult output… |
 | [25](#entry-user-docs-acceptance-catalog-consult) | 2026-12-07 | [User] Docs & acceptance: Catalog consult | product | - W4 step 7 found that an unreachable host fails with the connect time-out at about 10 seconds and is reported as unreachable rather than as timed out. |
+| [26](#entry-docs-catalog-sources-name-architecture-catalog-template-as-the-reference) | 2026-12-08 | docs(catalog-sources): name architecture-catalog-template as the reference provider (#56) | product | The draft names the template as the reference provider and its latest release as the example snapshot source. |
 
 ---
 
@@ -754,3 +755,29 @@ Feature #49 can close once this merges. The `v1.1.0` tag and GitHub release are 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
 AI-Fingerprint: sha256:bd7d64fee35d
+
+---
+
+<a id="entry-docs-catalog-sources-name-architecture-catalog-template-as-the-reference"></a>
+
+## Entry 26 — 2026-12-08 — docs(catalog-sources): name architecture-catalog-template as the reference provider (#56)
+
+*Kind: product. Status: accepted.*
+
+## Context
+
+The toolkit that publishes architecture catalogs moved out of the private architecture-catalog repository into a public GitHub template, architecture-catalog-template, which publishes an invented sample catalog with a contract snapshot on every release. #56's draft still pointed at the private repository.
+
+## Decision
+
+The draft names the template as the reference provider and its latest release as the example snapshot source. Pencils Down itself still ships no provider name, URL or vocabulary, as the draft's Out of scope requires; the name lives in the feature's documents only.
+
+## Consequences
+
+Anyone trying #56's further sources has a public catalog to consult without a token. The sample's content is invented, so it demonstrates a consult and is not guidance. The issue body of #56 carries a copy of the draft; it can be brought in line once this merges.
+
+---
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+AI-Fingerprint: sha256:249fbd59d4d9
