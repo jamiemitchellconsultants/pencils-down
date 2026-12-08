@@ -139,7 +139,7 @@
 :ApplyGitHubSettings a owl:Class ;
     rdfs:subClassOf kit:UseCase ;
     rdfs:label "ApplyGitHubSettings" ;
-    rdfs:comment "Creates each `RepositoryLabel` (including the lifecycle labels), sets Actions workflow permissions, and protects the default branch (PR required, one code-owner approval, `ai-fingerprint` and `feature-gate` required, admins not enforced, no force-push or deletion). Supports `--dry-run`." ;
+    rdfs:comment "Creates each `RepositoryLabel` (including the lifecycle labels), sets Actions workflow permissions, and protects the default branch (PR required, one code-owner approval, `ai-fingerprint` and `feature-gate` required, admins not enforced, no force-push or deletion), with one rule protecting every `ProjectBranch` the same way where the `GitHub` plan offers rulesets. Supports `--dry-run`." ;
     kit:actor "Agent running the `init-repo` skill, after the user agrees" ;
     kit:definedIn "[apply-github-settings.sh](../installer/scripts/apply-github-settings.sh)" .
 
@@ -175,6 +175,8 @@
     kit:hasProperty "slug" ;
     kit:hasProperty "mode" ;
     kit:hasProperty "owner" ;
+    kit:hasProperty "strategy" ;
+    kit:invariant "runs on the `BranchStrategy` chosen when it starts; the only change allowed is from trunk to project, in full mode, between phases, while no phase pull request is open." ;
     kit:invariant "has exactly one owner, who is accountable from vision to acceptance whether they do a `Phase` themselves or orchestrate colleagues or agents." ;
     kit:invariant "issues are the source of truth for status and files for content; there is no separate state file." ;
     kit:definedIn "[design](superpowers/specs/2026-10-29-feature-lifecycle-design.md)" .
@@ -383,7 +385,7 @@
 :StartFeature a owl:Class ;
     rdfs:subClassOf kit:UseCase ;
     rdfs:label "StartFeature" ;
-    rdfs:comment "Creates a `Feature`'s parent issue and, in full mode, one sub-issue per `Phase` linked to it, then the `docs/features/<slug>/` folder. Refuses a slug that an open feature already uses." ;
+    rdfs:comment "Creates a `Feature`'s parent issue and, in full mode, one sub-issue per `Phase` linked to it, then the `docs/features/<slug>/` folder. Refuses a slug that an open feature already uses. For the project `BranchStrategy` (full mode only) it also creates the feature's `ProjectBranch`, and refuses when that branch exists or project branches cannot be protected." ;
     kit:actor "Feature owner, through the `feature` skill" ;
     kit:definedIn "[design](superpowers/specs/2026-10-29-feature-lifecycle-design.md)" .
 
@@ -644,3 +646,79 @@
     rdfs:range :CatalogEntry ;
     rdfs:label "citesEntry" ;
     kit:cardinality "many → many" .
+
+:ProjectBranch a owl:Class ;
+    rdfs:subClassOf kit:Entity ;
+    rdfs:label "ProjectBranch" ;
+    rdfs:comment "The long-lived branch a `Feature` with the project `BranchStrategy` runs on. It is made from the head of the default branch when the feature starts or moves to it. Every phase pull request merges into it, and it reaches the default branch only through the feature's `LandingPullRequest`." ;
+    kit:invariant "holds exactly one `Feature`." ;
+    kit:invariant "is protected as the default branch is (pull request, one code-owner approval, the `ai-fingerprint` and `feature-gate` checks, no force-push or deletion); where it cannot be, no `Feature` runs on one." ;
+    kit:invariant "a phase or amendment pull request merged into it closes the sub-issue it names, but only a sub-issue of its own `Feature`, because `GitHub` ignores closing references outside the default branch." ;
+    kit:invariant "takes no more work once its `Feature` has landed, and is never deleted by the lifecycle." ;
+    kit:definedIn "[behaviours](features/integration-branches/02-behaviours.md)" .
+
+:LandingPullRequest a owl:Class ;
+    rdfs:subClassOf kit:Entity ;
+    rdfs:label "LandingPullRequest" ;
+    rdfs:comment "The one pull request that brings a `Feature` from its `ProjectBranch` into the default branch, closing the parent issue. It carries no narrative-required label, because each phase's decisions are already recorded." ;
+    kit:invariant "its `feature-gate` check fails while any `Phase` is not done or is in `Pushback`, or while a pull request other than a `SyncPullRequest` or a `ProjectNarrative` proposal has merged into the `ProjectBranch` since the user `Phase` was done." ;
+    kit:invariant "landing keeps every commit of the `ProjectBranch` reachable from the default branch." ;
+    kit:definedIn "[behaviours](features/integration-branches/02-behaviours.md)" .
+
+:SyncPullRequest a owl:Class ;
+    rdfs:subClassOf kit:Entity ;
+    rdfs:label "SyncPullRequest" ;
+    rdfs:comment "A pull request that brings the default branch into a `ProjectBranch`, reviewed like any other. It is not a phase pull request, and it does not reopen acceptance." ;
+    kit:invariant "is described by the lifecycle, never forced or scheduled by it." ;
+    kit:definedIn "[behaviours](features/integration-branches/02-behaviours.md)" .
+
+:BranchStrategy a owl:Class ;
+    rdfs:subClassOf kit:Enum ;
+    rdfs:label "BranchStrategy" ;
+    rdfs:comment "Where a `Feature` runs: trunk (every phase pull request merges into the default branch, as before) or project (into its own `ProjectBranch`, then one `LandingPullRequest`). Chosen when the feature starts; a repository's default, recorded by init-repo, is trunk unless the user chooses project." .
+
+:BranchStrategy_trunk a :BranchStrategy ;
+    rdfs:label "trunk" .
+
+:BranchStrategy_project a :BranchStrategy ;
+    rdfs:label "project" .
+
+:MoveToProjectBranch a owl:Class ;
+    rdfs:subClassOf kit:UseCase ;
+    rdfs:label "MoveToProjectBranch" ;
+    rdfs:comment "Moves a full-mode trunk `Feature` to the project `BranchStrategy` between phases: creates its `ProjectBranch` from the default branch and records it on the parent issue. Refuses while a phase pull request is open, for a lite feature, and where project branches cannot be protected." ;
+    kit:actor "Feature owner, through the `feature` skill" ;
+    kit:definedIn "[behaviours](features/integration-branches/02-behaviours.md)" .
+
+:RecordPhaseMerge a owl:Class ;
+    rdfs:subClassOf kit:UseCase ;
+    rdfs:label "RecordPhaseMerge" ;
+    rdfs:comment "Closes the sub-issue a phase or amendment pull request names when it merges into its `Feature`'s `ProjectBranch`, so the next `Gate` can open. Runs automatically on merge, and on demand when status finds a merge that was not recorded." ;
+    kit:actor "Repository automation, or the feature owner through `feature.mjs`" ;
+    kit:definedIn "[behaviours](features/integration-branches/02-behaviours.md)" .
+
+:SyncProjectBranch a owl:Class ;
+    rdfs:subClassOf kit:UseCase ;
+    rdfs:label "SyncProjectBranch" ;
+    rdfs:comment "Merges the default branch into a working branch made from a `ProjectBranch` and opens a `SyncPullRequest`, leaving any conflict for people to resolve." ;
+    kit:actor "Feature owner, through the `feature` skill" ;
+    kit:definedIn "[behaviours](features/integration-branches/02-behaviours.md)" .
+
+:LandFeature a owl:Class ;
+    rdfs:subClassOf kit:UseCase ;
+    rdfs:label "LandFeature" ;
+    rdfs:comment "Opens a `Feature`'s `LandingPullRequest` from its `ProjectBranch` into the default branch. It never merges it." ;
+    kit:actor "Feature owner, through the `feature` skill" ;
+    kit:definedIn "[behaviours](features/integration-branches/02-behaviours.md)" .
+
+:runsOn a owl:ObjectProperty ;
+    rdfs:domain :Feature ;
+    rdfs:range :ProjectBranch ;
+    rdfs:label "runsOn" ;
+    kit:cardinality "1 → 0..1" .
+
+:landsThrough a owl:ObjectProperty ;
+    rdfs:domain :ProjectBranch ;
+    rdfs:range :LandingPullRequest ;
+    rdfs:label "landsThrough" ;
+    kit:cardinality "1 → 0..1" .
