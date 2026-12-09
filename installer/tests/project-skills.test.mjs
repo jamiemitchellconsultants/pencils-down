@@ -60,3 +60,49 @@ test("the fingerprint check compares against the pull request's own base", () =>
   assert.ok(text.includes("BASE_SHA: ${{ github.event.pull_request.base.sha }}"));
   assert.ok(text.includes('git merge-base "$BASE_SHA" "$HEAD_SHA"'));
 });
+
+// Task 16: acceptance, landing and ADR numbers
+
+test("feature-user accepts the project branch and names the commit", () => {
+  const work = section(readSkill("feature-user"), "## Work");
+  assert.ok(work.includes("05-acceptance.md` names the project branch and the commit that was accepted"));
+  assert.ok(work.includes("git rev-parse origin/<base>"));
+});
+
+test("feature-user leaves a project feature's parent open", () => {
+  const checkpoint = section(readSkill("feature-user"), "## Checkpoint");
+  assert.ok(checkpoint.includes("For a project feature, leave the parent issue open"));
+  assert.ok(checkpoint.indexOf("For a trunk feature") < checkpoint.indexOf("state=closed"));
+});
+
+test("the feature skill opens a landing pull request and never merges it", () => {
+  const landing = section(readSkill("feature"), "## Landing a project feature");
+  for (const needle of [
+    "Closes #<n>",
+    "merge commit",
+    "AI-Fingerprint footer",
+    "no narrative-required label",
+    "--jq .allow_merge_commit",
+    "Carry on either way",
+    '-f "head=project/<slug>" -f "base=<default>"',
+    "Never merge it",
+  ]) {
+    assert.ok(landing.includes(needle), needle);
+  }
+});
+
+test("the feature skill reopens acceptance with pushback from user to user", () => {
+  const reopen = section(readSkill("feature"), "## Reopening acceptance");
+  assert.ok(reopen.includes("--from user --to user"));
+  assert.ok(reopen.includes("feature-user in amendment mode"));
+});
+
+test("the feature skill's description names landing", () => {
+  assert.match(readSkill("feature").split("\n").find((l) => l.startsWith("description:")), /landing a feature that runs on a project branch/);
+});
+
+test("feature-architect numbers ADRs across project branches", () => {
+  const work = section(readSkill("feature-architect"), "## Work");
+  assert.ok(work.includes("every `origin/project/*` branch"));
+  assert.ok(work.includes("git ls-tree --name-only origin/<branch> docs/adr/"));
+});
