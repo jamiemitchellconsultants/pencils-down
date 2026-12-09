@@ -438,12 +438,14 @@ export function scenario({ w, date = "20261209", owner = "acceptance", installer
           const { mergedAt } = await w.merge(pr);
           const closed = await w.waitClosed(user, mergedAt);
           expect(step, "its merge closes the user sub-issue again", closed.closed);
+          const cleared = await w.now();
           const c = await run("clear-pushback", "--feature", String(n), "--phase", "user");
           expect(step, "clear-pushback clears the user phase", c.code === 0, c.out);
-          const after = await w.gateAfter(landing, mergedAt);
-          if (!after.ok) note(`${label}: the landing check that ran after the amendment merged reported "${(after.text.match(/  - .*/) ?? ["?"])[0].trim()}"; it does not re-run when clear-pushback removes the label, so it was re-run by hand.`);
-          const rerun = await w.rerunGate(landing);
-          expect(step, "after clear-pushback and a re-run, the landing check passes again", rerun.ok && /ready/.test(rerun.text), rerun.text);
+          const after = await w.gateAfter(landing, cleared);
+          expect(step, "removing the pushback label re-runs the landing check, and it passes again", after.ok && /ready/.test(after.text), after.text);
+          // Deployed, a feature-gate run that started after clear-pushback can only be the project workflow's re-run.
+          if (w.real) timing("Q4", `${label}: clear-pushback to landing check passing`, after.seconds);
+          else expect(step, "the project workflow asked for that re-run", after.rerun);
           return pr;
         };
 
@@ -589,7 +591,7 @@ export function scenario({ w, date = "20261209", owner = "acceptance", installer
         const code = wf.split("\n").filter((l) => !/^\s*#/.test(l)).join("\n");
         expect(1, "the project workflow never uses pull_request_target", !code.includes("pull_request_target") && /on:\n  pull_request:\n    types: \[closed\]/.test(code));
         expect(1, "it grants nothing at the workflow level", /\npermissions: \{\}\n/.test(wf));
-        expect(1, "the record job can write only issues and comments", perms(job("record")) === "contents: read, issues: write, pull-requests: read", perms(job("record")));
+        expect(1, "the record job can write only issues and pull request comments", perms(job("record")) === "contents: read, issues: write, pull-requests: write", perms(job("record")));
         expect(1, "the record job runs only for a merged pull request into project/*", /github\.event\.pull_request\.merged == true && startsWith\(github\.event\.pull_request\.base\.ref, 'project\/'\)/.test(job("record")));
         expect(1, "the refresh job can only re-run workflows and read", perms(job("refresh")) === "actions: write, contents: read, issues: read, pull-requests: read", perms(job("refresh")));
         const gh = spawnSync("gh", ["--version"], { encoding: "utf8" }).stdout.split("\n")[0];

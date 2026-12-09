@@ -176,6 +176,7 @@ export async function memoryWorld() {
       }
     },
     removeLabels(n, labels) {
+      for (const l of labels) if (issue(n).labels.includes(l)) events.push({ action: "unlabeled", issue: n, label: l });
       issue(n).labels = issue(n).labels.filter((l) => !labels.includes(l));
     },
     editBody(n, body) {

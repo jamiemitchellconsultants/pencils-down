@@ -16,7 +16,7 @@ import { githubWorld } from "./github-world.mjs";
 import { memoryWorld } from "./memory-world.mjs";
 import { runWalkthroughs } from "./scenario.mjs";
 
-export const PIN = "320c2de518f154ef00debf8a3ecc7e15ffdcc49c";
+export const PIN = "8f5c0cbd2f6ed12da2610931b7c82d299a0b3504";
 const PACKAGE = `--package=github:jamiemitchellconsultants/pencils-down#${PIN}`;
 
 function options(argv) {

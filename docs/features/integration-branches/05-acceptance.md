@@ -21,8 +21,8 @@ Every behaviour (B1 to B39) has a scripted walkthrough and an executable accepta
 
 | Environment | Kit source | Where it runs | `GitHub` |
 | --- | --- | --- | --- |
-| Local build | This repository's working tree at `8502166` (`installer/` is byte-identical to `320c2de`) | James's Mac; also CI (Linux, Node 20) for the executable test | In memory; no network |
-| Deployed | The published installer at `installer-v1.2.0` (`320c2de`): `npx --yes --package=github:jamiemitchellconsultants/pencils-down#320c2de518f154ef00debf8a3ecc7e15ffdcc49c pencils-down-init --target <clone> --stack none`, then `pencils-down-github-settings --repo jamiemitchellconsultants/pencils-down-acceptance-88 --stack none` from the same pin | James's Mac for the commands; `GitHub` Actions (Ubuntu, Node 20) for the workflows | The public, disposable repository `jamiemitchellconsultants/pencils-down-acceptance-88`, baseline commit `7a61ba5` |
+| Local build | This repository's working tree at `8503351` or later, which includes the fixes in #110 (`installer/` is byte-identical to `8f5c0cb`) | James's Mac; also CI (Linux, Node 20) for the executable test | In memory; no network |
+| Deployed | The published installer at `installer-v1.2.1` (`8f5c0cb`). The test repository was set up from `installer-v1.2.0` (`320c2de`): `npx --yes --package=github:jamiemitchellconsultants/pencils-down#320c2de518f154ef00debf8a3ecc7e15ffdcc49c pencils-down-init --target <clone> --stack none`, then `pencils-down-github-settings --repo jamiemitchellconsultants/pencils-down-acceptance-88 --stack none` from the same pin. Its kit was then refreshed with `pencils-down-init --target <clone> --skills-only` from `8f5c0cb`, in its pull request #94 | James's Mac for the commands; `GitHub` Actions (Ubuntu, Node 20) for the workflows | The public, disposable repository `jamiemitchellconsultants/pencils-down-acceptance-88` |
 
 ## The test feature on its project branch (B22)
 
@@ -91,7 +91,7 @@ Each walkthrough runs once in each environment. "Gate" means the pull request's 
 ### W8: Changes after acceptance (B25, B26, B27, B37; Q4)
 
 1. Reopen acceptance with `pushback --from user --to user`. Expected: the landing check is re-run by the project workflow and fails within 5 minutes, naming the user phase's pushback; `GitHub` shows the landing pull request as blocked.
-2. Merge a user-phase amendment and run `clear-pushback`. Expected: the amendment passes its gate and closes the user sub-issue again; after a re-run, the landing check passes.
+2. Merge a user-phase amendment and run `clear-pushback`. Expected: the amendment passes its gate and closes the user sub-issue again; removing the label re-runs the landing check, which passes.
 3. Merge a teammate's fix. Expected: it passes its own gate; the landing check fails within 5 minutes, naming it as merged after acceptance.
 4. Expected: the landing pull request is blocked from merging.
 5. Reopen acceptance and amend again, as steps 1 and 2.
@@ -119,7 +119,7 @@ Each walkthrough runs once in each environment. "Gate" means the pull request's 
 
 ### W11: Inspections (Q3, Q7)
 
-1. Read the installed `feature-project.yml`. Expected: no `pull_request_target`; `permissions: {}` at the top; `record` has only `contents: read`, `issues: write`, `pull-requests: read`, and runs only for a merged pull request into `project/*`; `refresh` has only `actions: write` and read access.
+1. Read the installed `feature-project.yml`. Expected: no `pull_request_target`; `permissions: {}` at the top; `record` has only `contents: read`, `issues: write`, `pull-requests: write` (for its comment), and runs only for a merged pull request into `project/*`; `refresh` has only `actions: write` and read access.
 2. Record the platform, Node and `gh` versions.
 
 ## Quality attribute checks

@@ -30,7 +30,7 @@ Project branches need protecting as the default branch is, so they are offered o
 1. Run init-repo, or apply its settings to an existing repository:
 
    ```sh
-   npx --yes --package=github:jamiemitchellconsultants/pencils-down#320c2de518f154ef00debf8a3ecc7e15ffdcc49c pencils-down-github-settings --repo <owner/name>
+   npx --yes --package=github:jamiemitchellconsultants/pencils-down#8f5c0cbd2f6ed12da2610931b7c82d299a0b3504 pencils-down-github-settings --repo <owner/name>
    ```
 
    Alongside the default branch's protection, it creates one ruleset, `pencils-down project branches`. It gives every `project/*` branch the same rules: a pull request with one code-owner approval, the `ai-fingerprint` and `feature-gate` checks, and no force-push or deletion. Repository admins can bypass it, as they can bypass the default branch's protection. Add `--dry-run` to see the ruleset without changing anything. Running it again updates the same ruleset.
@@ -129,12 +129,9 @@ You can open it at any time. Its `feature-gate` check says whether it can merge 
 | `<file> reuses ADR number <n>, which <other> already has on <default>.` | Another feature took the number first | Renumber the ADR on the project branch |
 | `landing feature #<n> from project/<slug>: ready` | Nothing blocks it | A code owner reviews and merges it |
 
-The check runs again whenever the project branch changes, a sub-issue is reopened, or a sub-issue gets the `pushback` label. A code-owner approval given before it failed does not let it merge.
+The check runs again whenever the project branch changes, a sub-issue is reopened, or a sub-issue gains or loses the `pushback` label, so `clear-pushback` refreshes it too. A code-owner approval given before it failed does not let it merge.
 
-Two things need a hand after the landing pull request is open:
-
-- **After `clear-pushback`,** removing the label runs nothing, so the check still shows the pushback. Re-run it with `node scripts/feature.mjs refresh-landing --issue <n>`, or re-run the `feature-gate` job from the pull request's Checks tab.
-- **After any merge into the project branch,** the landing diff changes, so the AI-Fingerprint footer is stale. Recompute it against the default branch, as AGENTS.md describes, and edit the footer in the pull request's body.
+The landing pull request's AI-Fingerprint footer goes stale whenever something merges into the project branch, because its diff changes. Ask the feature skill to land the feature again before merging: it sees the open landing pull request and recomputes the footer. Or recompute it against the default branch yourself, as AGENTS.md describes, and edit the footer in the pull request's body.
 
 When it merges (B28):
 
