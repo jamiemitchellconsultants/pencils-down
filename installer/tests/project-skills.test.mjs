@@ -106,3 +106,37 @@ test("feature-architect numbers ADRs across project branches", () => {
   assert.ok(work.includes("every `origin/project/*` branch"));
   assert.ok(work.includes("git ls-tree --name-only origin/<branch> docs/adr/"));
 });
+
+// Task 19: choosing, moving and the repository default
+
+const initRepo = readFileSync(join(HERE, "../../plugins/pencils-down/skills/init-repo/SKILL.md"), "utf8");
+
+test("the feature skill asks where a full-mode feature runs, recommending the repository default", () => {
+  const starting = section(readSkill("feature"), "## Starting a feature");
+  for (const needle of ["ask where it runs", "Recommend the repository's default", '"branchStrategy": "project"', "`--project` or `--trunk`", "A lite feature always runs on trunk"]) {
+    assert.ok(starting.includes(needle), needle);
+  }
+  assert.ok(starting.indexOf("ask where it runs") < starting.indexOf("node scripts/feature.mjs start"));
+});
+
+test("the feature skill moves a feature with the move command", () => {
+  const moving = section(readSkill("feature"), "## Moving a feature to a project branch");
+  assert.ok(moving.includes("node scripts/feature.mjs move --feature <n>"));
+  assert.ok(moving.includes("It never moves back"));
+  assert.ok(moving.includes("already on the default branch"));
+});
+
+test("init-repo offers project branches only when the ruleset applied", () => {
+  for (const needle of [
+    "project-branch ruleset: applied",
+    "project-branch ruleset: not available:",
+    "on trunk (recommended)",
+    "--skills-only --branch-strategy project",
+  ]) {
+    assert.ok(initRepo.includes(needle), needle);
+  }
+});
+
+test("init-repo names the project workflow", () => {
+  assert.ok(initRepo.includes("the `feature-project` workflow"));
+});

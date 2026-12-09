@@ -72,7 +72,7 @@ What it lays down, and why each piece exists:
 | `dotnet-build.yml` (.NET only) | Skips docs-only changes with `paths-ignore`, cancels superseded runs, `no-build-check` label as an opt-out. Deliberately not a required check: a path-filtered required check that never runs leaves a PR pending forever. |
 | `docs/architecture-baseline.md` (.NET only) | The house deployment standard (Blazor WebAssembly, PostgreSQL, OIDC, Docker locally, AWS with Terraform) that `feature-architect` starts from, so a user without architecture skills is asked only where a feature leaves it. Written only when missing; after that the repo owns it. |
 | `CODEOWNERS` | With branch protection, requires the owner's approval. |
-| Feature lifecycle kit | The persona skills (`feature`, `feature-po`, `feature-analyst`, `feature-architect`, `feature-dev`, `feature-user`, `feature-park`, `feature-analyze`) copied into `.claude/skills/`, `.agents/skills/` and `.kiro/skills/` so Claude Code, Codex, opencode and Kiro all find them; `scripts/feature*.mjs`, which hold every gate rule; and the `feature-gate` workflow. Unlike everything else here it is **overwritten** on each run (reported `updated`), because the copies must match this marketplace. opencode reads both `.claude/skills/` and `.agents/skills/`; the copies are identical and opencode keeps one per name (logging a duplicate warning), so this is harmless. |
+| Feature lifecycle kit | The persona skills (`feature`, `feature-po`, `feature-analyst`, `feature-architect`, `feature-dev`, `feature-user`, `feature-park`, `feature-analyze`) copied into `.claude/skills/`, `.agents/skills/` and `.kiro/skills/` so Claude Code, Codex, opencode and Kiro all find them; `scripts/feature*.mjs`, which hold every gate rule; the `feature-gate` workflow; and the `feature-project` workflow, which records phase merges into a project branch and keeps its landing check fresh. Unlike everything else here it is **overwritten** on each run (reported `updated`), because the copies must match this marketplace. opencode reads both `.claude/skills/` and `.agents/skills/`; the copies are identical and opencode keeps one per name (logging a duplicate warning), so this is harmless. |
 
 ## 3. Replace the placeholder ontology
 
@@ -105,7 +105,15 @@ Creates the labels (including `feature`, `side-issue`, `pushback`, `gate-overrid
 `phase:` labels), sets Actions workflow permissions (Narrative opens PRs), and protects the
 default branch: PR required, one code-owner approval, `ai-fingerprint` and `feature-gate`
 required, `enforce_admins` off so the owner can override the merge, no force-push or deletion. The branch must already exist on the
-remote. Report what changed; you cannot see GitHub's UI, so rely on the script's output.
+remote. It also creates or updates one ruleset, `pencils-down project branches`, that gives every
+`project/*` branch the same rules, with repository admins as the bypass. Report what changed; you cannot see GitHub's UI, so rely on the script's output.
+
+Then ask where new features should run by default: on trunk (recommended), or each on its own
+project branch. Offer project branches only when the script printed
+`project-branch ruleset: applied`. Otherwise say why they are not available, from its
+`project-branch ruleset: not available:` line, and keep trunk. On a choice of project branches, record it with
+`npx --yes --package=github:jamiemitchellconsultants/pencils-down#4f711add33108434004a6a8fe0068a5b89d6716d pencils-down-init --target <repo> --skills-only --branch-strategy project`,
+which writes `.pencils-down/lifecycle.json` for the commit in step 5. Each feature can still choose when it starts.
 
 ## 5. Land it
 

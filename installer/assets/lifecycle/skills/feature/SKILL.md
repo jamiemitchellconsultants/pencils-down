@@ -28,9 +28,17 @@ All GitHub work goes through `node scripts/feature.mjs`. It exits 0 when all is 
 
 1. Ask for the feature's name in a few words. Ask whether it is small enough for lite mode (one issue, one feature.md and three pull requests) or needs full mode (a sub-issue and pull request for every phase). Suggest lite for a change one person can review in one sitting.
 2. Ask who owns it. Default to the current user, from `gh api user --jq .login`.
-3. Run `node scripts/feature.mjs start --name "<name>" --owner <login>`. Add `--lite` for lite mode, and `--slug <slug>` if the user wants a particular folder name.
-4. If it reports that the slug already exists, show the existing issue and ask whether to resume that feature instead.
-5. Tell the user the parent issue number, the folder created, and that the next step is the feature-po skill. This is a natural place to stop.
+3. For a full-mode feature, ask where it runs: on trunk, where each phase merges into the default branch, or on its own project branch, where each phase merges into `project/<slug>` and the whole feature reaches the default branch through one landing pull request once it is accepted. Recommend the repository's default: project when `.pencils-down/lifecycle.json` sets `"branchStrategy": "project"`, otherwise trunk. A lite feature always runs on trunk.
+4. Run `node scripts/feature.mjs start --name "<name>" --owner <login>`. Add `--project` or `--trunk` for the choice, `--lite` for lite mode, and `--slug <slug>` if the user wants a particular folder name. If it refuses a project branch, show its reason; the feature can start on trunk instead.
+5. If it reports that the slug already exists, show the existing issue and ask whether to resume that feature instead.
+6. Tell the user the parent issue number, the folder created, the project branch if there is one, and that the next step is the feature-po skill. This is a natural place to stop.
+
+## Moving a feature to a project branch
+
+A full-mode trunk feature can move to a project branch between phases. It never moves back: a project feature is landed or abandoned.
+
+1. Run `node scripts/feature.mjs move --feature <n>`. It refuses while a phase or amendment pull request is open, for a lite feature (promote it first), for a project feature, and where project branches cannot be protected; show its reason.
+2. When it moves the feature, tell the user the new branch, and which phases it says are already on the default branch. Those never pass through the landing pull request: say so plainly when the build is among them, and carry on.
 
 ## Where am I, and resuming after a break
 
