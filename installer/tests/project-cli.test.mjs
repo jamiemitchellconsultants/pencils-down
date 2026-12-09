@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { parseParent, renderParentBody } from "../assets/lifecycle/scripts/feature-lib.mjs";
+import { parseParent, renderParentBody, renderSubIssueBody } from "../assets/lifecycle/scripts/feature-lib.mjs";
 import { fullState } from "./helpers/fixtures.mjs";
 import { fakeGh, run, tempDir } from "./helpers/fake-gh.mjs";
 
@@ -122,4 +122,95 @@ test("status lists a project feature with its branch", () => {
   const features = [{ number: 1, title: "Feature: Demo", body: renderParentBody({ name: "Demo", slug: "demo", mode: "full", base: "project/demo" }) }];
   const { output } = run(["status"], fakeGh({ features }));
   assert.equal(output, "#1 Feature: Demo (full mode, project/demo)");
+});
+
+// Task 6: recording a phase merge into a project branch
+
+const projectParent = (number, slug) => ({
+  number,
+  title: `Feature: ${slug}`,
+  body: renderParentBody({ name: slug, slug, mode: "full", base: `project/${slug}` }),
+});
+const trunkParent = { number: 2, title: "Feature: other", body: renderParentBody({ name: "other", slug: "other", mode: "full" }) };
+const subOf = (parentNumber, phaseId, state = "open") => ({ body: renderSubIssueBody({ phaseId, parentNumber }), state, labels: [] });
+const mergedPr = (body, base = "project/demo") => ({ body, files: [], labels: [], head: "feature/demo/analyst", base, merged: true, mergedAt: "2026-12-01T10:00:00Z" });
+
+test("record-merge closes the feature's sub-issue a merged pull request names", () => {
+  const gh = fakeGh({ pr: mergedPr("Closes #11"), features: [projectParent(1, "demo")], issues: { 11: subOf(1, "analyst") } });
+  const { code, output } = run(["record-merge", "--pr", "9"], gh);
+  assert.equal(code, 0, output);
+  assert.deepEqual(gh.calls, [["close", 11], ["comment", 11, "Closed by #9, merged into project/demo."]]);
+  assert.match(output, /closed #11 \(\[Analyst\] Behaviours\): #9 merged into project\/demo/);
+});
+
+test("record-merge twice changes nothing", () => {
+  const gh = fakeGh({ pr: mergedPr("Closes #11"), features: [projectParent(1, "demo")], issues: { 11: subOf(1, "analyst", "closed") } });
+  const { code, output } = run(["record-merge", "--pr", "9"], gh);
+  assert.equal(code, 0);
+  assert.deepEqual(gh.calls, []);
+  assert.match(output, /#11 \(\[Analyst\] Behaviours\) is already closed/);
+});
+
+test("record-merge does nothing for a pull request closed without merging", () => {
+  const gh = fakeGh({ pr: { ...mergedPr("Closes #11"), merged: false, mergedAt: null }, features: [projectParent(1, "demo")], issues: { 11: subOf(1, "analyst") } });
+  const { code, output } = run(["record-merge", "--pr", "9"], gh);
+  assert.equal(code, 0);
+  assert.deepEqual(gh.calls, []);
+  assert.match(output, /closed without merging; nothing recorded/);
+});
+
+test("record-merge leaves merges into the default branch to GitHub", () => {
+  const gh = fakeGh({ pr: mergedPr("Closes #11", "main"), features: [projectParent(1, "demo")], issues: { 11: subOf(1, "analyst") } });
+  const { output } = run(["record-merge", "--pr", "9"], gh);
+  assert.deepEqual(gh.calls, []);
+  assert.match(output, /not a project branch; GitHub closes its issues itself/);
+});
+
+test("record-merge ignores another feature's issue and says so on the pull request", () => {
+  const gh = fakeGh({
+    pr: mergedPr("Closes #11, closes #21 and fixes #30"),
+    features: [projectParent(1, "demo"), trunkParent],
+    issues: { 11: subOf(1, "analyst"), 21: subOf(2, "po"), 30: { body: "a bug", state: "open", labels: [] } },
+  });
+  const { code, output } = run(["record-merge", "--pr", "9"], gh);
+  assert.equal(code, 0);
+  assert.deepEqual(gh.calls.filter((c) => c[0] === "close"), [["close", 11]]);
+  const note = gh.calls.find((c) => c[0] === "comment" && c[1] === 9);
+  assert.match(note[2], /did not close #21, #30: only sub-issues of feature #1, which runs on project\/demo/);
+  assert.match(output, /ignored #21, #30: not a sub-issue of feature #1/);
+});
+
+test("record-merge comments about ignored references only once", () => {
+  const gh = fakeGh({
+    pr: mergedPr("Closes #21"),
+    features: [projectParent(1, "demo")],
+    issues: { 21: subOf(2, "po") },
+    prComments: ["<!-- feature-record-merge -->\nThe merge into project/demo did not close #21"],
+  });
+  run(["record-merge", "--pr", "9"], gh);
+  assert.deepEqual(gh.calls, []);
+});
+
+test("record-merge only closes issues of the feature on that branch", () => {
+  const gh = fakeGh({
+    pr: mergedPr("Closes #41", "project/beta"),
+    features: [projectParent(1, "demo"), projectParent(4, "beta")],
+    issues: { 41: subOf(4, "po") },
+  });
+  run(["record-merge", "--pr", "9"], gh);
+  assert.deepEqual(gh.calls.filter((c) => c[0] === "close"), [["close", 41]]);
+});
+
+test("record-merge says when no open feature runs on the branch", () => {
+  const gh = fakeGh({ pr: mergedPr("Closes #11"), features: [trunkParent], issues: { 11: subOf(1, "analyst") } });
+  const { code, output } = run(["record-merge", "--pr", "9"], gh);
+  assert.equal(code, 0);
+  assert.deepEqual(gh.calls, []);
+  assert.match(output, /no open feature runs on project\/demo; nothing recorded/);
+});
+
+test("record-merge closes a reopened sub-issue when its amendment merges", () => {
+  const gh = fakeGh({ pr: { ...mergedPr("Closes #12"), head: "feature/demo/architect-amend" }, features: [projectParent(1, "demo")], issues: { 12: { ...subOf(1, "architect"), labels: ["pushback"] } } });
+  run(["record-merge", "--pr", "9"], gh);
+  assert.deepEqual(gh.calls[0], ["close", 12]);
 });

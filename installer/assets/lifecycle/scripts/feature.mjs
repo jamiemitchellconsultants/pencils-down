@@ -324,6 +324,58 @@ function promote(opts, { gh, out }) {
   return 0;
 }
 
+const RECORD_MARK = "<!-- feature-record-merge -->";
+
+// GitHub closes issues only for merges into the default branch, so merges into a project branch
+// are recorded here (0006). Only the branch's own feature's sub-issues are closed (B6, B17), and a
+// second run changes nothing (Q2).
+function recordMerge(opts, { gh, out }) {
+  need(opts, "pr");
+  const n = issueNumber(opts, "pr");
+  const pr = gh.viewPr(n);
+  if (!pr.merged) {
+    out(`#${n} was closed without merging; nothing recorded`);
+    return 0;
+  }
+  if (!pr.base.startsWith("project/")) {
+    out(`#${n} merged into ${pr.base}, not a project branch; GitHub closes its issues itself`);
+    return 0;
+  }
+  const feature = gh.listFeatures().find((f) => parseParent(f.body)?.base === pr.base);
+  if (!feature) {
+    out(`no open feature runs on ${pr.base}; nothing recorded`);
+    return 0;
+  }
+  const ignored = [];
+  for (const number of classifyPr(pr).closes) {
+    const issue = gh.viewIssue(number);
+    const sub = parseSubIssue(issue.body);
+    if (sub?.parentNumber !== feature.number) {
+      ignored.push(number);
+      continue;
+    }
+    const title = getPhase(sub.phaseId).title;
+    if (issue.state === "closed") {
+      out(`#${number} (${title}) is already closed`);
+      continue;
+    }
+    gh.close(number);
+    gh.comment(number, `Closed by #${n}, merged into ${pr.base}.`);
+    out(`closed #${number} (${title}): #${n} merged into ${pr.base}`);
+  }
+  if (ignored.length > 0) {
+    const refs = ignored.map((i) => `#${i}`).join(", ");
+    out(`ignored ${refs}: not a sub-issue of feature #${feature.number}`);
+    if (!gh.commentBodies(n).some((body) => body.includes(RECORD_MARK))) {
+      gh.comment(
+        n,
+        `${RECORD_MARK}\nThe merge into ${pr.base} did not close ${refs}: only sub-issues of feature #${feature.number}, which runs on ${pr.base}, are closed by a merge into it. Close ${ignored.length > 1 ? "them" : "it"} by hand if that was intended.`,
+      );
+    }
+  }
+  return 0;
+}
+
 const BRANCH_PHASE = { design: "architect", plan: "dev-plan", build: "dev-build" };
 
 function litePhaseFromBranch(head) {
@@ -513,6 +565,7 @@ const COMMANDS = {
   handoff,
   tick,
   "clear-pushback": clearPushback,
+  "record-merge": recordMerge,
   promote,
   catalog,
 };

@@ -121,7 +121,15 @@ export function makeGh(runner = runGh) {
         labels: labelNames(pr.labels),
         head: pr.head?.ref ?? "",
         headSha: pr.head?.sha ?? "",
+        base: pr.base?.ref ?? "",
+        defaultBranch: pr.base?.repo?.default_branch ?? "",
+        merged: Boolean(pr.merged_at),
+        mergedAt: pr.merged_at ?? null,
       };
+    },
+
+    commentBodies(number) {
+      return list(`${REPO}/issues/${number}/comments?per_page=100`).map((c) => c.body ?? "");
     },
 
     // The gate runs on the base commit, so a PR's own files are read from GitHub at its head.

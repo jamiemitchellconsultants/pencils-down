@@ -25,6 +25,7 @@ export function fakeGh({
   ruleset = { protected: true },
   branches = ["main"],
   defaultBranch = "main",
+  prComments = [],
 } = {}) {
   const calls = [];
   let nextNumber = 100;
@@ -67,6 +68,7 @@ export function fakeGh({
     branchExists: guard((name) => branches.includes(name)),
     defaultBranch: guard(() => defaultBranch),
     createBranch: record("createBranch"),
+    commentBodies: guard(() => prComments),
   };
 }
 

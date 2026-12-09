@@ -189,10 +189,14 @@ test("viewPr flattens paged files and labels and detects removed files", () => {
   const filesPath = `${REPO}/pulls/5/files?per_page=100`;
   const { gh, calls } = scripted([
     [filesPath, [[{ filename: "a.md", status: "added" }], [{ filename: "b.md", status: "removed" }]]],
-    ["pulls/5", { body: "Closes #1", labels: [{ name: "x" }], head: { ref: "feature/demo/build", sha: "abc" } }],
+    ["pulls/5", {
+      body: "Closes #1", labels: [{ name: "x" }], head: { ref: "feature/demo/build", sha: "abc" },
+      base: { ref: "project/demo", repo: { default_branch: "main" } }, merged_at: "2026-12-01T10:00:00Z",
+    }],
   ]);
   assert.deepEqual(gh.viewPr(5), {
     body: "Closes #1", files: ["a.md", "b.md"], deleted: ["b.md"], labels: ["x"], head: "feature/demo/build", headSha: "abc",
+    base: "project/demo", defaultBranch: "main", merged: true, mergedAt: "2026-12-01T10:00:00Z",
   });
   assert.deepEqual(calls, [
     ["api", `${REPO}/pulls/5`],
@@ -234,6 +238,7 @@ test("every adapter operation calls gh api with a REST endpoint", () => {
     [`POST ${REPO}/issues -f`, { number: 12 }],
     ["issues/2 --jq .id", "123\n"],
     ["--jq .default_branch", "main\n"],
+    ["issues/8/comments?", [[{ body: "hi" }]]],
     ["git/matching-refs/", []],
     ["git/ref/heads/main --jq", "abc\n"],
     ["rulesets?per_page=100", [[{ id: 5, name: "pencils-down project branches" }]]],
@@ -271,6 +276,7 @@ test("every adapter operation calls gh api with a REST endpoint", () => {
     branchExists: () => gh.branchExists("project/demo"),
     createBranch: () => gh.createBranch("project/demo", "main"),
     projectRuleset: () => gh.projectRuleset(),
+    commentBodies: () => gh.commentBodies(8),
   };
   assert.deepEqual(Object.keys(operations).sort(), Object.keys(gh).sort());
   for (const [name, run] of Object.entries(operations)) {
