@@ -224,10 +224,12 @@ function pushback(opts, { gh, out, cwd }) {
   need(opts, "feature", "from", "to");
   const from = phaseOption(opts, "from");
   const to = phaseOption(opts, "to");
-  if (phaseIndex(to) >= phaseIndex(from)) throw new UsageError("--to must be an earlier phase than --from");
+  const acceptance = from === "user" && to === "user";
+  if (!acceptance && phaseIndex(to) >= phaseIndex(from)) throw new UsageError("--to must be an earlier phase than --from");
   const body = readBodyFile(opts, cwd);
   const n = issueNumber(opts, "feature");
   const state = gh.loadFeature(n);
+  if (acceptance) return reopenAcceptance(state, body, { gh, out });
   if (state.mode === "lite") {
     gh.editBody(n, untickSection(state.body, to));
     gh.comment(n, body);
@@ -244,6 +246,21 @@ function pushback(opts, { gh, out, cwd }) {
     out("The blocked pull request's feature-gate check does not re-run by itself: re-run it with gh run rerun or push to the branch, so it reflects the pushback.");
   }
   out(`Checkpoint reached: stop and take a break, then re-run ${nextSkill(to)} in amendment mode.`);
+  return 0;
+}
+
+// A project feature's acceptance is reopened by pushback from the user phase to itself (0007).
+function reopenAcceptance(state, body, { gh, out }) {
+  if (!state.base) {
+    throw new UsageError("--from user --to user reopens a project feature's acceptance only; otherwise --to must be an earlier phase than --from");
+  }
+  const user = findSub(state, "user");
+  gh.comment(user.number, body);
+  gh.reopen(user.number);
+  gh.addLabels(user.number, ["pushback"]);
+  out(`acceptance reopened on ${getPhase("user").title} (#${user.number}).`);
+  out(`The landing check fails until a user-phase amendment merges into ${state.base}.`);
+  out(`Checkpoint reached: stop and take a break, then re-run ${nextSkill("user")} in amendment mode.`);
   return 0;
 }
 

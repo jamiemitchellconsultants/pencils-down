@@ -333,3 +333,35 @@ test("a project branch into a branch other than the default is not a landing", (
   const { output } = run(["gate-pr", "--pr", "50"], gh);
   assert.doesNotMatch(output, /landing feature/);
 });
+
+// Task 13: reopening acceptance
+
+function bodyFile() {
+  const cwd = tempDir();
+  writeFileSync(join(cwd, "why.md"), "A fix merged after acceptance.");
+  return cwd;
+}
+
+test("pushback from user to user reopens a project feature's acceptance", () => {
+  const gh = fakeGh({ states: { 1: projectState(ALL_PHASES) } });
+  const { code, output } = run(["pushback", "--feature", "1", "--from", "user", "--to", "user", "--body-file", "why.md"], gh, bodyFile());
+  assert.equal(code, 0, output);
+  assert.deepEqual(gh.calls, [["comment", 15, "A fix merged after acceptance."], ["reopen", 15], ["addLabels", 15, ["pushback"]]]);
+  assert.match(output, /acceptance reopened on \[User\] Docs & acceptance \(#15\)/);
+  assert.match(output, /fails until a user-phase amendment merges into project\/demo/);
+  assert.match(output, /re-run feature-user in amendment mode/);
+});
+
+test("pushback from user to user is refused for a trunk feature", () => {
+  const gh = fakeGh({ states: { 1: fullState(ALL_PHASES) } });
+  const { code, output } = run(["pushback", "--feature", "1", "--from", "user", "--to", "user", "--body-file", "why.md"], gh, bodyFile());
+  assert.equal(code, 1);
+  assert.match(output, /reopens a project feature's acceptance only/);
+  assert.deepEqual(gh.calls, []);
+});
+
+test("pushback to the same phase is still refused for other phases", () => {
+  const { code, output } = run(["pushback", "--feature", "1", "--from", "architect", "--to", "architect", "--body-file", "why.md"], fakeGh(), bodyFile());
+  assert.equal(code, 1);
+  assert.match(output, /--to must be an earlier phase than --from/);
+});
