@@ -39,6 +39,7 @@ This document records what was asked, what was decided, why, and what followed.
 | [29](#entry-docs-integration-branches-analyst-behaviours-88) | 2026-12-08 | docs(integration-branches): analyst behaviours (#88) | product | The behaviours set these rules. A trunk feature can move to a project branch between phases, including after its build, and the move says what is already on `main`. A project feature never moves back. |
 | [30](#entry-docs-integration-branches-architect-structure-and-adrs-88) | 2026-12-08 | docs(integration-branches): architect structure and ADRs (#88) | product | The work is changes to the `LifecycleKit` and init-repo; nothing is hosted. - A feature's base is an optional `base=project/<slug>` in its parent issue marker. |
 | [31](#entry-docs-integration-branches-architect-amendment-after-analyze-88) | 2026-12-09 | docs(integration-branches): architect amendment after analyze (#88) | product | - For a project feature, feature-user leaves the parent issue open; the `LandingPullRequest` closes it (B28). - The `record` job has `issues: write` and `contents: read` only. |
+| [32](#entry-docs-integration-branches-developer-plan-in-six-increments-88) | 2026-12-09 | docs(integration-branches): developer plan in six increments (#88) | product | Build integration branches in six increments. The first is a walking skeleton: a recorded baseline of trunk behaviour, which every later task must leave unchanged (Q1), plus a protected project branch that `start --project` creates. |
 
 ---
 
@@ -938,5 +939,32 @@ The feature owner chose to leave two findings as they are: fork merges, which do
 ---
 
 AI-Fingerprint: sha256:0017493441e0
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+---
+
+<a id="entry-docs-integration-branches-developer-plan-in-six-increments-88"></a>
+
+## Entry 32 — 2026-12-09 — docs(integration-branches): developer plan in six increments (#88)
+
+*Kind: product. Status: accepted.*
+
+## Context
+
+The architecture for project branches (ADRs 0005 to 0010) was merged and amended after analysis. The developer's plan step had to turn it into increments that each leave the kit buildable and tested, and into tasks a small local model can execute without re-deciding anything.
+
+## Decision
+
+Build integration branches in six increments. The first is a walking skeleton: a recorded baseline of trunk behaviour, which every later task must leave unchanged (Q1), plus a protected project branch that `start --project` creates. Then come phases on the project branch, acceptance and landing, choosing and moving, syncing, and the P2 recovery behaviours. The detailed plan carries exact replacements and complete tests, proved by building it and then replaying the written plan on a fresh copy of `main`.
+
+## Consequences
+
+- The build can stop safely after any increment. Target repositories get nothing until the init-repo pin moves after the build.
+- The trunk golden file freezes today's trunk behaviour. A later change that alters trunk output must update it deliberately, in review.
+- The `record` job reads pull requests as well as writing to issues, and `refresh-landing` joins the command set. Both are flagged for the reviewer, against the architecture's wording.
+- The plan's steps are exact text replacements. A change to `main` in the same files before the build starts may need the plan regenerated.
+
+AI-Fingerprint: sha256:a9a4596d7fc2
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
