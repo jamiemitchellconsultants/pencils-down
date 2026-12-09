@@ -6,8 +6,8 @@
 // Usage:
 //   node init-files.mjs --target <repo> --name <ProjectName> --description "<one line>" \
 //        --owner <github-handle> [--stack dotnet|none] [--narrative <checkout>] \
-//        [--ontology-kit <checkout>] [--dry-run]
-//   node init-files.mjs --target <repo> --skills-only [--dry-run]
+//        [--ontology-kit <checkout>] [--branch-strategy trunk|project] [--dry-run]
+//   node init-files.mjs --target <repo> --skills-only [--branch-strategy trunk|project] [--dry-run]
 //
 // The feature lifecycle kit (persona skills, scripts/feature*.mjs, the feature-gate and
 // feature-project workflows) is init-repo-owned: unlike the rest of the baseline it is overwritten
@@ -21,7 +21,7 @@ import { fileURLToPath } from "node:url";
 const SKILL_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const ASSETS = join(SKILL_ROOT, "assets");
 
-const VALUE_OPTIONS = ["target", "name", "description", "owner", "stack", "narrative", "ontology-kit"];
+const VALUE_OPTIONS = ["target", "name", "description", "owner", "stack", "narrative", "ontology-kit", "branch-strategy"];
 const args = { stack: "dotnet" };
 const argv = process.argv.slice(2);
 for (let i = 0; i < argv.length; i++) {
@@ -44,6 +44,8 @@ for (const required of args.skillsOnly ? ["target"] : ["target", "name", "descri
   if (!args[required]) fail(`--${required} is required`);
 }
 if (!["dotnet", "none"].includes(args.stack)) fail('--stack must be "dotnet" or "none"');
+const strategy = args["branch-strategy"];
+if (strategy !== undefined && !["trunk", "project"].includes(strategy)) fail('--branch-strategy must be "trunk" or "project"');
 
 const target = resolve(args.target);
 if (!existsSync(join(target, ".git"))) fail(`${target} is not a git repository — run git init first`);
@@ -118,6 +120,21 @@ function installLifecycleKit() {
   }
 }
 
+// The repository's default branch strategy for new features (B16). Without the option an existing
+// file is kept; with no file at all, features default to trunk.
+const LIFECYCLE_CONFIG = ".pencils-down/lifecycle.json";
+function writeBranchStrategy() {
+  if (strategy === undefined) return;
+  const path = join(target, LIFECYCLE_CONFIG);
+  const content = `${JSON.stringify({ branchStrategy: strategy }, null, 2)}\n`;
+  const outcome = !existsSync(path) ? "created" : readFileSync(path, "utf8") === content ? "kept" : "updated";
+  if (outcome !== "kept" && !args.dryRun) {
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, content);
+  }
+  report.push(`${outcome.padEnd(8)} ${LIFECYCLE_CONFIG} (branch strategy: ${strategy})`);
+}
+
 function printSummary() {
   console.log("\nSummary");
   for (const line of report) console.log(`  ${line}`);
@@ -133,6 +150,7 @@ function printAgentsSectionIfMissing() {
 if (args.skillsOnly) {
   console.log(`init-repo: ${args.dryRun ? "planning" : "applying"} the feature lifecycle kit in ${target}`);
   installLifecycleKit();
+  writeBranchStrategy();
   printSummary();
   printAgentsSectionIfMissing();
   process.exit(0);
@@ -196,6 +214,7 @@ run("node", [kitInstaller, "--target", target, "--project-name", args.name, "--d
 run("node", ["scripts/build-ontology.mjs"]);
 
 installLifecycleKit();
+writeBranchStrategy();
 printSummary();
 if (agentsPreexisting) {
   console.log("\n  AGENTS.md already existed: it was kept, so merge the missing sections from");
