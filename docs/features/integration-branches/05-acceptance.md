@@ -26,7 +26,10 @@ Every behaviour (B1 to B39) has a scripted walkthrough and an executable accepta
 
 ## The test feature on its project branch (B22)
 
-Not yet accepted. The deployed run reached W8 before acceptance stopped on pushback (see [Findings](#findings)). In that run, the test feature alpha (#62) ran on `project/alpha` in the test repository, and its user phase merged at `f9eda86` (#91). The accepted branch and commit are recorded here once acceptance reruns against the fixed kit.
+In the deployed run of 2026-12-09, the test feature alpha (#96 in `jamiemitchellconsultants/pencils-down-acceptance-88`) ran on `project/alpha`:
+- Its user phase accepted `project/alpha` at `e3845e9`, merged as #125 (`480a80e`).
+- After W8 reopened acceptance twice, it was accepted again by #126 (`5468ca6`), then by #129 (`2f90c9a`). #129 is the acceptance the landing check measured from.
+- It landed through #121 with the merge commit `dbf1e4f`, which closed #96.
 
 ## Walkthroughs
 
@@ -154,48 +157,60 @@ James approved these summaries on 2026-12-09. The test is `installer/tests/integ
 
 ## Results
 
-Results are filled in as each walkthrough is run. "Walk" is the walkthrough result, "Exec" the executable test result. The deployed column is from the run of 2026-12-09, which stopped in W8 on pushback; it is rerun in full against the fixed kit.
+"Walk" is the walkthrough result and "Exec" the executable test result. The local build ran on 2026-12-09 and was walked by James. The deployed run of 2026-12-09 used `installer-v1.2.1` and ran all eleven walkthroughs in one pass. Claude ran it at James's request, and James reviews its output in this pull request. An earlier deployed run against `installer-v1.2.0` stopped in W8 on F1 to F4: see [Findings](#findings).
 
 ### Behaviours
 
-| Ids | Walkthrough | Local walk | Local exec | Deployed | Date | Walked by |
+| Ids | Walkthrough | Local walk | Local exec | Deployed walk and exec | Date | Walked by |
 | --- | --- | --- | --- | --- | --- | --- |
 | B16, B31, B32, B33 | W1 | PASS | PASS | PASS | 2026-12-09 | Local: James. Deployed: Claude |
 | B1, B2, B15, B21, B32, B34 | W2 | PASS | PASS | PASS | 2026-12-09 | Local: James. Deployed: Claude |
 | B14, B15, B17 | W3 | PASS | PASS | PASS | 2026-12-09 | Local: James. Deployed: Claude |
 | B3, B4, B5, B7, B8, B11, B12, B13 | W4 | PASS | PASS | PASS | 2026-12-09 | Local: James. Deployed: Claude |
 | B9 | W5 | PASS | PASS | PASS | 2026-12-09 | Local: James. Deployed: Claude |
-| B6, B17, B39 | W6 | PASS | PASS | FAIL: step 1, no comment on the pull request (F3) | 2026-12-09 | Local: James. Deployed: Claude |
+| B6, B17, B39 | W6 | PASS | PASS | PASS (failed against 1.2.0: F3) | 2026-12-09 | Local: James. Deployed: Claude |
 | B10, B22, B23, B24, B36, B38 | W7 | PASS | PASS | PASS | 2026-12-09 | Local: James. Deployed: Claude |
-| B25, B26, B27, B37 | W8 | PASS | PASS | Stopped at step 2: F1 seen, then the driver's re-run hit F4 | 2026-12-09 | Local: James. Deployed: Claude |
-| B18, B19, B20, B21 | W9 | PASS | PASS | not run | 2026-12-09 | Local: James |
-| B23, B28, B29, B30 | W10 | PASS | PASS | not run | 2026-12-09 | Local: James |
-| Q3, Q7 | W11 | PASS | PASS | not run | 2026-12-09 | Local: James |
+| B25, B26, B27, B37 | W8 | PASS | PASS | PASS (stopped against 1.2.0: F1, F4) | 2026-12-09 | Local: James. Deployed: Claude |
+| B18, B19, B20, B21 | W9 | PASS | PASS | PASS | 2026-12-09 | Local: James. Deployed: Claude |
+| B23, B28, B29, B30 | W10 | PASS | PASS | PASS. For step 1 the driver read the checks before the re-run started and reported the earlier failure. The `ai-fingerprint` run that followed the edit (148346819630) passed, and the driver now waits for it. | 2026-12-09 | Local: James. Deployed: Claude |
+| Q3, Q7 | W11 | PASS | PASS | PASS | 2026-12-09 | Local: James. Deployed: Claude |
 
 ### Quality attributes
 
 | Id | Check | Local | Deployed | Date | Run by |
 | --- | --- | --- | --- | --- | --- |
-| Q1 | Executable | PASS (full suite: 582 pass, 9 skipped, 0 fail) | not applicable | 2026-12-09 | Claude, approved by James |
-| Q2 | Executable | PASS | PASS: 14, 15, 16, 22, 17 and 15 seconds for the PO, analyst, analyst amendment, architect, build and user merges | 2026-12-09 | Claude |
-| Q3 | Executable and inspection | PASS | FAIL: the `record` job needs `pull-requests: write` to comment (F3) | 2026-12-09 | Claude |
-| Q4 | Executable | PASS | PASS for pushback (40 seconds), but see F1 and F4 | 2026-12-09 | Claude |
-| Q5 | Executable | PASS | not run | 2026-12-09 | Local: James |
+| Q1 | Executable | PASS (full suite: 587 pass, 9 skipped, 0 fail, including the trunk regression test) | not applicable | 2026-12-09 | Claude, approved by James |
+| Q2 | Executable | PASS | PASS: sub-issues closed 15 to 18 seconds after their merges, across the PO, analyst, analyst amendment, architect, build and user phases | 2026-12-09 | Claude |
+| Q3 | Executable and inspection | PASS | PASS: `record` has `contents: read`, `issues: write` and `pull-requests: write`, and uses `pull_request`. Every `feature-project` run in the deployed run succeeded or was skipped as intended. | 2026-12-09 | Claude |
+| Q4 | Executable | PASS | PASS: the landing check failed 13 seconds after pushback and 17 seconds after a merge after acceptance. It passed again 28 and 22 seconds after `clear-pushback`. | 2026-12-09 | Claude |
+| Q5 | Executable | PASS | PASS: `project/alpha` has nothing `main` lacks, and #121 landed as the merge commit `dbf1e4f` | 2026-12-09 | Claude |
 | Q6 | Executable | PASS | PASS | 2026-12-09 | Local: James. Deployed: Claude |
-| Q7 | Inspection | PASS: macOS, Node 26, gh on James's Mac; CI Linux and Node 20 | Actions: Ubuntu 26.04 runner image, Node 20 requested (actions forced to Node 24) | 2026-12-09 | Claude |
+| Q7 | Inspection | PASS: macOS (darwin arm64), Node 26.7.0, gh 2.104.0 on James's Mac. CI covers Linux and Node 20. | Actions: Ubuntu 26.04 runner image, Node 20 requested (forced to Node 24 for the actions themselves). Windows and other agents are unverified, as the user guide says. | 2026-12-09 | Claude |
 
 ### Findings
 
-| Id | Date | Walkthrough | Finding | Raised |
+| Id | Date | Walkthrough | Finding | Outcome |
 | --- | --- | --- | --- | --- |
-| F1 | 2026-12-09 | W8 step 2, deployed | `clear-pushback` removes the `pushback` label, which triggers nothing, so the landing check still reports the pushback until it is re-run by hand. | Pushback to the build, 2026-12-09 |
-| F2 | 2026-12-09 | W10 step 1 | Every merge into the project branch changes the landing diff, so the landing pull request's AI-Fingerprint footer goes stale; the feature skill does not say to recompute it. | Pushback to the build, 2026-12-09 |
-| F3 | 2026-12-09 | W6 step 1, deployed | `record-merge` cannot comment on a pull request: the `record` job has `pull-requests: read`, and the comment fails with HTTP 403, failing the job. Sub-issues are still closed. | Pushback to the build, 2026-12-09 |
-| F4 | 2026-12-09 | W7 and W8, deployed | `refresh-landing` fails with `This workflow is already running` when a feature-gate run on the landing pull request is already in progress: after every merge into the project branch, and when pushback both reopens and labels a sub-issue. | Pushback to the build, 2026-12-09 |
+| F1 | 2026-12-09 | W8 step 2, deployed (1.2.0) | `clear-pushback` removes the `pushback` label, which triggered nothing, so the landing check kept reporting the pushback until it was re-run by hand. | Pushback to the build. Fixed in #110 (`issues: unlabeled`), released as 1.2.1, and passed in the deployed rerun. |
+| F2 | 2026-12-09 | W10 step 1 | Every merge into the project branch changes the landing diff, so the landing pull request's AI-Fingerprint footer goes stale, and the feature skill did not say to recompute it. | Pushback to the build. Fixed in #110 (the feature skill's landing section), released as 1.2.1, and passed in the deployed rerun. |
+| F3 | 2026-12-09 | W6 step 1, deployed (1.2.0) | `record-merge` could not comment on a pull request. The `record` job had `pull-requests: read`, so the comment failed with HTTP 403 and failed the job. | Pushback to the build. Fixed in #110 (`pull-requests: write`; C4 and ADR 0006 corrected), released as 1.2.1, and passed in the deployed rerun. |
+| F4 | 2026-12-09 | W7 and W8, deployed (1.2.0) | `refresh-landing` failed with `This workflow is already running` when a `feature-gate` run on the landing pull request was in progress. | Pushback to the build. Fixed in #110 (it waits for the run to finish, up to five minutes; ADR 0007 corrected), released as 1.2.1, and passed in the deployed rerun with no failed `feature-gate` re-runs. |
 
 ### Deployed environment notes
 
-- Run on 2026-12-09 by Claude at James's request, against `jamiemitchellconsultants/pencils-down-acceptance-88` set up from `installer-v1.2.0`.
-- Four stops were faults in the test driver or the network, not in the kit; each was fixed in `github-world.mjs` and the run restarted from W2 after closing the earlier run's issues and pull requests and deleting its branches. The driver now reads job logs that contain terminal escape codes, puts the AI-Fingerprint footer on its own pull requests, marks Project Narrative's draft proposals ready before merging them, retries network failures and read errors, and waits for an in-progress gate run before re-running it.
-- `main` in the test repository keeps the trunk feature's files from the earlier attempts; protection refused a reset, and the later runs do not depend on it.
-- Project Narrative's proposal pull requests are opened by `github-actions[bot]`, so no checks run on them; they were merged with the admin bypass. This is existing behaviour, not part of this feature.
+- The test repository was set up from `installer-v1.2.0` on 2026-12-09. Its kit was refreshed to `installer-v1.2.1` for the final run, and its recorded branch-strategy default was removed so that W1 could record it again.
+- Between runs, the earlier runs' issues and pull requests were closed as not planned and their branches deleted. `main` keeps the trunk feature's files from earlier attempts, because its protection refused a reset. The final run does not depend on it.
+- Six stops or misses came from the test driver or the network, not the kit. Each was fixed in `github-world.mjs`, and the walkthrough was run again. The driver now:
+  - reads job logs that contain terminal escape codes;
+  - puts the AI-Fingerprint footer on its own pull requests;
+  - marks Project Narrative's draft proposals ready before merging them;
+  - retries network failures and read errors;
+  - waits for a gate run in progress before re-running it;
+  - waits for the check run that follows an edit.
+
+  The local world now uses its own clock for every time it compares.
+- Project Narrative's proposal pull requests are opened by `github-actions[bot]`, so no checks run on them, and they were merged with the admin bypass. This is existing behaviour, not part of this feature.
+- The deployed run's single-account limits:
+  - B27's approval clause, and B32 for a user without the bypass, are checked by inspection of the ruleset: the only bypass actor is the repository admin role.
+  - Q3's fork case is checked by inspection: the workflow uses `pull_request`, which gives forks a read-only token.
+  - B35's conflict path is checked by reading the feature skill's text: the syncs in W7 and W8 merged cleanly.

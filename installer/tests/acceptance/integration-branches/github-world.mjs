@@ -280,6 +280,17 @@ export function githubWorld({ repo, clone, log = () => {} }) {
       }
       return api(`${R}/commits/${sha}/check-runs?per_page=100`).check_runs.map((r) => ({ name: r.name, conclusion: r.conclusion ?? r.status }));
     },
+    // The conclusion of the first run of a check that started on the pull request's head after `since`.
+    async checkAfter(n, name, since, { timeout = 300_000 } = {}) {
+      const started = Date.now();
+      while (Date.now() - started < timeout) {
+        const sha = api(`${R}/pulls/${n}`).head.sha;
+        const run = checkRuns(sha, name).filter((r) => r.started_at >= since.slice(0, 19)).sort((a, b) => a.started_at.localeCompare(b.started_at))[0];
+        if (run?.status === "completed") return run.conclusion;
+        await sleep(10_000);
+      }
+      return "timed out";
+    },
     async closePr(n) {
       api(`${R}/pulls/${n}`, "-X", "PATCH", "-f", "state=closed");
     },

@@ -549,9 +549,10 @@ export function scenario({ w, date = "20261209", owner = "acceptance", installer
         const n = state.alpha;
         const landing = state.landing;
         if (w.real) {
+          const edited = await w.now();
           await w.refreshFingerprint(landing);
-          const checks = await w.checkNames(landing);
-          expect(1, "with its footer recomputed, the landing pull request's AI-Fingerprint check passes", checks.some((c) => c.name === "ai-fingerprint" && c.conclusion === "success"), JSON.stringify(checks));
+          const fingerprint = await w.checkAfter(landing, "ai-fingerprint", edited);
+          expect(1, "with its footer recomputed, the landing pull request's AI-Fingerprint check passes", fingerprint === "success", fingerprint);
         }
         const g = await w.gate(landing);
         expect(1, "the landing check passes", g.ok && /ready/.test(g.text), g.text);
