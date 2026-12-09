@@ -419,6 +419,12 @@ function gatePr(opts, { gh, out }) {
   let code = 0;
   for (const [number, phases] of targets) {
     const state = gh.loadFeature(number);
+    // A phase pull request targets its feature's base: the project branch, or the default branch for trunk (B7).
+    const expected = state.base ?? pr.defaultBranch;
+    if (pr.base !== expected) {
+      out(`feature #${number}: this pull request targets ${pr.base}, but the feature runs on ${expected}. Change its base to ${expected}.`);
+      code = 2;
+    }
     for (const phaseId of phases) {
       const phase = phaseId ?? (state.mode === "lite" ? litePhaseFromBranch(pr.head) : null) ?? currentPhase(state);
       if (phase === null) {

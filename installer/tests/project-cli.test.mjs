@@ -214,3 +214,50 @@ test("record-merge closes a reopened sub-issue when its amendment merges", () =>
   run(["record-merge", "--pr", "9"], gh);
   assert.deepEqual(gh.calls[0], ["close", 12]);
 });
+
+// Task 8: the base rule in gate-pr
+
+const architecture = "---\nfeature: 1\nslug: demo\nphase: architect\nsources: [02-behaviours.md]\n---\n";
+const phasePr = (base) => ({
+  body: "Closes #12",
+  files: ["docs/features/demo/03-architecture.md"],
+  labels: [],
+  head: "feature/demo/architect",
+  base,
+  defaultBranch: "main",
+});
+const gateGh = (base, state) => fakeGh({
+  pr: phasePr(base),
+  issues: { 12: subOf(1, "architect") },
+  features: [projectParent(1, "demo")],
+  states: { 1: state },
+  prFiles: { "docs/features/demo/03-architecture.md": architecture },
+});
+
+test("gate-pr passes a phase pull request into its project branch", () => {
+  const { code, output } = run(["gate-pr", "--pr", "9"], gateGh("project/demo", projectState(["po", "analyst"])));
+  assert.equal(code, 0, output);
+  assert.match(output, /gate open for \[Architect\] Structure/);
+});
+
+test("gate-pr fails a project feature's phase pull request into the default branch", () => {
+  const { code, output } = run(["gate-pr", "--pr", "9"], gateGh("main", projectState(["po", "analyst"])));
+  assert.equal(code, 2);
+  assert.match(output, /feature #1: this pull request targets main, but the feature runs on project\/demo\. Change its base to project\/demo\./);
+});
+
+test("gate-pr fails a trunk feature's phase pull request into a project branch", () => {
+  const { code, output } = run(["gate-pr", "--pr", "9"], gateGh("project/demo", fullState(["po", "analyst"])));
+  assert.equal(code, 2);
+  assert.match(output, /targets project\/demo, but the feature runs on main/);
+});
+
+test("gate-pr passes a teammate's fix into a project branch as it does on trunk", () => {
+  const gh = fakeGh({
+    pr: { body: "Fix the typo in the README", files: ["README.md"], labels: [], head: "fix/typo", base: "project/demo", defaultBranch: "main" },
+    features: [projectParent(1, "demo")],
+  });
+  const { code, output } = run(["gate-pr", "--pr", "9"], gh);
+  assert.equal(code, 0);
+  assert.match(output, /not a phase PR/);
+});
