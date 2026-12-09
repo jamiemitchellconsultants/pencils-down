@@ -11,7 +11,21 @@ export function tempDir() {
 // New issues are numbered from 100. failWith makes every method throw that message.
 // prFiles maps a path to its content at the PR head; reading any other path throws, as does
 // every read when readFails is set.
-export function fakeGh({ features = [], states = {}, issues = {}, pr, sideIssues = [], linkedPrs = {}, prFiles = {}, readFails, failWith } = {}) {
+// ruleset is what projectRuleset() answers; branches lists the branches that exist.
+export function fakeGh({
+  features = [],
+  states = {},
+  issues = {},
+  pr,
+  sideIssues = [],
+  linkedPrs = {},
+  prFiles = {},
+  readFails,
+  failWith,
+  ruleset = { protected: true },
+  branches = ["main"],
+  defaultBranch = "main",
+} = {}) {
   const calls = [];
   let nextNumber = 100;
   const guard = (fn) => (...args) => {
@@ -49,6 +63,10 @@ export function fakeGh({ features = [], states = {}, issues = {}, pr, sideIssues
     addLabels: record("addLabels"),
     removeLabels: record("removeLabels"),
     editBody: record("editBody"),
+    projectRuleset: guard(() => ruleset),
+    branchExists: guard((name) => branches.includes(name)),
+    defaultBranch: guard(() => defaultBranch),
+    createBranch: record("createBranch"),
   };
 }
 

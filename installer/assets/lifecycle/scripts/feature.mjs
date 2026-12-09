@@ -27,6 +27,7 @@ import {
   parseParent,
   parseSubIssue,
   phaseIndex,
+  projectBranchFor,
   renderParentBody,
   renderSubIssueBody,
   setParentMode,
@@ -40,7 +41,7 @@ class UsageError extends Error {}
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
-const FLAGS = new Set(["lite"]);
+const FLAGS = new Set(["lite", "project", "trunk"]);
 
 function parseOptions(argv) {
   const opts = {};
@@ -83,19 +84,74 @@ function findSub(state, phaseId) {
   return sub;
 }
 
+export const LIFECYCLE_CONFIG = ".pencils-down/lifecycle.json";
+const STRATEGIES = ["trunk", "project"];
+
+// The repository default init-repo records (B16); with no file the default is trunk (B15).
+function repositoryStrategy(cwd) {
+  const file = join(cwd, LIFECYCLE_CONFIG);
+  if (!existsSync(file)) return "trunk";
+  let config;
+  try {
+    config = JSON.parse(readFileSync(file, "utf8"));
+  } catch (error) {
+    throw new Error(`${LIFECYCLE_CONFIG} is not valid JSON: ${error.message}`);
+  }
+  const strategy = config.branchStrategy ?? "trunk";
+  if (!STRATEGIES.includes(strategy)) throw new Error(`${LIFECYCLE_CONFIG} sets branchStrategy to "${strategy}"; expected trunk or project`);
+  return strategy;
+}
+
+function chooseStrategy(opts, cwd) {
+  if (opts.project && opts.trunk) throw new UsageError("pass --project or --trunk, not both");
+  if (opts.project) return "project";
+  if (opts.trunk || opts.lite) return "trunk";
+  return repositoryStrategy(cwd);
+}
+
+const NOT_PROTECTED = "project branches cannot be protected here";
+
+// Checks that a project branch can be made for slug, before anything is created (B2, B34).
+function refuseProjectBranch(gh, slug, out) {
+  const ruleset = gh.projectRuleset();
+  if (!ruleset.protected) {
+    out(`${NOT_PROTECTED}: ${ruleset.reason}.`);
+    out("The feature can run on trunk instead: run the command again with --trunk.");
+    return true;
+  }
+  const branch = projectBranchFor(slug);
+  if (gh.branchExists(branch)) {
+    out(`branch ${branch} already exists; nothing created`);
+    return true;
+  }
+  return false;
+}
+
 function start(opts, { gh, out, cwd }) {
   need(opts, "name");
   const slug = opts.slug ?? slugify(opts.name);
   if (!SLUG.test(slug)) throw new UsageError(`--slug must match ${SLUG} (lowercase words joined by single hyphens)`);
   const mode = opts.lite ? "lite" : "full";
+  if (opts.lite && opts.project) {
+    throw new UsageError("lite features run on trunk. Start it without --project; once promoted to full mode it can be moved to a project branch.");
+  }
+  const strategy = chooseStrategy(opts, cwd);
   const existing = gh.listFeatures().find((f) => parseParent(f.body)?.slug === slug);
   if (existing) {
     out(`feature "${slug}" already exists as #${existing.number}; nothing created`);
     return 1;
   }
+  let base;
+  if (strategy === "project") {
+    if (refuseProjectBranch(gh, slug, out)) return 1;
+    base = projectBranchFor(slug);
+    const from = gh.defaultBranch();
+    gh.createBranch(base, from);
+    out(`created branch ${base} from ${from}`);
+  }
   const parent = gh.createIssue({
     title: `Feature: ${opts.name}`,
-    body: renderParentBody({ name: opts.name, slug, mode, owner: opts.owner }),
+    body: renderParentBody({ name: opts.name, slug, mode, owner: opts.owner, base }),
     labels: ["feature"],
     assignee: opts.owner,
   });
@@ -109,6 +165,7 @@ function start(opts, { gh, out, cwd }) {
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, ".gitkeep"), "");
   out(`started feature #${parent} (${mode} mode) in docs/features/${slug}/`);
+  if (base) out(`branch strategy: project; every phase pull request targets ${base}`);
   out(`next: run the ${nextSkill(PHASES[0].id)} skill`);
   return 0;
 }
@@ -117,12 +174,16 @@ function status(opts, { gh, out }) {
   if (opts.feature === undefined) {
     const features = gh.listFeatures();
     if (features.length === 0) out("no open features");
-    for (const f of features) out(`#${f.number} ${f.title} (${parseParent(f.body)?.mode ?? "unknown"} mode)`);
+    for (const f of features) {
+      const marker = parseParent(f.body);
+      out(`#${f.number} ${f.title} (${marker?.mode ?? "unknown"} mode${marker?.base ? `, ${marker.base}` : ""})`);
+    }
     return 0;
   }
   const n = issueNumber(opts, "feature");
   const state = gh.loadFeature(n);
   out(`feature #${n} ${state.slug} (${state.mode} mode)`);
+  if (state.base) out(`branch strategy: project, on ${state.base}`);
   for (const s of state.subIssues ?? []) {
     if (s.labels.includes("pushback")) out(`pushback: ${getPhase(s.phaseId).title} (#${s.number})`);
   }
