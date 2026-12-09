@@ -511,3 +511,51 @@ test("move is refused where project branches cannot be protected", () => {
   assert.match(output, /Feature #1 can carry on running on trunk\./);
   assert.deepEqual(gh.calls, []);
 });
+
+// Task 20: sync pull requests
+
+const adrText = (feature) => `---\nstatus: accepted\ndate: 2026-12-01\nfeature: ${feature}\n---\n# ADR\n`;
+const otherVision = "---\nfeature: 2\nslug: other\nphase: po\n---\n";
+const syncPr = (files, extra = {}) => ({
+  body: "Bring main into project/demo",
+  files,
+  labels: [],
+  head: "feature/demo/sync-20261205",
+  base: "project/demo",
+  defaultBranch: "main",
+  ...extra,
+});
+
+test("gate-pr checks a sync's frontmatter only, each file against its own feature", () => {
+  const gh = fakeGh({
+    pr: syncPr(["docs/features/other/01-vision.md", "docs/adr/0011-other.md", "src/a.js"]),
+    features: [projectParent(1, "demo"), trunkParent],
+    states: { 1: projectState(["po"]) },
+    prFiles: { "docs/features/other/01-vision.md": otherVision, "docs/adr/0011-other.md": adrText(2) },
+  });
+  const { code, output } = run(["gate-pr", "--pr", "60"], gh);
+  assert.equal(code, 0, output);
+  assert.equal(output, "sync pull request into project/demo: not a phase pull request, so only frontmatter is checked\nfrontmatter: ok");
+});
+
+test("gate-pr fails a sync that brings invalid frontmatter", () => {
+  const gh = fakeGh({
+    pr: syncPr(["docs/adr/0011-other.md"]),
+    features: [projectParent(1, "demo")],
+    prFiles: { "docs/adr/0011-other.md": "---\nstatus: accepted\ndate: 2026-12-01\n---\n" },
+  });
+  const { code, output } = run(["gate-pr", "--pr", "60"], gh);
+  assert.equal(code, 2);
+  assert.match(output, /docs\/adr\/0011-other\.md: feature is missing, expected the number of the feature that wrote it\./);
+});
+
+test("a sync head into another feature's branch is not a sync", () => {
+  const gh = fakeGh({ pr: syncPr(["README.md"], { base: "project/other" }), features: [projectParent(2, "other")] });
+  assert.match(run(["gate-pr", "--pr", "60"], gh).output, /not a phase PR/);
+});
+
+test("a phase pull request into a branch behind the default branch passes", () => {
+  const gh = gateGh("project/demo", projectState(["po", "analyst"]));
+  gh.compare = () => ({ ahead: 1, behind: 25 });
+  assert.equal(run(["gate-pr", "--pr", "9"], gh).code, 0);
+});

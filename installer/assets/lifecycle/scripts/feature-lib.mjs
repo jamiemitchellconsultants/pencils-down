@@ -357,7 +357,8 @@ export function checkAdr({ path, text, features }) {
   }
   if (!DATE.test(fields.date ?? "")) reasons.push(`${path}: date is ${fields.date ?? "missing"}, expected YYYY-MM-DD.`);
   if (!features.map(String).includes(fields.feature)) {
-    reasons.push(`${path}: feature is ${fields.feature ?? "missing"}, expected ${features.map((n) => `#${n}`).join(" or ")}.`);
+    const wanted = features.length > 0 ? features.map((n) => `#${n}`).join(" or ") : "the number of the feature that wrote it";
+    reasons.push(`${path}: feature is ${fields.feature ?? "missing"}, expected ${wanted}.`);
   }
   for (const id of asList(fields.supersedes)) {
     if (!ADR_ID.test(id)) reasons.push(`${path}: supersedes entry ${id} is not a four-digit ADR number.`);

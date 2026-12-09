@@ -58,6 +58,15 @@ Use this when someone finds that an earlier phase's artefact is wrong or incompl
 3. Run `node scripts/feature.mjs pushback --feature <n> --from <finding phase> --to <earlier phase> --body-file <file>`.
 4. This is a checkpoint. Stop, suggest a break, and say that the next step is the earlier role's skill in amendment mode.
 
+## Keeping a project branch current
+
+Only when the feature owner asks; nothing syncs on its own or on a schedule, and being behind fails no check. `node scripts/feature.mjs status --feature <n>` says how far behind the branch is.
+
+1. Run `git fetch origin`, then `git switch -c feature/<slug>/sync-<yyyymmdd> origin/project/<slug>`, using today's date.
+2. Run `git merge origin/<default>`. If it stops on conflicts, do not resolve them: name the conflicting files (`git diff --name-only --diff-filter=U`), and leave them for the people who own them. Stop there.
+3. Push, and open a sync pull request into `project/<slug>` with the REST API, as persona-common describes, with the AI-Fingerprint footer computed against `origin/project/<slug>`. It closes no issue and carries no Narrative sections.
+4. It is reviewed and merged like any other pull request into the project branch. It never reopens acceptance.
+
 ## Landing a project feature
 
 A project feature reaches the default branch through one landing pull request, once its user phase is done. It may be opened at any time; its feature-gate check decides when it can merge.

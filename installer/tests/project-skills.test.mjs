@@ -140,3 +140,26 @@ test("init-repo offers project branches only when the ruleset applied", () => {
 test("init-repo names the project workflow", () => {
   assert.ok(initRepo.includes("the `feature-project` workflow"));
 });
+
+// Task 20: syncing is described, never forced
+
+test("the feature skill syncs only when asked, and leaves conflicts to people", () => {
+  const sync = section(readSkill("feature"), "## Keeping a project branch current");
+  for (const needle of [
+    "Only when the feature owner asks; nothing syncs on its own or on a schedule",
+    "feature/<slug>/sync-<yyyymmdd>",
+    "git merge origin/<default>",
+    "do not resolve them",
+    "git diff --name-only --diff-filter=U",
+    "into `project/<slug>`",
+    "never reopens acceptance",
+  ]) {
+    assert.ok(sync.includes(needle), needle);
+  }
+});
+
+test("no kit workflow runs on a schedule", () => {
+  for (const name of ["feature-gate.yml", "feature-project.yml"]) {
+    assert.doesNotMatch(readFileSync(join(ASSETS, "lifecycle/workflows", name), "utf8"), /schedule:/);
+  }
+});

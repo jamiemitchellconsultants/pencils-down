@@ -526,11 +526,45 @@ function checkLanding(pr, feature, gh, out) {
   return reasons.length > 0 ? 2 : 0;
 }
 
+const SYNC_HEAD = /^feature\/([a-z0-9-]+)\/sync-/;
+
+// A sync pull request brings the default branch into feature/<slug>/sync-* and then into project/<slug>.
+function isSync(pr) {
+  const m = (pr.head ?? "").match(SYNC_HEAD);
+  return m !== null && pr.base === projectBranchFor(m[1]);
+}
+
+// A sync carries other features' artefacts and ADRs from the default branch, so it is not a phase
+// pull request: only the frontmatter of what it brings is checked, each file against its own feature (B36).
+function checkSync(pr, gh, out) {
+  out(`sync pull request into ${pr.base}: not a phase pull request, so only frontmatter is checked`);
+  const featureOfSlug = new Map(gh.listFeatures().flatMap((f) => {
+    const marker = parseParent(f.body);
+    return marker ? [[marker.slug, f.number]] : [];
+  }));
+  const reasons = [];
+  const deleted = new Set(pr.deleted ?? []);
+  for (const path of pr.files.filter((f) => !deleted.has(f))) {
+    const m = path.match(FEATURE_FILE);
+    if (m && featureOfSlug.has(m[1]) && isArtefactName(m[2])) {
+      const feature = { number: featureOfSlug.get(m[1]), slug: m[1] };
+      reasons.push(...checkFeatureArtefact({ path, text: gh.readPrFile(path, pr.headSha), feature }));
+    } else if (isAdrPath(path)) {
+      const text = gh.readPrFile(path, pr.headSha);
+      const own = parseFrontmatter(text)?.fields?.feature;
+      reasons.push(...checkAdr({ path, text, features: /^\d+$/.test(own ?? "") ? [own] : [] }));
+    }
+  }
+  reportFrontmatter(reasons, out);
+  return reasons.length > 0 ? 2 : 0;
+}
+
 function gatePr(opts, { gh, out }) {
   need(opts, "pr");
   const pr = gh.viewPr(issueNumber(opts, "pr"));
   const landing = landingFeature(pr, gh);
   if (landing) return checkLanding(pr, landing, gh, out);
+  if (isSync(pr)) return checkSync(pr, gh, out);
   const { phasePr, slugs, closes, override } = classifyPr(pr);
   if (!phasePr) {
     out("not a phase PR: the feature gate does not apply");
