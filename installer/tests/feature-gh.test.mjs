@@ -189,10 +189,14 @@ test("viewPr flattens paged files and labels and detects removed files", () => {
   const filesPath = `${REPO}/pulls/5/files?per_page=100`;
   const { gh, calls } = scripted([
     [filesPath, [[{ filename: "a.md", status: "added" }], [{ filename: "b.md", status: "removed" }]]],
-    ["pulls/5", { body: "Closes #1", labels: [{ name: "x" }], head: { ref: "feature/demo/build", sha: "abc" } }],
+    ["pulls/5", {
+      body: "Closes #1", labels: [{ name: "x" }], head: { ref: "feature/demo/build", sha: "abc" },
+      base: { ref: "project/demo", repo: { default_branch: "main" } }, merged_at: "2026-12-01T10:00:00Z",
+    }],
   ]);
   assert.deepEqual(gh.viewPr(5), {
-    body: "Closes #1", files: ["a.md", "b.md"], deleted: ["b.md"], labels: ["x"], head: "feature/demo/build", headSha: "abc",
+    body: "Closes #1", files: ["a.md", "b.md"], deleted: ["b.md"], added: ["a.md"], labels: ["x"], head: "feature/demo/build", headSha: "abc",
+    base: "project/demo", defaultBranch: "main", merged: true, mergedAt: "2026-12-01T10:00:00Z",
   });
   assert.deepEqual(calls, [
     ["api", `${REPO}/pulls/5`],
@@ -233,6 +237,17 @@ test("every adapter operation calls gh api with a REST endpoint", () => {
     ["user --jq .login", "alice\n"],
     [`POST ${REPO}/issues -f`, { number: 12 }],
     ["issues/2 --jq .id", "123\n"],
+    ["--jq .default_branch", "main\n"],
+    ["issues/8/comments?", [[{ body: "hi" }]]],
+    ["pulls?state=closed", [[]]],
+    ["pulls?state=open", [[]]],
+    ["contents/docs/adr?ref", []],
+    ["compare/", { ahead_by: 0, behind_by: 0 }],
+    ["feature-gate.yml/runs", { workflow_runs: [{ id: 3 }] }],
+    ["git/matching-refs/", []],
+    ["git/ref/heads/main --jq", "abc\n"],
+    ["rulesets?per_page=100", [[{ id: 5, name: "pencils-down project branches" }]]],
+    ["rulesets/5", { enforcement: "active", conditions: { ref_name: { include: ["refs/heads/project/*"] } } }],
     ["issues/1/sub_issues --paginate", [[{ number: 2, body: renderSubIssueBody({ phaseId: "po", parentNumber: 1 }) }]]],
     ["issues/2/timeline?", [[]]],
     ["pulls/8/files?", [[]]],
@@ -262,6 +277,16 @@ test("every adapter operation calls gh api with a REST endpoint", () => {
     addLabels: () => gh.addLabels(1, ["pushback"]),
     removeLabels: () => gh.removeLabels(1, ["feature", "absent"]),
     editBody: () => gh.editBody(1, "new"),
+    defaultBranch: () => gh.defaultBranch(),
+    branchExists: () => gh.branchExists("project/demo"),
+    createBranch: () => gh.createBranch("project/demo", "main"),
+    projectRuleset: () => gh.projectRuleset(),
+    commentBodies: () => gh.commentBodies(8),
+    mergedPullsInto: () => gh.mergedPullsInto("project/demo"),
+    openPullFrom: () => gh.openPullFrom("project/demo", "main"),
+    adrNames: () => gh.adrNames("main"),
+    compare: () => gh.compare("main", "project/demo"),
+    rerunGate: () => gh.rerunGate("abc"),
   };
   assert.deepEqual(Object.keys(operations).sort(), Object.keys(gh).sort());
   for (const [name, run] of Object.entries(operations)) {
@@ -271,7 +296,7 @@ test("every adapter operation calls gh api with a REST endpoint", () => {
     assert.ok(operationCalls.length > 0, name);
     for (const args of operationCalls) {
       assert.equal(args[0], "api", `gh ${args.join(" ")}`);
-      assert.ok(args.some((arg) => arg === "user" || arg.startsWith(`${REPO}/`)), `gh ${args.join(" ")}`);
+      assert.ok(args.some((arg) => arg === "user" || arg === REPO || arg.startsWith(`${REPO}/`)), `gh ${args.join(" ")}`);
       assert.ok(!args.includes("graphql"), `gh ${args.join(" ")}`);
     }
   }

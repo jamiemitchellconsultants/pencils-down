@@ -1,0 +1,326 @@
+{
+  "start full": {
+    "code": 0,
+    "output": "started feature #100 (full mode) in docs/features/demo/\nnext: run the feature-po skill",
+    "calls": [
+      [
+        "listFeatures"
+      ],
+      [
+        "createIssue",
+        {
+          "title": "Feature: Demo",
+          "body": "<!-- feature: slug=demo mode=full -->\n\n**Feature:** Demo\n**Owner:** jamie\n**Artefacts:** docs/features/demo/\n\n## Phases\n\n- [PO] Vision\n- [Analyst] Behaviours\n- [Architect] Structure\n- [Dev] Plan\n- [Dev] Build\n- [User] Docs & acceptance\n",
+          "labels": [
+            "feature"
+          ],
+          "assignee": "jamie"
+        }
+      ],
+      [
+        "createIssue",
+        {
+          "title": "[PO] Vision",
+          "body": "<!-- feature-phase: po -->\n\nPhase of #100.\n\n## Exit criteria\n\n- [ ] the problem is stated in user terms\n- [ ] the target users are named\n- [ ] outcomes and success measures are listed\n- [ ] scope and out-of-scope are explicit\n- [ ] research findings are summarised with sources\n",
+          "labels": [
+            "phase:po"
+          ],
+          "assignee": "jamie"
+        }
+      ],
+      [
+        "createIssue",
+        {
+          "title": "[Analyst] Behaviours",
+          "body": "<!-- feature-phase: analyst -->\n\nPhase of #100.\n\n## Exit criteria\n\n- [ ] every outcome is covered by at least one behaviour\n- [ ] each behaviour is a Given/When/Then scenario\n- [ ] no uncertainty is left unresolved (each one is either decided or explicitly deferred as out of scope)\n- [ ] new domain terms are added to the target repo's ontology\n",
+          "labels": [
+            "phase:analyst"
+          ],
+          "assignee": "jamie"
+        }
+      ],
+      [
+        "createIssue",
+        {
+          "title": "[Architect] Structure",
+          "body": "<!-- feature-phase: architect -->\n\nPhase of #100.\n\n## Exit criteria\n\n- [ ] components are listed with their responsibilities\n- [ ] every behaviour is served by at least one component\n- [ ] deployment and runtime are described\n- [ ] each significant decision has an ADR, linked from the Narrative sections\n",
+          "labels": [
+            "phase:architect"
+          ],
+          "assignee": "jamie"
+        }
+      ],
+      [
+        "createIssue",
+        {
+          "title": "[Dev] Plan",
+          "body": "<!-- feature-phase: dev-plan -->\n\nPhase of #100.\n\n## Exit criteria\n\n- [ ] a superpowers plan exists\n- [ ] the plan opens with its increments, and every behaviour id belongs to exactly one increment\n- [ ] the detailed implementation plan exists, following the target repo's convention\n",
+          "labels": [
+            "phase:dev"
+          ],
+          "assignee": "jamie"
+        }
+      ],
+      [
+        "createIssue",
+        {
+          "title": "[Dev] Build",
+          "body": "<!-- feature-phase: dev-build -->\n\nPhase of #100.\n\n## Exit criteria\n\n- [ ] every task in the detailed plan is executed and committed\n- [ ] each increment ended with green CI, a handoff and a stop before the next began\n- [ ] tests pass\n",
+          "labels": [
+            "phase:dev"
+          ],
+          "assignee": "jamie"
+        }
+      ],
+      [
+        "createIssue",
+        {
+          "title": "[User] Docs & acceptance",
+          "body": "<!-- feature-phase: user -->\n\nPhase of #100.\n\n## Exit criteria\n\n- [ ] the runbook covers deploy, operate and recover\n- [ ] the user guide covers each user-facing behaviour\n- [ ] every behaviour has a scripted walkthrough and an executable acceptance test\n- [ ] in a local build, every walkthrough has been followed and passed, and every executable test has been approved and passes\n- [ ] in the deployed environment, every walkthrough has been followed and passed, and every executable test passes\n- [ ] the results are recorded in 05-acceptance.md\n",
+          "labels": [
+            "phase:user"
+          ],
+          "assignee": "jamie"
+        }
+      ],
+      [
+        "addSubIssue",
+        100,
+        101
+      ],
+      [
+        "addSubIssue",
+        100,
+        102
+      ],
+      [
+        "addSubIssue",
+        100,
+        103
+      ],
+      [
+        "addSubIssue",
+        100,
+        104
+      ],
+      [
+        "addSubIssue",
+        100,
+        105
+      ],
+      [
+        "addSubIssue",
+        100,
+        106
+      ]
+    ]
+  },
+  "start lite": {
+    "code": 0,
+    "output": "started feature #100 (lite mode) in docs/features/small-fix/\nnext: run the feature-po skill",
+    "calls": [
+      [
+        "listFeatures"
+      ],
+      [
+        "createIssue",
+        {
+          "title": "Feature: Small Fix",
+          "body": "<!-- feature: slug=small-fix mode=lite -->\n\n**Feature:** Small Fix\n**Artefacts:** docs/features/small-fix/\n\n## Checklist\n\n### [PO] Vision\n\n- [ ] the problem is stated in user terms\n- [ ] the target users are named\n- [ ] scope and out-of-scope are explicit\n\n### [Analyst] Behaviours\n\n- [ ] each behaviour is a Given/When/Then scenario\n- [ ] no uncertainty is left unresolved (each one is either decided or explicitly deferred as out of scope)\n- [ ] new domain terms are added to the target repo's ontology\n\n### [Architect] Structure\n\n- [ ] components are listed with their responsibilities\n- [ ] each significant decision has an ADR, linked from the Narrative sections\n\n### [Dev] Plan\n\n- [ ] a superpowers plan exists\n- [ ] the plan opens with its increments, and every behaviour id belongs to exactly one increment\n- [ ] the detailed implementation plan exists, following the target repo's convention\n\n### [Dev] Build\n\n- [ ] every task in the detailed plan is executed and committed\n- [ ] each increment ended with green CI, a handoff and a stop before the next began\n- [ ] tests pass\n\n### [User] Docs & acceptance\n\n- [ ] the user guide covers each user-facing behaviour\n- [ ] every behaviour has a scripted walkthrough and an executable acceptance test\n- [ ] in a local build, every walkthrough has been followed and passed, and every executable test has been approved and passes\n- [ ] in the deployed environment, every walkthrough has been followed and passed, and every executable test passes\n- [ ] the results are recorded in 05-acceptance.md\n",
+          "labels": [
+            "feature"
+          ]
+        }
+      ]
+    ]
+  },
+  "status list": {
+    "code": 0,
+    "output": "#1 Feature: Demo (full mode)",
+    "calls": [
+      [
+        "listFeatures"
+      ]
+    ]
+  },
+  "status current": {
+    "code": 0,
+    "output": "feature #1 demo (full mode)\ncurrent phase: [Analyst] Behaviours\npull request: #7 (open)\nnext: wait for review of #7, then merge it",
+    "calls": [
+      [
+        "loadFeature",
+        1
+      ],
+      [
+        "listSideIssues",
+        1
+      ],
+      [
+        "linkedPullRequests",
+        11
+      ]
+    ]
+  },
+  "status done": {
+    "code": 0,
+    "output": "feature #1 demo (full mode)\nall phases are done",
+    "calls": [
+      [
+        "loadFeature",
+        1
+      ],
+      [
+        "listSideIssues",
+        1
+      ]
+    ]
+  },
+  "gate closed": {
+    "code": 2,
+    "output": "gate closed: [Architect] Structure\n  - [Analyst] Behaviours (#11) is still open. Merge the PR that closes it first.\n  - [Analyst] Behaviours (#11) has an unticked exit criterion: \"every outcome is covered by at least one behaviour\". Tick it once it is met.\n  - [Analyst] Behaviours (#11) has an unticked exit criterion: \"each behaviour is a Given/When/Then scenario\". Tick it once it is met.\n  - [Analyst] Behaviours (#11) has an unticked exit criterion: \"no uncertainty is left unresolved (each one is either decided or explicitly deferred as out of scope)\". Tick it once it is met.\n  - [Analyst] Behaviours (#11) has an unticked exit criterion: \"new domain terms are added to the target repo's ontology\". Tick it once it is met.",
+    "calls": [
+      [
+        "loadFeature",
+        1
+      ]
+    ]
+  },
+  "gate open": {
+    "code": 0,
+    "output": "gate open: [Analyst] Behaviours",
+    "calls": [
+      [
+        "loadFeature",
+        1
+      ]
+    ]
+  },
+  "tick": {
+    "code": 0,
+    "output": "ticked on #11: each behaviour is a Given/When/Then scenario",
+    "calls": [
+      [
+        "loadFeature",
+        1
+      ],
+      [
+        "editBody",
+        11,
+        "<!-- feature-phase: analyst -->\n\nPhase of #1.\n\n## Exit criteria\n\n- [ ] every outcome is covered by at least one behaviour\n- [x] each behaviour is a Given/When/Then scenario\n- [ ] no uncertainty is left unresolved (each one is either decided or explicitly deferred as out of scope)\n- [ ] new domain terms are added to the target repo's ontology\n"
+      ]
+    ]
+  },
+  "handoff": {
+    "code": 0,
+    "output": "handoff posted on #1.\nCheckpoint reached: stop here and take a break before the next role starts.",
+    "calls": [
+      [
+        "comment",
+        1,
+        "handoff text"
+      ]
+    ]
+  },
+  "pushback": {
+    "code": 0,
+    "output": "pushback recorded against [Analyst] Behaviours.\nThe blocked pull request's feature-gate check does not re-run by itself: re-run it with gh run rerun or push to the branch, so it reflects the pushback.\nCheckpoint reached: stop and take a break, then re-run feature-analyst in amendment mode.",
+    "calls": [
+      [
+        "loadFeature",
+        1
+      ],
+      [
+        "comment",
+        11,
+        "pushback text"
+      ],
+      [
+        "reopen",
+        11
+      ],
+      [
+        "addLabels",
+        11,
+        [
+          "pushback"
+        ]
+      ],
+      [
+        "comment",
+        12,
+        "Blocked by #11 (pushback from [Architect] Structure)."
+      ]
+    ]
+  },
+  "clear-pushback": {
+    "code": 0,
+    "output": "pushback cleared on [Analyst] Behaviours (#11)",
+    "calls": [
+      [
+        "loadFeature",
+        1
+      ],
+      [
+        "removeLabels",
+        11,
+        [
+          "pushback"
+        ]
+      ]
+    ]
+  },
+  "gate-pr not a phase": {
+    "code": 0,
+    "output": "not a phase PR: the feature gate does not apply",
+    "calls": [
+      [
+        "viewPr",
+        9
+      ]
+    ]
+  },
+  "gate-pr open": {
+    "code": 0,
+    "output": "feature #1: gate open for [Architect] Structure\nfrontmatter: ok",
+    "calls": [
+      [
+        "viewPr",
+        9
+      ],
+      [
+        "viewIssue",
+        12
+      ],
+      [
+        "listFeatures"
+      ],
+      [
+        "loadFeature",
+        1
+      ],
+      [
+        "readPrFile",
+        "docs/features/demo/03-architecture.md",
+        "head"
+      ]
+    ]
+  },
+  "gate-pr closed": {
+    "code": 2,
+    "output": "feature #1: gate closed for [Architect] Structure\n  - [Analyst] Behaviours (#11) is still open. Merge the PR that closes it first.\n  - [Analyst] Behaviours (#11) has an unticked exit criterion: \"every outcome is covered by at least one behaviour\". Tick it once it is met.\n  - [Analyst] Behaviours (#11) has an unticked exit criterion: \"each behaviour is a Given/When/Then scenario\". Tick it once it is met.\n  - [Analyst] Behaviours (#11) has an unticked exit criterion: \"no uncertainty is left unresolved (each one is either decided or explicitly deferred as out of scope)\". Tick it once it is met.\n  - [Analyst] Behaviours (#11) has an unticked exit criterion: \"new domain terms are added to the target repo's ontology\". Tick it once it is met.\nfrontmatter: ok",
+    "calls": [
+      [
+        "viewPr",
+        9
+      ],
+      [
+        "viewIssue",
+        12
+      ],
+      [
+        "loadFeature",
+        1
+      ]
+    ]
+  }
+}
