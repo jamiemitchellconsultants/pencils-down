@@ -84,3 +84,71 @@ test("loadFeature returns a project feature's base", () => {
   ]);
   assert.equal(gh.loadFeature(1).base, "project/demo");
 });
+
+// Task 11: what landing reads
+
+test("mergedPullsInto lists merged pull requests into a branch", () => {
+  const { gh, calls } = scripted([["pulls?state=closed", [[
+    { number: 30, head: { ref: "feature/demo/user" }, body: "Closes #15", merged_at: "2026-12-01T10:00:00Z" },
+    { number: 31, head: { ref: "fix/abandoned" }, body: null, merged_at: null },
+  ]]]]);
+  assert.deepEqual(gh.mergedPullsInto("project/demo"), [{ number: 30, head: "feature/demo/user", body: "Closes #15", mergedAt: "2026-12-01T10:00:00Z" }]);
+  assert.deepEqual(calls, [["api", `${REPO}/pulls?state=closed&base=project%2Fdemo&per_page=100`, "--paginate", "--slurp"]]);
+});
+
+test("openPullFrom finds a same-repository pull request only", () => {
+  const repo = { full_name: "o/r" };
+  const { gh } = scripted([["pulls?state=open", [[
+    { number: 40, head: { ref: "project/demo", sha: "f1", repo: { full_name: "fork/r" } }, base: { repo } },
+    { number: 41, head: { ref: "project/demo", sha: "s1", repo }, base: { repo } },
+  ]]]]);
+  assert.deepEqual(gh.openPullFrom("project/demo", "main"), { number: 41, headSha: "s1" });
+  const none = scripted([["pulls?state=open", [[]]]]);
+  assert.equal(none.gh.openPullFrom("project/demo", "main"), null);
+});
+
+test("adrNames lists the ADR files on a branch", () => {
+  const { gh, calls } = scripted([["contents/docs/adr", [{ name: "0001-a.md", type: "file" }, { name: "drafts", type: "dir" }]]]);
+  assert.deepEqual(gh.adrNames("main"), ["0001-a.md"]);
+  assert.deepEqual(calls, [["api", `${REPO}/contents/docs/adr?ref=main`]]);
+});
+
+test("adrNames is empty where there is no docs/adr folder", () => {
+  const { gh } = scripted([["contents/docs/adr", new Error("gh api repos/{owner}/{repo}/contents/docs/adr?ref=main failed: HTTP 404: Not Found")]]);
+  assert.deepEqual(gh.adrNames("main"), []);
+});
+
+test("adrNames passes on other errors", () => {
+  const { gh } = scripted([["contents/docs/adr", new Error("HTTP 401: Bad credentials")]]);
+  assert.throws(() => gh.adrNames("main"), /401/);
+});
+
+test("compare says how far one branch is ahead of and behind another", () => {
+  const { gh, calls } = scripted([["compare/", { ahead_by: 2, behind_by: 5 }]]);
+  assert.deepEqual(gh.compare("main", "project/demo"), { ahead: 2, behind: 5 });
+  assert.deepEqual(calls, [["api", `${REPO}/compare/main...project/demo`]]);
+});
+
+test("rerunGate re-runs the newest feature-gate run for a commit", () => {
+  const { gh, calls } = scripted([["feature-gate.yml/runs", { workflow_runs: [{ id: 77 }] }], ["POST", ""]]);
+  assert.equal(gh.rerunGate("abc"), 77);
+  assert.deepEqual(calls, [
+    ["api", `${REPO}/actions/workflows/feature-gate.yml/runs?head_sha=abc&per_page=1`],
+    ["api", "-X", "POST", `${REPO}/actions/runs/77/rerun`],
+  ]);
+});
+
+test("rerunGate returns null when there is no run", () => {
+  const { gh, calls } = scripted([["feature-gate.yml/runs", { workflow_runs: [] }]]);
+  assert.equal(gh.rerunGate("abc"), null);
+  assert.equal(calls.length, 1);
+});
+
+test("loadFeature says whether a project feature's parent is closed", () => {
+  const parent = { number: 1, body: renderParentBody({ name: "Demo", slug: "demo", mode: "full", base: "project/demo" }), state: "CLOSED", labels: [] };
+  const { gh } = scripted([
+    ["sub_issues", [[{ number: 2, state: "closed", labels: [], body: renderSubIssueBody({ phaseId: "po", parentNumber: 1 }) }]]],
+    ["issues/1", parent],
+  ]);
+  assert.equal(gh.loadFeature(1).closed, true);
+});

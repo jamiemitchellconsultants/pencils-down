@@ -195,7 +195,7 @@ test("viewPr flattens paged files and labels and detects removed files", () => {
     }],
   ]);
   assert.deepEqual(gh.viewPr(5), {
-    body: "Closes #1", files: ["a.md", "b.md"], deleted: ["b.md"], labels: ["x"], head: "feature/demo/build", headSha: "abc",
+    body: "Closes #1", files: ["a.md", "b.md"], deleted: ["b.md"], added: ["a.md"], labels: ["x"], head: "feature/demo/build", headSha: "abc",
     base: "project/demo", defaultBranch: "main", merged: true, mergedAt: "2026-12-01T10:00:00Z",
   });
   assert.deepEqual(calls, [
@@ -239,6 +239,11 @@ test("every adapter operation calls gh api with a REST endpoint", () => {
     ["issues/2 --jq .id", "123\n"],
     ["--jq .default_branch", "main\n"],
     ["issues/8/comments?", [[{ body: "hi" }]]],
+    ["pulls?state=closed", [[]]],
+    ["pulls?state=open", [[]]],
+    ["contents/docs/adr?ref", []],
+    ["compare/", { ahead_by: 0, behind_by: 0 }],
+    ["feature-gate.yml/runs", { workflow_runs: [{ id: 3 }] }],
     ["git/matching-refs/", []],
     ["git/ref/heads/main --jq", "abc\n"],
     ["rulesets?per_page=100", [[{ id: 5, name: "pencils-down project branches" }]]],
@@ -277,6 +282,11 @@ test("every adapter operation calls gh api with a REST endpoint", () => {
     createBranch: () => gh.createBranch("project/demo", "main"),
     projectRuleset: () => gh.projectRuleset(),
     commentBodies: () => gh.commentBodies(8),
+    mergedPullsInto: () => gh.mergedPullsInto("project/demo"),
+    openPullFrom: () => gh.openPullFrom("project/demo", "main"),
+    adrNames: () => gh.adrNames("main"),
+    compare: () => gh.compare("main", "project/demo"),
+    rerunGate: () => gh.rerunGate("abc"),
   };
   assert.deepEqual(Object.keys(operations).sort(), Object.keys(gh).sort());
   for (const [name, run] of Object.entries(operations)) {

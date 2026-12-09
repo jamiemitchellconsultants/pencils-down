@@ -11,7 +11,9 @@ export function tempDir() {
 // New issues are numbered from 100. failWith makes every method throw that message.
 // prFiles maps a path to its content at the PR head; reading any other path throws, as does
 // every read when readFails is set.
-// ruleset is what projectRuleset() answers; branches lists the branches that exist.
+// ruleset is what projectRuleset() answers; branches lists the branches that exist. merged maps a
+// base to its merged pull requests, openPulls a head to its open pull request, adrs a ref to its
+// ADR file names, compare "base...head" to { ahead, behind }, and runs a head sha to a run id.
 export function fakeGh({
   features = [],
   states = {},
@@ -26,6 +28,11 @@ export function fakeGh({
   branches = ["main"],
   defaultBranch = "main",
   prComments = [],
+  merged = {},
+  openPulls = {},
+  adrs = {},
+  compare = {},
+  runs = {},
 } = {}) {
   const calls = [];
   let nextNumber = 100;
@@ -69,6 +76,14 @@ export function fakeGh({
     defaultBranch: guard(() => defaultBranch),
     createBranch: record("createBranch"),
     commentBodies: guard(() => prComments),
+    mergedPullsInto: guard((base) => merged[base] ?? []),
+    openPullFrom: guard((head) => openPulls[head] ?? null),
+    adrNames: guard((ref) => adrs[ref] ?? []),
+    compare: guard((base, head) => compare[`${base}...${head}`] ?? { ahead: 0, behind: 0 }),
+    rerunGate: guard((sha) => {
+      calls.push(["rerunGate", sha]);
+      return runs[sha] ?? null;
+    }),
   };
 }
 
