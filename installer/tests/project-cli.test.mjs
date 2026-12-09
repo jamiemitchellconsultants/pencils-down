@@ -559,3 +559,17 @@ test("a phase pull request into a branch behind the default branch passes", () =
   gh.compare = () => ({ ahead: 1, behind: 25 });
   assert.equal(run(["gate-pr", "--pr", "9"], gh).code, 0);
 });
+
+// Task 21: a landed branch takes no more work
+
+test("gate-pr fails any pull request into a landed project branch", () => {
+  const gh = fakeGh({ pr: { body: "Fix", files: ["src/a.js"], labels: [], head: "fix/late", base: "project/demo", defaultBranch: "main" }, features: [trunkParent] });
+  const { code, output } = run(["gate-pr", "--pr", "70"], gh);
+  assert.equal(code, 2);
+  assert.equal(output, "project/demo takes no more work: its feature has landed or been closed. New work needs a new feature.");
+});
+
+test("gate-pr fails a sync into a landed project branch", () => {
+  const gh = fakeGh({ pr: syncPr(["README.md"]), features: [] });
+  assert.equal(run(["gate-pr", "--pr", "70"], gh).code, 2);
+});

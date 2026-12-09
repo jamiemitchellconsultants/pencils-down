@@ -526,6 +526,12 @@ function checkLanding(pr, feature, gh, out) {
   return reasons.length > 0 ? 2 : 0;
 }
 
+// A project branch that no open feature runs on belongs to a landed or closed feature (B29).
+function isLandedBranch(pr, gh) {
+  const base = pr.base ?? "";
+  return base.startsWith("project/") && !gh.listFeatures().some((f) => parseParent(f.body)?.base === base);
+}
+
 const SYNC_HEAD = /^feature\/([a-z0-9-]+)\/sync-/;
 
 // A sync pull request brings the default branch into feature/<slug>/sync-* and then into project/<slug>.
@@ -564,6 +570,10 @@ function gatePr(opts, { gh, out }) {
   const pr = gh.viewPr(issueNumber(opts, "pr"));
   const landing = landingFeature(pr, gh);
   if (landing) return checkLanding(pr, landing, gh, out);
+  if (isLandedBranch(pr, gh)) {
+    out(`${pr.base} takes no more work: its feature has landed or been closed. New work needs a new feature.`);
+    return 2;
+  }
   if (isSync(pr)) return checkSync(pr, gh, out);
   const { phasePr, slugs, closes, override } = classifyPr(pr);
   if (!phasePr) {
