@@ -41,6 +41,7 @@ This document records what was asked, what was decided, why, and what followed.
 | [31](#entry-docs-integration-branches-architect-amendment-after-analyze-88) | 2026-12-09 | docs(integration-branches): architect amendment after analyze (#88) | product | - For a project feature, feature-user leaves the parent issue open; the `LandingPullRequest` closes it (B28). - The `record` job has `issues: write` and `contents: read` only. |
 | [32](#entry-docs-integration-branches-developer-plan-in-six-increments-88) | 2026-12-09 | docs(integration-branches): developer plan in six increments (#88) | product | Build integration branches in six increments. The first is a walking skeleton: a recorded baseline of trunk behaviour, which every later task must leave unchanged (Q1), plus a protected project branch that `start --project` creates. |
 | [33](#entry-feat-lifecycle-integration-branches-build-88) | 2026-12-09 | feat(lifecycle): integration branches build (#88) | product | The build follows the plan exactly, task by task and test first, with one commit and push per task. |
+| [34](#entry-integration-branches-dev-build-amendment-for-acceptance-findings-f1-to-f) | 2026-12-09 | Integration branches: dev-build amendment for acceptance findings F1 to F4 | product | The `record` job takes `pull-requests: write`, the narrowest scope `GitHub` accepts for that comment. |
 
 ---
 
@@ -992,5 +993,31 @@ The build follows the plan exactly, task by task and test first, with one commit
 - Target repositories receive nothing until the init-repo pin moves after this pull request merges.
 
 AI-Fingerprint: sha256:8948df31a06a
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+---
+
+<a id="entry-integration-branches-dev-build-amendment-for-acceptance-findings-f1-to-f"></a>
+
+## Entry 34 — 2026-12-09 — Integration branches: dev-build amendment for acceptance findings F1 to F4
+
+*Kind: product. Status: accepted.*
+
+## Context
+
+Deployed acceptance of integration branches ran in a disposable test repository against installer 1.2.0. It found that `GitHub` refuses a pull request comment without `pull-requests: write`, and refuses to re-run a workflow run that is still going. It also found that removing the pushback label refreshed nothing, and that the landing pull request's fingerprint went stale with each merge. The in-memory acceptance world enforces neither `GitHub` rule, so the local build passed.
+
+## Decision
+
+The `record` job takes `pull-requests: write`, the narrowest scope `GitHub` accepts for that comment. The refresh waits for a running gate and then re-runs it, rather than skipping it, because a run that started before the event may have read the old state. Keeping the landing fingerprint current is left to the feature skill, not automated, because the fingerprint attests what its author saw.
+
+## Consequences
+
+- The `record` token can now write to pull requests. The job still writes only issue states and comments, and still never runs on a fork's code (Q3).
+- A `refresh` job can take up to five minutes while a gate run finishes.
+- Target repositories get the fixes only once a new installer tag is pinned. Acceptance then reruns against it.
+
+AI-Fingerprint: sha256:b49250e30547
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
