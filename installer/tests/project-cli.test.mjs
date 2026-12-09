@@ -261,3 +261,75 @@ test("gate-pr passes a teammate's fix into a project branch as it does on trunk"
   assert.equal(code, 0);
   assert.match(output, /not a phase PR/);
 });
+
+// Task 12: the landing check
+
+const ALL_PHASES = ["po", "analyst", "architect", "dev-plan", "dev-build", "user"];
+const acceptedPr = { number: 30, head: "feature/demo/user", body: "Closes #15", mergedAt: "2026-12-01T10:00:00Z" };
+const landingPr = (extra = {}) => ({
+  body: "Closes #1",
+  files: ["docs/features/demo/05-acceptance.md", "src/a.js"],
+  added: [],
+  labels: [],
+  head: "project/demo",
+  base: "main",
+  defaultBranch: "main",
+  ...extra,
+});
+const landingGh = ({ state = projectState(ALL_PHASES), merged = [acceptedPr], ...rest } = {}) => fakeGh({
+  pr: landingPr(rest.pr),
+  features: [projectParent(1, "demo")],
+  states: { 1: state },
+  merged: { "project/demo": merged },
+  adrs: rest.adrs ?? {},
+});
+
+test("gate-pr passes a landing pull request once everything is accepted", () => {
+  const { code, output } = run(["gate-pr", "--pr", "50"], landingGh());
+  assert.equal(code, 0, output);
+  assert.equal(output, "landing feature #1 from project/demo: ready");
+});
+
+test("gate-pr fails landing while a phase is unfinished", () => {
+  const { code, output } = run(["gate-pr", "--pr", "50"], landingGh({ state: projectState(["po", "analyst", "architect", "dev-plan", "dev-build"]) }));
+  assert.equal(code, 2);
+  assert.match(output, /landing feature #1 from project\/demo: not ready\n {2}- \[User\] Docs & acceptance \(#15\) is not done\./);
+});
+
+test("gate-pr fails landing after an unaccepted merge, naming it", () => {
+  const fix = { number: 31, head: "fix/typo", body: "", mergedAt: "2026-12-02T00:00:00Z" };
+  const { code, output } = run(["gate-pr", "--pr", "50"], landingGh({ merged: [acceptedPr, fix] }));
+  assert.equal(code, 2);
+  assert.match(output, /#31 \(fix\/typo\) merged into project\/demo after acceptance/);
+});
+
+test("gate-pr ignores a sync merged after acceptance", () => {
+  const sync = { number: 32, head: "feature/demo/sync-20261202", body: "", mergedAt: "2026-12-02T00:00:00Z" };
+  assert.equal(run(["gate-pr", "--pr", "50"], landingGh({ merged: [acceptedPr, sync] })).code, 0);
+});
+
+test("gate-pr fails landing on an ADR number the default branch already uses", () => {
+  const gh = landingGh({ pr: { added: ["docs/adr/0011-ours.md", "docs/features/demo/05-acceptance.md"] }, adrs: { main: ["0011-theirs.md"] } });
+  const { code, output } = run(["gate-pr", "--pr", "50"], gh);
+  assert.equal(code, 2);
+  assert.match(output, /docs\/adr\/0011-ours\.md reuses ADR number 0011/);
+});
+
+test("gate-pr lets the override label through a landing", () => {
+  const gh = landingGh({ state: projectState([]), pr: { labels: ["gate-override"] } });
+  const { code, output } = run(["gate-pr", "--pr", "50"], gh);
+  assert.equal(code, 0);
+  assert.match(output, /gate-override label present/);
+});
+
+test("being behind the default branch fails nothing", () => {
+  const gh = landingGh();
+  gh.compare = () => ({ ahead: 3, behind: 40 });
+  assert.equal(run(["gate-pr", "--pr", "50"], gh).code, 0);
+});
+
+test("a project branch into a branch other than the default is not a landing", () => {
+  const gh = landingGh({ pr: { base: "release" } });
+  const { output } = run(["gate-pr", "--pr", "50"], gh);
+  assert.doesNotMatch(output, /landing feature/);
+});

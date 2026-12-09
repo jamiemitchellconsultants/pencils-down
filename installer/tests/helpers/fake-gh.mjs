@@ -54,7 +54,7 @@ export function fakeGh({
     listSideIssues: guard(() => sideIssues),
     linkedPullRequests: guard((n) => linkedPrs[n] ?? []),
     viewIssue: guard((n) => issues[n] ?? { number: n, title: "", body: "", state: "open", labels: [] }),
-    viewPr: guard(() => ({ deleted: [], headSha: "head", ...(pr ?? { body: "", files: [], labels: [] }) })),
+    viewPr: guard(() => ({ deleted: [], added: [], headSha: "head", ...(pr ?? { body: "", files: [], labels: [] }) })),
     readPrFile: guard((path, sha) => {
       calls.push(["readPrFile", path, sha]);
       if (readFails) throw new Error(readFails);

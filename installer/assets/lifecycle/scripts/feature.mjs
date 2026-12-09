@@ -21,6 +21,7 @@ import {
   getPhase,
   isAdrPath,
   isArtefactName,
+  landingReasons,
   nextSkill,
   parseLiteSections,
   parseFrontmatter,
@@ -383,16 +384,47 @@ function litePhaseFromBranch(head) {
   return m ? BRANCH_PHASE[m[1]] : null;
 }
 
+const OVERRIDDEN = "gate-override label present: the feature gate is not enforced. Give the reason in the Narrative sections.";
+
+// A landing pull request comes from an open feature's project branch into the default branch.
+function landingFeature(pr, gh) {
+  const head = pr.head ?? "";
+  if (!head.startsWith("project/") || pr.base !== pr.defaultBranch) return null;
+  return gh.listFeatures().find((f) => parseParent(f.body)?.base === head) ?? null;
+}
+
+// Nothing lands while a phase is unfinished or in pushback, or after a change acceptance did not
+// see, or with an ADR number the default branch already uses (B24, B25, B26, 0010).
+function checkLanding(pr, feature, gh, out) {
+  if (pr.labels.includes("gate-override")) {
+    out(OVERRIDDEN);
+    return 0;
+  }
+  const state = gh.loadFeature(feature.number);
+  const reasons = landingReasons({
+    state,
+    merged: gh.mergedPullsInto(state.base),
+    addedAdrs: (pr.added ?? []).filter(isAdrPath),
+    defaultAdrNames: gh.adrNames(pr.defaultBranch),
+    defaultBranch: pr.defaultBranch,
+  });
+  out(`landing feature #${state.number} from ${state.base}: ${reasons.length > 0 ? "not ready" : "ready"}`);
+  for (const reason of reasons) out(`  - ${reason}`);
+  return reasons.length > 0 ? 2 : 0;
+}
+
 function gatePr(opts, { gh, out }) {
   need(opts, "pr");
   const pr = gh.viewPr(issueNumber(opts, "pr"));
+  const landing = landingFeature(pr, gh);
+  if (landing) return checkLanding(pr, landing, gh, out);
   const { phasePr, slugs, closes, override } = classifyPr(pr);
   if (!phasePr) {
     out("not a phase PR: the feature gate does not apply");
     return 0;
   }
   if (override) {
-    out("gate-override label present: the feature gate is not enforced. Give the reason in the Narrative sections.");
+    out(OVERRIDDEN);
     return 0;
   }
   // feature number → the phases the PR is for (null means "its current phase").
