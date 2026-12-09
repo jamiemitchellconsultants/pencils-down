@@ -4,7 +4,7 @@
 // which Claude Code cloud sessions block.
 
 import { execFileSync } from "node:child_process";
-import { parseParent, parseSubIssue } from "./feature-lib.mjs";
+import { PROJECT_REF_PATTERN, PROJECT_RULESET, parseParent, parseSubIssue } from "./feature-lib.mjs";
 
 export const AUTH_HINT = "Check that gh is installed and authenticated: run gh auth status.";
 
@@ -28,6 +28,7 @@ const REPO = "repos/{owner}/{repo}";
 const labelNames = (labels) => (labels ?? []).map((l) => (typeof l === "string" ? l : l.name));
 const lower = (value) => String(value).toLowerCase();
 const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const refPath = (branch) => branch.split("/").map(encodeURIComponent).join("/");
 
 /**
  * Tells whether a pull request body closes an issue in its own repository with a closing keyword.
@@ -141,7 +142,39 @@ export function makeGh(runner = runGh) {
           : [];
       });
       if (subIssues.length === 0) throw new Error(`feature #${number} has no readable sub-issues, so its gates cannot be evaluated`);
-      return { number, slug: marker.slug, mode: "full", subIssues };
+      return { number, slug: marker.slug, mode: "full", subIssues, ...(marker.base ? { base: marker.base } : {}) };
+    },
+
+    defaultBranch() {
+      return runner(["api", REPO, "--jq", ".default_branch"]).trim();
+    },
+
+    // matching-refs is a prefix match, so the exact ref is looked for in what it returns.
+    branchExists(branch) {
+      return json([`${REPO}/git/matching-refs/heads/${refPath(branch)}`]).some((r) => r.ref === `refs/heads/${branch}`);
+    },
+
+    createBranch(branch, from) {
+      const sha = runner(["api", `${REPO}/git/ref/heads/${refPath(from)}`, "--jq", ".object.sha"]).trim();
+      runner(["api", "-X", "POST", `${REPO}/git/refs`, "-f", `ref=refs/heads/${branch}`, "-f", `sha=${sha}`]);
+    },
+
+    // Where GitHub offers no rulesets the API refuses, and that refusal is the reason given (B34).
+    projectRuleset() {
+      let rulesets;
+      try {
+        rulesets = list(`${REPO}/rulesets?per_page=100`);
+      } catch (error) {
+        return { protected: false, reason: `GitHub refused to list rulesets: ${error.message}` };
+      }
+      const summary = rulesets.find((r) => r.name === PROJECT_RULESET);
+      if (!summary) return { protected: false, reason: `there is no "${PROJECT_RULESET}" ruleset; run init-repo's settings step` };
+      const ruleset = json([`${REPO}/rulesets/${summary.id}`]);
+      if (ruleset.enforcement !== "active") return { protected: false, reason: `the "${PROJECT_RULESET}" ruleset is ${ruleset.enforcement}, not active` };
+      if (!(ruleset.conditions?.ref_name?.include ?? []).includes(PROJECT_REF_PATTERN)) {
+        return { protected: false, reason: `the "${PROJECT_RULESET}" ruleset does not cover ${PROJECT_REF_PATTERN}` };
+      }
+      return { protected: true };
     },
 
     comment(number, body) {

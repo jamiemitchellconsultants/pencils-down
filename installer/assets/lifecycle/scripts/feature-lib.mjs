@@ -110,6 +110,9 @@ export function parseChecklist(markdown) {
 // A trunk feature has no base, so its marker reads exactly as it did before project branches (0005).
 const marker = (slug, mode, base) => `<!-- feature: slug=${slug} mode=${mode}${base ? ` base=${base}` : ""} -->`;
 
+export const PROJECT_RULESET = "pencils-down project branches";
+export const PROJECT_REF_PATTERN = "refs/heads/project/*";
+
 export function projectBranchFor(slug) {
   return `project/${slug}`;
 }

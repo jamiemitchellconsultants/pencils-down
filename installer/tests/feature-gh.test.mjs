@@ -233,6 +233,11 @@ test("every adapter operation calls gh api with a REST endpoint", () => {
     ["user --jq .login", "alice\n"],
     [`POST ${REPO}/issues -f`, { number: 12 }],
     ["issues/2 --jq .id", "123\n"],
+    ["--jq .default_branch", "main\n"],
+    ["git/matching-refs/", []],
+    ["git/ref/heads/main --jq", "abc\n"],
+    ["rulesets?per_page=100", [[{ id: 5, name: "pencils-down project branches" }]]],
+    ["rulesets/5", { enforcement: "active", conditions: { ref_name: { include: ["refs/heads/project/*"] } } }],
     ["issues/1/sub_issues --paginate", [[{ number: 2, body: renderSubIssueBody({ phaseId: "po", parentNumber: 1 }) }]]],
     ["issues/2/timeline?", [[]]],
     ["pulls/8/files?", [[]]],
@@ -262,6 +267,10 @@ test("every adapter operation calls gh api with a REST endpoint", () => {
     addLabels: () => gh.addLabels(1, ["pushback"]),
     removeLabels: () => gh.removeLabels(1, ["feature", "absent"]),
     editBody: () => gh.editBody(1, "new"),
+    defaultBranch: () => gh.defaultBranch(),
+    branchExists: () => gh.branchExists("project/demo"),
+    createBranch: () => gh.createBranch("project/demo", "main"),
+    projectRuleset: () => gh.projectRuleset(),
   };
   assert.deepEqual(Object.keys(operations).sort(), Object.keys(gh).sort());
   for (const [name, run] of Object.entries(operations)) {
@@ -271,7 +280,7 @@ test("every adapter operation calls gh api with a REST endpoint", () => {
     assert.ok(operationCalls.length > 0, name);
     for (const args of operationCalls) {
       assert.equal(args[0], "api", `gh ${args.join(" ")}`);
-      assert.ok(args.some((arg) => arg === "user" || arg.startsWith(`${REPO}/`)), `gh ${args.join(" ")}`);
+      assert.ok(args.some((arg) => arg === "user" || arg === REPO || arg.startsWith(`${REPO}/`)), `gh ${args.join(" ")}`);
       assert.ok(!args.includes("graphql"), `gh ${args.join(" ")}`);
     }
   }
