@@ -49,8 +49,9 @@ test("record runs only for merged pull requests into a project branch", () => {
   assert.match(job("record"), /if: github\.event_name == 'pull_request' && github\.event\.pull_request\.merged == true && startsWith\(github\.event\.pull_request\.base\.ref, 'project\/'\)/);
 });
 
-test("record can write only to issues", () => {
-  assert.deepEqual(permissions(job("record")), { contents: "read", issues: "write", "pull-requests": "read" });
+// F3 in 05-acceptance.md: GitHub needs pull-requests: write to comment on a pull request (B6).
+test("record can write only to issues and pull requests", () => {
+  assert.deepEqual(permissions(job("record")), { contents: "read", issues: "write", "pull-requests": "write" });
 });
 
 test("record runs record-merge from the merge commit", () => {
@@ -71,8 +72,9 @@ test("init-repo installs the project workflow", () => {
 
 // Task 14: the refresh job
 
-test("the workflow also runs when an issue is reopened or labelled", () => {
-  assert.match(CODE, /^ {2}issues:\n {4}types: \[reopened, labeled\]$/m);
+// F1 in 05-acceptance.md: clear-pushback removes the label, and the landing check must see it.
+test("the workflow also runs when an issue is reopened, labelled or unlabelled", () => {
+  assert.match(CODE, /^ {2}issues:\n {4}types: \[reopened, labeled, unlabeled\]$/m);
 });
 
 test("refresh runs after record whatever its result, and on its own for issues", () => {

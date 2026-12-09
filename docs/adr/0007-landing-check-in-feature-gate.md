@@ -22,7 +22,7 @@ The `LandingPullRequest` must fail while any phase is unfinished or in pushback 
 - Acceptance is reopened with `feature.mjs pushback --feature <n> --from user --to user`, allowed only for a project feature. The user-phase amendment then merges into the branch, which moves the acceptance time past the change, and `clear-pushback` ends it.
 - Freshness:
   - Every merge into the `ProjectBranch` moves the landing pull request's head, so `GitHub` sends `synchronize` and the check re-runs.
-  - The `refresh` job in `feature-project.yml` re-runs the landing pull request's latest `feature-gate` run. It has two independent triggers: on a merged pull request into `project/*` it runs once `record` has finished, whatever its result, and on a sub-issue reopened or labelled `pushback` it runs alone. It has `actions: write` only, with read access to the rest.
+  - The `refresh` job in `feature-project.yml` re-runs the landing pull request's latest `feature-gate` run. It has two independent triggers: on a merged pull request into `project/*` it runs once `record` has finished, whatever its result, and on a sub-issue reopened, or gaining or losing the `pushback` label, it runs alone. It has `actions: write` only, with read access to the rest. It waits for a `feature-gate` run still in progress to finish before re-running it, because `GitHub` refuses to re-run a run that is still going (found in acceptance, 2026-12-09).
 - For a project feature, feature-user leaves the parent issue open when all phases are done. The landing pull request is recognised, and `record-merge` finds the feature, only while the parent is open; the landing pull request's `Closes #<parent>` closes it (B28).
 
 ## Consequences

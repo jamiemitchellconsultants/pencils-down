@@ -91,6 +91,16 @@ test("the feature skill opens a landing pull request and never merges it", () =>
   }
 });
 
+// F2 in 05-acceptance.md: every merge into the project branch changes the landing diff.
+test("the feature skill keeps the landing pull request's fingerprint current", () => {
+  const landing = section(readSkill("feature"), "## Landing a project feature");
+  assert.ok(landing.includes("Keep the fingerprint current"));
+  assert.ok(landing.includes("git merge-base origin/<default> origin/project/<slug>"));
+  assert.ok(landing.includes("repos/{owner}/{repo}/pulls/<landing>"));
+  const reopen = section(readSkill("feature"), "## Reopening acceptance");
+  assert.ok(reopen.includes("recompute the landing pull request's fingerprint"));
+});
+
 test("the feature skill reopens acceptance with pushback from user to user", () => {
   const reopen = section(readSkill("feature"), "## Reopening acceptance");
   assert.ok(reopen.includes("--from user --to user"));

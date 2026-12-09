@@ -6,7 +6,7 @@ import { renderParentBody, renderSubIssueBody } from "../assets/lifecycle/script
 const REPO = "repos/{owner}/{repo}";
 
 // responses: [[substring of the joined args, string, JSON-able value or Error], ...]; first match wins.
-function scripted(responses) {
+function scripted(responses, pauses = []) {
   const calls = [];
   const runner = (args) => {
     calls.push(args);
@@ -16,7 +16,7 @@ function scripted(responses) {
     if (hit[1] instanceof Error) throw hit[1];
     return typeof hit[1] === "string" ? hit[1] : JSON.stringify(hit[1]);
   };
-  return { calls, gh: makeGh(runner) };
+  return { calls, gh: makeGh(runner, { pause: (ms) => pauses.push(ms) }) };
 }
 
 const ACTIVE = { enforcement: "active", conditions: { ref_name: { include: ["refs/heads/project/*"], exclude: [] } } };
@@ -130,12 +130,55 @@ test("compare says how far one branch is ahead of and behind another", () => {
 });
 
 test("rerunGate re-runs the newest feature-gate run for a commit", () => {
-  const { gh, calls } = scripted([["feature-gate.yml/runs", { workflow_runs: [{ id: 77 }] }], ["POST", ""]]);
+  const { gh, calls } = scripted([["feature-gate.yml/runs", { workflow_runs: [{ id: 77, status: "completed" }] }], ["POST", ""]]);
   assert.equal(gh.rerunGate("abc"), 77);
   assert.deepEqual(calls, [
     ["api", `${REPO}/actions/workflows/feature-gate.yml/runs?head_sha=abc&per_page=1`],
     ["api", "-X", "POST", `${REPO}/actions/runs/77/rerun`],
   ]);
+});
+
+// F4 in 05-acceptance.md: GitHub refuses to re-run a run that is still going.
+test("rerunGate waits for a run in progress to finish, then re-runs it", () => {
+  const states = ["in_progress", "queued", "completed"];
+  const calls = [];
+  const pauses = [];
+  const runner = (args) => {
+    calls.push(args);
+    if (args.join(" ").includes("feature-gate.yml/runs")) return JSON.stringify({ workflow_runs: [{ id: 77, status: states.shift() }] });
+    return "";
+  };
+  const gh = makeGh(runner, { pause: (ms) => pauses.push(ms) });
+  assert.equal(gh.rerunGate("abc"), 77);
+  assert.equal(pauses.length, 2);
+  assert.deepEqual(calls.at(-1), ["api", "-X", "POST", `${REPO}/actions/runs/77/rerun`]);
+  assert.equal(calls.filter((c) => c.includes("-X")).length, 1);
+});
+
+test("rerunGate tries again when GitHub says the run is already running", () => {
+  let posts = 0;
+  const pauses = [];
+  const runner = (args) => {
+    if (args.join(" ").includes("feature-gate.yml/runs")) return JSON.stringify({ workflow_runs: [{ id: 77, status: "completed" }] });
+    if (++posts === 1) throw new Error("gh api -X failed: gh: This workflow is already running (HTTP 403)");
+    return "";
+  };
+  const gh = makeGh(runner, { pause: (ms) => pauses.push(ms) });
+  assert.equal(gh.rerunGate("abc"), 77);
+  assert.equal(posts, 2);
+  assert.equal(pauses.length, 1);
+});
+
+test("rerunGate passes on other errors from the re-run", () => {
+  const { gh } = scripted([["feature-gate.yml/runs", { workflow_runs: [{ id: 77, status: "completed" }] }], ["POST", new Error("HTTP 404: Not Found")]]);
+  assert.throws(() => gh.rerunGate("abc"), /404/);
+});
+
+test("rerunGate gives up when a run is still going after five minutes", () => {
+  const pauses = [];
+  const { gh } = scripted([["feature-gate.yml/runs", { workflow_runs: [{ id: 77, status: "in_progress" }] }]], pauses);
+  assert.throws(() => gh.rerunGate("abc"), /feature-gate run 77 is still in_progress after 5 minutes/);
+  assert.equal(pauses.reduce((a, b) => a + b, 0), 300_000);
 });
 
 test("rerunGate returns null when there is no run", () => {
