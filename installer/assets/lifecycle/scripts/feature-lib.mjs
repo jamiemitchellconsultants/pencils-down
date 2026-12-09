@@ -62,7 +62,7 @@ export const EXIT_CRITERIA = {
   ],
 };
 
-const PARENT_MARKER = /<!--\s*feature:\s*slug=([a-z0-9-]+)\s+mode=(full|lite)\s*-->/;
+const PARENT_MARKER = /<!--\s*feature:\s*slug=([a-z0-9-]+)\s+mode=(full|lite)(?:\s+base=(project\/[a-z0-9-]+))?\s*-->/;
 const PHASE_MARKER = /<!--\s*feature-phase:\s*([a-z-]+)\s*-->/;
 const PHASE_OF = /Phase of #(\d+)\./;
 const CHECKBOX = /^(\s*[-*+]\s+)\[([ xX])\]\s+(.*?)\s*$/;
@@ -107,8 +107,15 @@ export function parseChecklist(markdown) {
   });
 }
 
-export function renderParentBody({ name, slug, mode, owner }) {
-  const lines = [`<!-- feature: slug=${slug} mode=${mode} -->`, "", `**Feature:** ${name}`];
+// A trunk feature has no base, so its marker reads exactly as it did before project branches (0005).
+const marker = (slug, mode, base) => `<!-- feature: slug=${slug} mode=${mode}${base ? ` base=${base}` : ""} -->`;
+
+export function projectBranchFor(slug) {
+  return `project/${slug}`;
+}
+
+export function renderParentBody({ name, slug, mode, owner, base }) {
+  const lines = [marker(slug, mode, base), "", `**Feature:** ${name}`];
   if (owner) lines.push(`**Owner:** ${owner}`);
   lines.push(`**Artefacts:** docs/features/${slug}/`, "");
   if (mode === "full") {
@@ -122,11 +129,16 @@ export function renderParentBody({ name, slug, mode, owner }) {
 
 export function parseParent(body) {
   const m = (body ?? "").match(PARENT_MARKER);
-  return m ? { slug: m[1], mode: m[2] } : null;
+  if (!m) return null;
+  return m[3] ? { slug: m[1], mode: m[2], base: m[3] } : { slug: m[1], mode: m[2] };
 }
 
 export function setParentMode(body, mode) {
-  return body.replace(PARENT_MARKER, (_, slug) => `<!-- feature: slug=${slug} mode=${mode} -->`);
+  return body.replace(PARENT_MARKER, (_, slug, _mode, base) => marker(slug, mode, base));
+}
+
+export function setParentBase(body, base) {
+  return body.replace(PARENT_MARKER, (_, slug, mode) => marker(slug, mode, base));
 }
 
 export function renderSubIssueBody({ phaseId, parentNumber, mode = "full", ticked = new Set() }) {
