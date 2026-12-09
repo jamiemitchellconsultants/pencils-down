@@ -16,13 +16,14 @@ The `LandingPullRequest` must fail while any phase is unfinished or in pushback 
 
 - `gate-pr` recognises a landing pull request when its head is `project/<slug>`, its base is the default branch, and an open feature has that base. It then checks four things:
   1. Every phase is done and free of pushback.
-  2. No pull request merged into the branch after the user sub-issue's `closedAt` has a head other than `feature/<slug>/sync-*` or `automation/narrative-pr-*`.
+  2. No pull request merged into the branch after the latest merged pull request that closes the user sub-issue (the user phase pull request, or a later user-phase amendment) has a head other than `feature/<slug>/sync-*` or `automation/narrative-pr-*`. Acceptance is timed from that merge, not from the sub-issue's close, which follows it by a minute or two.
   3. No ADR number the branch adds is already used on the default branch (0010).
   4. Each failure names the phase or the pull request, and gives the command that fixes it.
-- Acceptance is reopened with `feature.mjs pushback --feature <n> --from user --to user`, allowed only for a project feature. The user-phase amendment then merges into the branch, which moves the sub-issue's `closedAt` past the change, and `clear-pushback` ends it.
+- Acceptance is reopened with `feature.mjs pushback --feature <n> --from user --to user`, allowed only for a project feature. The user-phase amendment then merges into the branch, which moves the acceptance time past the change, and `clear-pushback` ends it.
 - Freshness:
   - Every merge into the `ProjectBranch` moves the landing pull request's head, so `GitHub` sends `synchronize` and the check re-runs.
-  - The `refresh` job in `feature-project.yml` re-runs the landing pull request's latest `feature-gate` run after `record` closes a sub-issue, and when a sub-issue is reopened or labelled `pushback`. It has `actions: write` only, with read access to the rest.
+  - The `refresh` job in `feature-project.yml` re-runs the landing pull request's latest `feature-gate` run. It has two independent triggers: on a merged pull request into `project/*` it runs once `record` has finished, whatever its result, and on a sub-issue reopened or labelled `pushback` it runs alone. It has `actions: write` only, with read access to the rest.
+- For a project feature, feature-user leaves the parent issue open when all phases are done. The landing pull request is recognised, and `record-merge` finds the feature, only while the parent is open; the landing pull request's `Closes #<parent>` closes it (B28).
 
 ## Consequences
 
