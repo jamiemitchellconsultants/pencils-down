@@ -19,7 +19,7 @@ Feature: docs/features/integration-branches/
 A new kit workflow, `.github/workflows/feature-project.yml`, has a `record` job:
 - It runs on `pull_request` `closed`, only when the pull request merged and its base starts with `project/`.
 - It checks out the merge commit and runs `node scripts/feature.mjs record-merge --pr <n>`.
-- Its permissions are `issues: write` and `contents: read`. A comment on a pull request is an issue comment, so it needs no `pull-requests` permission (Q3).
+- Its permissions are `issues: write`, `pull-requests: write` and `contents: read`. A comment on a pull request is an issue comment, but `GitHub` refuses it without `pull-requests: write` (found in acceptance, 2026-12-09). The job writes nothing to pull requests except that comment (Q3).
 
 `record-merge` works like this:
 1. It finds the open feature whose marker `base` equals the pull request's base.
