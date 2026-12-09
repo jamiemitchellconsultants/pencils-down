@@ -9,8 +9,9 @@
 //        [--ontology-kit <checkout>] [--dry-run]
 //   node init-files.mjs --target <repo> --skills-only [--dry-run]
 //
-// The feature lifecycle kit (persona skills, scripts/feature*.mjs, the feature-gate workflow) is
-// init-repo-owned: unlike the rest of the baseline it is overwritten on every run.
+// The feature lifecycle kit (persona skills, scripts/feature*.mjs, the feature-gate and
+// feature-project workflows) is init-repo-owned: unlike the rest of the baseline it is overwritten
+// on every run.
 
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
@@ -112,7 +113,9 @@ function installLifecycleKit() {
   }
   const scripts = join(KIT, "scripts");
   for (const file of walkKit(scripts)) writeKitFile(join("scripts", relative(scripts, file)), readFileSync(file));
-  writeKitFile(".github/workflows/feature-gate.yml", readFileSync(join(KIT, "workflows", "feature-gate.yml")));
+  for (const workflow of ["feature-gate.yml", "feature-project.yml"]) {
+    writeKitFile(join(".github/workflows", workflow), readFileSync(join(KIT, "workflows", workflow)));
+  }
 }
 
 function printSummary() {

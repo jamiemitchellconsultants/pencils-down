@@ -1,0 +1,33 @@
+# Feature lifecycle: project branches. Installed by init-repo with the lifecycle kit.
+# GitHub closes issues only for merges into the default branch, so the record job closes the
+# sub-issue a merged pull request into a project/* branch names (0006). It runs on pull_request,
+# never pull_request_target: a pull request from a fork gets a read-only token, so its merge is not
+# recorded here, and node scripts/feature.mjs status gives the record-merge command for it.
+
+name: feature-project
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions: {}
+
+jobs:
+  record:
+    if: github.event.pull_request.merged == true && startsWith(github.event.pull_request.base.ref, 'project/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/feature.mjs record-merge --pr "$PR"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
