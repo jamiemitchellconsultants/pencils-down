@@ -243,7 +243,7 @@ test("every adapter operation calls gh api with a REST endpoint", () => {
     ["pulls?state=open", [[]]],
     ["contents/docs/adr?ref", []],
     ["compare/", { ahead_by: 0, behind_by: 0 }],
-    ["feature-gate.yml/runs", { workflow_runs: [{ id: 3 }] }],
+    ["feature-gate.yml/runs", { workflow_runs: [{ id: 3, status: "completed" }] }],
     ["git/matching-refs/", []],
     ["git/ref/heads/main --jq", "abc\n"],
     ["rulesets?per_page=100", [[{ id: 5, name: "pencils-down project branches" }]]],
