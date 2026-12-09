@@ -40,6 +40,7 @@ This document records what was asked, what was decided, why, and what followed.
 | [30](#entry-docs-integration-branches-architect-structure-and-adrs-88) | 2026-12-08 | docs(integration-branches): architect structure and ADRs (#88) | product | The work is changes to the `LifecycleKit` and init-repo; nothing is hosted. - A feature's base is an optional `base=project/<slug>` in its parent issue marker. |
 | [31](#entry-docs-integration-branches-architect-amendment-after-analyze-88) | 2026-12-09 | docs(integration-branches): architect amendment after analyze (#88) | product | - For a project feature, feature-user leaves the parent issue open; the `LandingPullRequest` closes it (B28). - The `record` job has `issues: write` and `contents: read` only. |
 | [32](#entry-docs-integration-branches-developer-plan-in-six-increments-88) | 2026-12-09 | docs(integration-branches): developer plan in six increments (#88) | product | Build integration branches in six increments. The first is a walking skeleton: a recorded baseline of trunk behaviour, which every later task must leave unchanged (Q1), plus a protected project branch that `start --project` creates. |
+| [33](#entry-feat-lifecycle-integration-branches-build-88) | 2026-12-09 | feat(lifecycle): integration branches build (#88) | product | The build follows the plan exactly, task by task and test first, with one commit and push per task. |
 
 ---
 
@@ -966,5 +967,30 @@ Build integration branches in six increments. The first is a walking skeleton: a
 - The plan's steps are exact text replacements. A change to `main` in the same files before the build starts may need the plan regenerated.
 
 AI-Fingerprint: sha256:a9a4596d7fc2
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+---
+
+<a id="entry-feat-lifecycle-integration-branches-build-88"></a>
+
+## Entry 33 — 2026-12-09 — feat(lifecycle): integration branches build (#88)
+
+*Kind: product. Status: accepted.*
+
+## Context
+
+The plan (PR #105) broke integration branches into six increments and 22 tasks. Each task was simulated in order on `main`, and the written plan was replayed on a fresh copy before it merged.
+
+## Decision
+
+The build follows the plan exactly, task by task and test first, with one commit and push per task.
+
+## Consequences
+
+- Trunk features keep their exact behaviour, pinned by `installer/tests/fixtures/trunk-golden.json`.
+- Target repositories receive nothing until the init-repo pin moves after this pull request merges.
+
+AI-Fingerprint: sha256:8948df31a06a
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
