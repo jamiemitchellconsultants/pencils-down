@@ -1,6 +1,6 @@
 {
   "name": "pencils-down",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "private": true,
   "description": "The installer behind the Pencils Down plugin's /init-repo skill, run with npx at a pinned commit.",
   "license": "MIT",
