@@ -185,6 +185,7 @@ function status(opts, { gh, out }) {
   const state = gh.loadFeature(n);
   out(`feature #${n} ${state.slug} (${state.mode} mode)`);
   if (state.base) out(`branch strategy: project, on ${state.base}`);
+  if (state.base && state.closed) return reportClosedProject(state, gh, out);
   for (const s of state.subIssues ?? []) {
     if (s.labels.includes("pushback")) out(`pushback: ${getPhase(s.phaseId).title} (#${s.number})`);
   }
@@ -192,6 +193,7 @@ function status(opts, { gh, out }) {
   const current = currentPhase(state);
   if (current === null) {
     out("all phases are done");
+    if (state.base) reportLanding(state, gh, out);
     return 0;
   }
   const result = evaluateGate(state, current);
@@ -204,6 +206,22 @@ function status(opts, { gh, out }) {
   else out(result.open ? `next: run the ${nextSkill(current)} skill` : "next: the gate is closed, because:");
   for (const reason of result.reasons) out(`  - ${reason}`);
   return 0;
+}
+
+// B28: a project feature is done when its landing pull request has merged and closed the parent.
+function reportClosedProject(state, gh, out) {
+  const defaultBranch = gh.defaultBranch();
+  const { ahead } = gh.compare(defaultBranch, state.base);
+  if (ahead === 0) out(`landed: every commit on ${state.base} is on ${defaultBranch}, and the feature is done`);
+  else out(`closed without landing: ${state.base} has ${ahead} commit${ahead === 1 ? "" : "s"} that ${defaultBranch} does not`);
+  return 0;
+}
+
+function reportLanding(state, gh, out) {
+  const defaultBranch = gh.defaultBranch();
+  const landing = gh.openPullFrom(state.base, defaultBranch);
+  if (landing) out(`next: landing pull request #${landing.number} is open; its feature-gate check says whether it can merge`);
+  else out(`next: land the feature: ask the feature skill to open the landing pull request from ${state.base} into ${defaultBranch}`);
 }
 
 function gate(opts, { gh, out }) {

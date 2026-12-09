@@ -416,3 +416,28 @@ test("refresh-landing needs a branch or an issue", () => {
   assert.equal(code, 1);
   assert.match(output, /needs --branch or --issue/);
 });
+
+// Task 15: status after acceptance and after landing
+
+test("status reports a landed project feature as done", () => {
+  const gh = fakeGh({ states: { 1: { ...projectState(ALL_PHASES), closed: true } }, compare: { "main...project/demo": { ahead: 0, behind: 4 } } });
+  const { code, output } = run(["status", "--feature", "1"], gh);
+  assert.equal(code, 0);
+  assert.equal(output, "feature #1 demo (full mode)\nbranch strategy: project, on project/demo\nlanded: every commit on project/demo is on main, and the feature is done");
+});
+
+test("status says when a project feature was closed without landing", () => {
+  const gh = fakeGh({ states: { 1: { ...projectState(["po"]), closed: true } }, compare: { "main...project/demo": { ahead: 3, behind: 0 } } });
+  const { output } = run(["status", "--feature", "1"], gh);
+  assert.match(output, /closed without landing: project\/demo has 3 commits that main does not/);
+});
+
+test("status points an accepted project feature at landing", () => {
+  const { output } = run(["status", "--feature", "1"], fakeGh({ states: { 1: projectState(ALL_PHASES) } }));
+  assert.match(output, /all phases are done\nnext: land the feature: ask the feature skill to open the landing pull request from project\/demo into main/);
+});
+
+test("status names an open landing pull request", () => {
+  const gh = fakeGh({ states: { 1: projectState(ALL_PHASES) }, openPulls: { "project/demo": { number: 50, headSha: "land1" } } });
+  assert.match(run(["status", "--feature", "1"], gh).output, /next: landing pull request #50 is open/);
+});
