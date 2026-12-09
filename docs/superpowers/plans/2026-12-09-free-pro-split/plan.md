@@ -213,7 +213,6 @@ Task 6 fills in the free manifest's `forbidden`.
 - Modify:
   - `installer/assets/lifecycle/scripts/feature-catalog.mjs`: move out the contract constants, `SNAPSHOT_SCHEMA`, `SCHEMA_KEYWORDS`, `validateSchema`, `contractMajor`, `checkSnapshot` and `formatCheck`, and import them back;
   - `installer/assets/lifecycle/scripts/feature-catalog-fetch.mjs`: import `MAX_BYTES` from the contract module;
-  - `installer/assets/lifecycle/scripts/feature-lib.mjs`: export `UsageError`;
   - `installer/assets/lifecycle/scripts/feature.mjs`:
     - drop the static catalog imports (lines 11–12);
     - move `catalogConsult`, `catalogGet` and the `catalog` dispatcher (lines 714–766) into `feature-catalog.mjs` as `runCatalogCommand`;
@@ -231,8 +230,7 @@ Task 6 fills in the free manifest's `forbidden`.
   - `validateSchema(value, schema, path?)`, `contractMajor(snapshot)`, `checkSnapshot(snapshot) -> { errors, warnings }`, `formatCheck({ errors, warnings }) -> string[]`;
   - `runCatalogCheck(file: string, out: (line) => void) -> 0 | 1`, behaving exactly as today.
 - Re-exported unchanged from `feature-catalog.mjs`, so existing imports keep working: `MAX_BYTES`, `checkSnapshot`, `formatCheck`.
-- `feature-catalog.mjs` (Pro): `runCatalogCommand(opts: { action, id?, snapshot?, file? }, { out, cwd, io? }) -> Promise<number>`. Its behaviour and output are those of today's `feature.mjs catalog`. It imports `feature-catalog-fetch.mjs` itself, throws `UsageError` for bad usage with today's messages, and keeps today's output.
-- `UsageError` moves from `feature.mjs` (line 43) to `feature-lib.mjs` and is exported. `feature.mjs` and `feature-catalog.mjs` both import it from there, so there is no import cycle, and `main`'s `instanceof UsageError` handling is unchanged.
+- `feature-catalog.mjs` (Pro): `runCatalogCommand(opts: { action, id?, snapshot?, file? }, { out, cwd, io? }) -> Promise<number>`. Its behaviour and output are those of today's `feature.mjs catalog`. It imports `feature-catalog-fetch.mjs` itself, throws a plain `Error` with today's message for bad usage, and keeps today's output. `main` reports every thrown error as `feature <name>: <message>` and exits 1, so `UsageError` stays where it is.
 - `feature.mjs`: `catalog(opts, ctx)` does `await import("./feature-catalog.mjs")` and delegates to `runCatalogCommand`. The import is caught only for `ERR_MODULE_NOT_FOUND` naming that file, which is turned into `UsageError("catalog consult is part of Pencils Down Pro")`. Any other error is rethrown.
 
 **Tests** (`installer/tests/catalog-edition.test.mjs`, assembling each edition into a temp dir with `assemble` from Task 3):
