@@ -38,6 +38,7 @@ This document records what was asked, what was decided, why, and what followed.
 | [28](#entry-po-vision-integration-branches) | 2026-12-08 | [PO] Vision: Integration branches | product | A feature can run on its own project branch, end to end. |
 | [29](#entry-docs-integration-branches-analyst-behaviours-88) | 2026-12-08 | docs(integration-branches): analyst behaviours (#88) | product | The behaviours set these rules. A trunk feature can move to a project branch between phases, including after its build, and the move says what is already on `main`. A project feature never moves back. |
 | [30](#entry-docs-integration-branches-architect-structure-and-adrs-88) | 2026-12-08 | docs(integration-branches): architect structure and ADRs (#88) | product | The work is changes to the `LifecycleKit` and init-repo; nothing is hosted. - A feature's base is an optional `base=project/<slug>` in its parent issue marker. |
+| [31](#entry-docs-integration-branches-architect-amendment-after-analyze-88) | 2026-12-09 | docs(integration-branches): architect amendment after analyze (#88) | product | - For a project feature, feature-user leaves the parent issue open; the `LandingPullRequest` closes it (B28). - The `record` job has `issues: write` and `contents: read` only. |
 
 ---
 
@@ -899,5 +900,43 @@ The work is changes to the `LifecycleKit` and init-repo; nothing is hosted.
 ---
 
 AI-Fingerprint: sha256:0ebe37eb0bfa
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+---
+
+<a id="entry-docs-integration-branches-architect-amendment-after-analyze-88"></a>
+
+## Entry 31 — 2026-12-09 — docs(integration-branches): architect amendment after analyze (#88)
+
+*Kind: product. Status: accepted.*
+
+## Context
+
+feature-analyze, run on #88 before planning, found four problems in the accepted architecture.
+
+1. feature-user closes the parent issue when all phases are done. For a project feature that happens before landing, and both the landing check and `record-merge` need an open feature.
+2. The `record` job had `pull-requests: write`, more than Q3 allows.
+3. Acceptance was timed from the user sub-issue's close, which lags the merge.
+4. The `refresh` job's wording would let it be skipped on issue events.
+
+## Decision
+
+- For a project feature, feature-user leaves the parent issue open; the `LandingPullRequest` closes it (B28).
+- The `record` job has `issues: write` and `contents: read` only.
+- Acceptance is timed from the merge of the latest pull request that closes the user sub-issue, not from the sub-issue's close.
+- `refresh` has two independent triggers: after `record` finishes on a merge, whatever its result, and alone on a reopened or `pushback`-labelled sub-issue.
+
+The feature owner chose to leave two findings as they are: fork merges, which do not meet Q2 automatically, and acceptance with a non-admin account to show a direct push refused.
+
+## Consequences
+
+- A project feature's parent stays open from acceptance to landing, so status shows it as done but not landed.
+- The developer plans from these corrections.
+- The landing check needs the merged pull requests into the branch with their bodies, to find the latest one that closes the user sub-issue.
+
+---
+
+AI-Fingerprint: sha256:0017493441e0
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
