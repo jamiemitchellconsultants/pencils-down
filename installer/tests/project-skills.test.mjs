@@ -1,0 +1,62 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { readSkill, section } from "./helpers/skill-text.mjs";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ASSETS = join(HERE, "../assets");
+const common = readFileSync(join(ASSETS, "lifecycle/skills/feature/templates/persona-common.md"), "utf8");
+const template = readFileSync(join(ASSETS, "AGENTS.md.tmpl"), "utf8");
+
+// Task 9: phases read from and target the feature's base
+
+test("persona-common takes the base from status", () => {
+  const finding = section(common, "## Finding the feature");
+  assert.ok(finding.includes("branch strategy: project, on project/<slug>"));
+  assert.ok(finding.includes("its base is the repository's default branch"));
+  assert.ok(finding.includes("git show origin/<base>:<path>"));
+});
+
+test("phase pull requests branch from and target the base", () => {
+  const opening = section(common, "## Opening the phase pull request");
+  assert.ok(opening.includes("`feature/<slug>/<phase>`, made from `origin/<base>`"));
+  assert.ok(opening.includes("and `<base>` for `base`"));
+  assert.ok(opening.includes("against `origin/<base>`"));
+});
+
+test("amendments branch from and target the base", () => {
+  assert.ok(section(common, "## Pushback").includes("`feature/<slug>/<phase>-amend`, made from `origin/<base>`, into `<base>`"));
+});
+
+test("lite pull requests are unchanged", () => {
+  assert.ok(section(common, "## Opening the phase pull request").includes("The developer's plan step opens the plan pull request from `feature/<slug>/plan`."));
+});
+
+test("feature-analyze reads from the feature's base", () => {
+  const steps = section(readSkill("feature-analyze"), "## Steps");
+  assert.ok(steps.includes("otherwise on the feature's base"));
+  assert.ok(steps.includes("branch strategy: project, on project/<slug>"));
+});
+
+test("the fingerprint is computed against the pull request's base", () => {
+  assert.ok(template.includes("MERGE_BASE=$(git merge-base origin/<base> HEAD)"));
+  assert.doesNotMatch(template, /merge-base origin\/main/);
+});
+
+// B11: the checks the baseline installs run on pull requests into any branch.
+for (const workflow of ["files/.github/workflows/ai-fingerprint.yml", "files/.github/workflows/dotnet-build.yml.dotnet", "lifecycle/workflows/feature-gate.yml"]) {
+  test(`${workflow} runs on pull requests into every branch`, () => {
+    const text = readFileSync(join(ASSETS, workflow), "utf8");
+    const trigger = text.slice(text.indexOf("  pull_request:"), text.indexOf("\n\n", text.indexOf("  pull_request:")));
+    assert.ok(trigger.length > 0);
+    assert.doesNotMatch(trigger, /branches/);
+  });
+}
+
+test("the fingerprint check compares against the pull request's own base", () => {
+  const text = readFileSync(join(ASSETS, "files/.github/workflows/ai-fingerprint.yml"), "utf8");
+  assert.ok(text.includes("BASE_SHA: ${{ github.event.pull_request.base.sha }}"));
+  assert.ok(text.includes('git merge-base "$BASE_SHA" "$HEAD_SHA"'));
+});

@@ -161,16 +161,18 @@ following this protocol rather than typed by hand — it isn't cryptographically
 meant to resist a determined forger; it only has to be tedious enough that nobody bothers computing
 it manually.
 
-- Before opening a pull request or updating its body after pushing new commits, compute:
+- Before opening a pull request or updating its body after pushing new commits, compute this,
+  where `<base>` is the pull request's base branch: `main`, or the feature's `project/<slug>`
+  branch for a feature that runs on one:
   ```
-  MERGE_BASE=$(git merge-base origin/main HEAD)
+  MERGE_BASE=$(git merge-base origin/<base> HEAD)
   git diff "$MERGE_BASE" HEAD | sha256sum | cut -c1-12
   ```
   and add this exact footer line to the PR body:
   ```
   AI-Fingerprint: sha256:<the 12 hex characters from above>
   ```
-- The hash is stable while `origin/main` advances (the merge-base doesn't move unless this branch
+- The hash is stable while `origin/<base>` advances (the merge-base doesn't move unless this branch
   is itself rebased), but changes with every commit pushed to the branch — recompute and update the
   PR body's footer line after any push that changes `HEAD`, or the `ai-fingerprint` check will fail
   on the stale hash. On macOS without `sha256sum`, use `shasum -a 256` in its place.
