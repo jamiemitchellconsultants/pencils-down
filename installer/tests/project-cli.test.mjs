@@ -365,3 +365,54 @@ test("pushback to the same phase is still refused for other phases", () => {
   assert.equal(code, 1);
   assert.match(output, /--to must be an earlier phase than --from/);
 });
+
+// Task 14: refreshing the landing check
+
+const landingOpen = { "project/demo": { number: 50, headSha: "land1" } };
+
+test("refresh-landing re-runs the landing pull request's gate after a merge", () => {
+  const gh = fakeGh({ openPulls: landingOpen, runs: { land1: 77 } });
+  const { code, output } = run(["refresh-landing", "--branch", "project/demo"], gh);
+  assert.equal(code, 0);
+  assert.deepEqual(gh.calls, [["rerunGate", "land1"]]);
+  assert.equal(output, "re-ran feature-gate (run 77) on landing pull request #50");
+});
+
+test("refresh-landing finds the branch from a reopened sub-issue", () => {
+  const gh = fakeGh({ issues: { 15: subOf(1, "user") }, states: { 1: projectState(ALL_PHASES) }, openPulls: landingOpen, runs: { land1: 77 } });
+  run(["refresh-landing", "--issue", "15"], gh);
+  assert.deepEqual(gh.calls, [["rerunGate", "land1"]]);
+});
+
+test("refresh-landing does nothing for a trunk feature's sub-issue", () => {
+  const gh = fakeGh({ issues: { 15: subOf(1, "user") }, states: { 1: fullState(ALL_PHASES) } });
+  const { code, output } = run(["refresh-landing", "--issue", "15"], gh);
+  assert.equal(code, 0);
+  assert.deepEqual(gh.calls, []);
+  assert.match(output, /runs on trunk; nothing to refresh/);
+});
+
+test("refresh-landing does nothing for an issue that is not a sub-issue", () => {
+  const gh = fakeGh({ issues: { 30: { body: "a bug", state: "open", labels: [] } } });
+  const { output } = run(["refresh-landing", "--issue", "30"], gh);
+  assert.match(output, /#30 is not a phase sub-issue; nothing to refresh/);
+});
+
+test("refresh-landing does nothing without a landing pull request", () => {
+  const gh = fakeGh();
+  const { output } = run(["refresh-landing", "--branch", "project/demo"], gh);
+  assert.deepEqual(gh.calls, []);
+  assert.match(output, /no open landing pull request from project\/demo/);
+});
+
+test("refresh-landing says when the gate has not run yet", () => {
+  const gh = fakeGh({ openPulls: landingOpen });
+  const { output } = run(["refresh-landing", "--branch", "project/demo"], gh);
+  assert.match(output, /#50 has no feature-gate run yet/);
+});
+
+test("refresh-landing needs a branch or an issue", () => {
+  const { code, output } = run(["refresh-landing"], fakeGh());
+  assert.equal(code, 1);
+  assert.match(output, /needs --branch or --issue/);
+});

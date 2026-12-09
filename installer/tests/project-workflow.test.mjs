@@ -46,7 +46,7 @@ test("the workflow grants nothing by default", () => {
 });
 
 test("record runs only for merged pull requests into a project branch", () => {
-  assert.match(job("record"), /if: github\.event\.pull_request\.merged == true && startsWith\(github\.event\.pull_request\.base\.ref, 'project\/'\)/);
+  assert.match(job("record"), /if: github\.event_name == 'pull_request' && github\.event\.pull_request\.merged == true && startsWith\(github\.event\.pull_request\.base\.ref, 'project\/'\)/);
 });
 
 test("record can write only to issues", () => {
@@ -67,4 +67,29 @@ test("init-repo installs the project workflow", () => {
   assert.equal(result.status, 0, result.stderr);
   assert.ok(existsSync(join(dir, ".github/workflows/feature-project.yml")));
   assert.equal(readFileSync(join(dir, ".github/workflows/feature-project.yml"), "utf8"), WORKFLOW);
+});
+
+// Task 14: the refresh job
+
+test("the workflow also runs when an issue is reopened or labelled", () => {
+  assert.match(CODE, /^ {2}issues:\n {4}types: \[reopened, labeled\]$/m);
+});
+
+test("refresh runs after record whatever its result, and on its own for issues", () => {
+  const text = job("refresh");
+  assert.match(text, /needs: record/);
+  assert.match(text, /always\(\) && \(/);
+  assert.match(text, /github\.event_name == 'pull_request' && github\.event\.pull_request\.merged == true && startsWith\(github\.event\.pull_request\.base\.ref, 'project\/'\)/);
+  assert.match(text, /github\.event_name == 'issues' && \(github\.event\.action == 'reopened' \|\| github\.event\.label\.name == 'pushback'\)/);
+});
+
+test("refresh can write only to Actions", () => {
+  assert.deepEqual(permissions(job("refresh")), { actions: "write", contents: "read", issues: "read", "pull-requests": "read" });
+});
+
+test("refresh runs refresh-landing from the default branch", () => {
+  const text = job("refresh");
+  assert.match(text, /ref: \$\{\{ github\.event\.repository\.default_branch \}\}/);
+  assert.match(text, /refresh-landing --branch "\$BRANCH"/);
+  assert.match(text, /refresh-landing --issue "\$ISSUE"/);
 });

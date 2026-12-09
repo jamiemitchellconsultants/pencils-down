@@ -394,6 +394,42 @@ function recordMerge(opts, { gh, out }) {
   return 0;
 }
 
+// Re-runs the open landing pull request's feature-gate check, so it reflects a recorded merge or a
+// pushback at once (B27, Q4). The project workflow calls it with --branch after a merge into a
+// project branch, and with --issue when a sub-issue is reopened or labelled pushback.
+function refreshLanding(opts, { gh, out }) {
+  let base;
+  if (opts.branch !== undefined) {
+    base = opts.branch;
+  } else if (opts.issue !== undefined) {
+    const n = issueNumber(opts, "issue");
+    const sub = parseSubIssue(gh.viewIssue(n).body);
+    if (!sub?.parentNumber) {
+      out(`#${n} is not a phase sub-issue; nothing to refresh`);
+      return 0;
+    }
+    base = gh.loadFeature(sub.parentNumber).base;
+    if (!base) {
+      out(`feature #${sub.parentNumber} runs on trunk; nothing to refresh`);
+      return 0;
+    }
+  } else {
+    throw new UsageError("refresh-landing needs --branch or --issue");
+  }
+  if (!base.startsWith("project/")) {
+    out(`${base} is not a project branch; nothing to refresh`);
+    return 0;
+  }
+  const pr = gh.openPullFrom(base, gh.defaultBranch());
+  if (!pr) {
+    out(`no open landing pull request from ${base}; nothing to refresh`);
+    return 0;
+  }
+  const id = gh.rerunGate(pr.headSha);
+  out(id === null ? `landing pull request #${pr.number} has no feature-gate run yet; its first run will be current` : `re-ran feature-gate (run ${id}) on landing pull request #${pr.number}`);
+  return 0;
+}
+
 const BRANCH_PHASE = { design: "architect", plan: "dev-plan", build: "dev-build" };
 
 function litePhaseFromBranch(head) {
@@ -621,6 +657,7 @@ const COMMANDS = {
   tick,
   "clear-pushback": clearPushback,
   "record-merge": recordMerge,
+  "refresh-landing": refreshLanding,
   promote,
   catalog,
 };
