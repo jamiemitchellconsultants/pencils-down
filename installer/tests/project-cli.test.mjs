@@ -573,3 +573,32 @@ test("gate-pr fails a sync into a landed project branch", () => {
   const gh = fakeGh({ pr: syncPr(["README.md"]), features: [] });
   assert.equal(run(["gate-pr", "--pr", "70"], gh).code, 2);
 });
+
+// Task 22: how far behind, and merges the workflow missed
+
+test("status says how far the project branch is behind the default branch", () => {
+  const gh = fakeGh({ states: { 1: projectState(["po"]) }, compare: { "main...project/demo": { ahead: 4, behind: 12 } } });
+  assert.match(run(["status", "--feature", "1"], gh).output, /^project\/demo is 12 commits behind main$/m);
+});
+
+test("status says when the project branch is up to date", () => {
+  assert.match(run(["status", "--feature", "1"], fakeGh({ states: { 1: projectState(["po"]) } })).output, /^project\/demo is up to date with main$/m);
+});
+
+test("status finds a merge the workflow did not record and gives the command", () => {
+  const gh = fakeGh({ states: { 1: projectState(["po"]) }, linkedPrs: { 11: [{ number: 7, state: "merged" }] } });
+  const { code, output } = run(["status", "--feature", "1"], gh);
+  assert.equal(code, 0);
+  assert.match(output, /unrecorded merge: #7 has merged, but \[Analyst\] Behaviours \(#11\) is still open\nnext: record it with node scripts\/feature\.mjs record-merge --pr 7$/);
+});
+
+test("status does not offer to record a pushback sub-issue's earlier merge", () => {
+  const state = projectState(["po"], { analyst: { labels: ["phase:analyst", "pushback"] } });
+  const gh = fakeGh({ states: { 1: state }, linkedPrs: { 11: [{ number: 7, state: "merged" }] } });
+  assert.doesNotMatch(run(["status", "--feature", "1"], gh).output, /unrecorded merge/);
+});
+
+test("status never reports unrecorded merges for a trunk feature", () => {
+  const gh = fakeGh({ states: { 1: fullState(["po"]) }, linkedPrs: { 11: [{ number: 7, state: "merged" }] } });
+  assert.doesNotMatch(run(["status", "--feature", "1"], gh).output, /unrecorded merge|behind/);
+});

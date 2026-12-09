@@ -188,6 +188,7 @@ function status(opts, { gh, out }) {
   out(`feature #${n} ${state.slug} (${state.mode} mode)`);
   if (state.base) out(`branch strategy: project, on ${state.base}`);
   if (state.base && state.closed) return reportClosedProject(state, gh, out);
+  if (state.base) reportBehind(state, gh, out);
   for (const s of state.subIssues ?? []) {
     if (s.labels.includes("pushback")) out(`pushback: ${getPhase(s.phaseId).title} (#${s.number})`);
   }
@@ -204,6 +205,15 @@ function status(opts, { gh, out }) {
   const linked = currentSub ? gh.linkedPullRequests(currentSub.number) : [];
   for (const pr of linked) out(`pull request: #${pr.number} (${pr.state})`);
   const waiting = linked.find((pr) => pr.state === "open");
+  // B10: a merge into the project branch that the workflow did not record, for example from a fork.
+  // A sub-issue reopened by pushback still links its earlier merged pull request, so it is skipped.
+  const recoverable = state.base && currentSub && !currentSub.labels.includes("pushback");
+  const unrecorded = recoverable ? linked.find((pr) => pr.state === "merged") : undefined;
+  if (unrecorded) {
+    out(`unrecorded merge: #${unrecorded.number} has merged, but ${getPhase(current).title} (#${currentSub.number}) is still open`);
+    out(`next: record it with node scripts/feature.mjs record-merge --pr ${unrecorded.number}`);
+    return 0;
+  }
   if (waiting) out(`next: wait for review of #${waiting.number}, then merge it`);
   else out(result.open ? `next: run the ${nextSkill(current)} skill` : "next: the gate is closed, because:");
   for (const reason of result.reasons) out(`  - ${reason}`);
@@ -217,6 +227,13 @@ function reportClosedProject(state, gh, out) {
   if (ahead === 0) out(`landed: every commit on ${state.base} is on ${defaultBranch}, and the feature is done`);
   else out(`closed without landing: ${state.base} has ${ahead} commit${ahead === 1 ? "" : "s"} that ${defaultBranch} does not`);
   return 0;
+}
+
+// B38: how far the project branch is behind the default branch. Being behind fails nothing (B37).
+function reportBehind(state, gh, out) {
+  const defaultBranch = gh.defaultBranch();
+  const { behind } = gh.compare(defaultBranch, state.base);
+  out(behind === 0 ? `${state.base} is up to date with ${defaultBranch}` : `${state.base} is ${behind} commit${behind === 1 ? "" : "s"} behind ${defaultBranch}`);
 }
 
 function reportLanding(state, gh, out) {
