@@ -375,3 +375,63 @@ export function classifyPr({ body, files, labels }) {
   const closes = [...new Set([...(body ?? "").matchAll(CLOSING)].map((m) => Number(m[1])))];
   return { phasePr: slugs.length > 0 || closes.length > 0, slugs, closes, override: labels.includes("gate-override") };
 }
+
+// Landing rules (0007, 0010). `merged` lists the pull requests merged into the project branch,
+// each { number, head, body, mergedAt } with mergedAt an ISO 8601 time.
+
+export function isExemptHead(head, slug) {
+  return head.startsWith(`feature/${slug}/sync-`) || head.startsWith("automation/narrative-pr-");
+}
+
+const closesNumber = (body, number) => classifyPr({ body, files: [], labels: [] }).closes.includes(number);
+
+// Acceptance is the merge of the latest pull request that closes the user sub-issue: the user phase
+// pull request or a later user-phase amendment. The sub-issue's own close follows it by a minute or
+// two, and a fix merged in that gap must count as after acceptance.
+export function acceptanceTime(state, merged) {
+  const user = subIssueFor(state, "user");
+  if (!user) return null;
+  const times = merged.filter((m) => closesNumber(m.body, user.number)).map((m) => m.mergedAt).sort();
+  return times.at(-1) ?? null;
+}
+
+const ADR_NUMBER = /^docs\/adr\/(\d{4})-[^/]+\.md$/;
+
+// ADRs the branch adds whose number a different ADR on the default branch already has.
+export function adrCollisions(addedPaths, defaultNames) {
+  const onDefault = new Map(defaultNames.map((name) => [name.slice(0, 4), name]));
+  return addedPaths.flatMap((path) => {
+    const number = path.match(ADR_NUMBER)?.[1];
+    const other = number && onDefault.get(number);
+    return other && `docs/adr/${other}` !== path ? [{ path, number, other: `docs/adr/${other}` }] : [];
+  });
+}
+
+export function landingReasons({ state, merged, addedAdrs = [], defaultAdrNames = [], defaultBranch }) {
+  const reasons = [];
+  const reopen = `node scripts/feature.mjs pushback --feature ${state.number} --from user --to user --body-file <file>`;
+  for (const p of PHASES) {
+    const sub = subIssueFor(state, p.id);
+    if (!sub) reasons.push(`${p.title} has no sub-issue on feature #${state.number}.`);
+    else if (sub.labels.includes("pushback")) reasons.push(`${p.title} (#${sub.number}) has pushback.`);
+    else if (sub.state !== "closed") reasons.push(`${p.title} (#${sub.number}) is not done.`);
+  }
+  if (reasons.length === 0) {
+    const accepted = acceptanceTime(state, merged);
+    const user = subIssueFor(state, "user");
+    if (accepted === null) {
+      reasons.push(`no pull request merged into ${state.base} closes ${getPhase("user").title} (#${user.number}), so what was accepted is not known. Reopen acceptance with ${reopen}.`);
+    } else {
+      const after = merged
+        .filter((m) => m.mergedAt > accepted && !closesNumber(m.body, user.number) && !isExemptHead(m.head, state.slug))
+        .sort((a, b) => a.mergedAt.localeCompare(b.mergedAt));
+      for (const m of after) {
+        reasons.push(`#${m.number} (${m.head}) merged into ${state.base} after acceptance, so it was not accepted. Reopen acceptance with ${reopen}.`);
+      }
+    }
+  }
+  for (const c of adrCollisions(addedAdrs, defaultAdrNames)) {
+    reasons.push(`${c.path} reuses ADR number ${c.number}, which ${c.other} already has on ${defaultBranch}. Renumber it on ${state.base}.`);
+  }
+  return reasons;
+}
