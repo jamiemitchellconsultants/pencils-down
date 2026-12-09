@@ -109,7 +109,7 @@ test("start refuses a project feature where branches cannot be protected", () =>
   const { code, output } = run(["start", "--name", "Demo", "--project"], gh);
   assert.equal(code, 1);
   assert.match(output, /project branches cannot be protected here: GitHub refused to list rulesets: HTTP 403/);
-  assert.match(output, /run on trunk instead/);
+  assert.match(output, /run on trunk instead: run start again with --trunk/);
   assert.deepEqual(gh.calls, []);
 });
 
@@ -440,4 +440,74 @@ test("status points an accepted project feature at landing", () => {
 test("status names an open landing pull request", () => {
   const gh = fakeGh({ states: { 1: projectState(ALL_PHASES) }, openPulls: { "project/demo": { number: 50, headSha: "land1" } } });
   assert.match(run(["status", "--feature", "1"], gh).output, /next: landing pull request #50 is open/);
+});
+
+// Task 18: moving a trunk feature to a project branch
+
+const trunkBody = renderParentBody({ name: "Demo", slug: "demo", mode: "full" });
+const moveGh = (state, extra = {}) => fakeGh({ states: { 1: state }, issues: { 1: { number: 1, body: trunkBody, state: "open", labels: [] } }, ...extra });
+
+test("move creates the branch and records the base on the parent", () => {
+  const gh = moveGh(fullState(["po", "analyst"]));
+  const { code, output } = run(["move", "--feature", "1"], gh);
+  assert.equal(code, 0, output);
+  assert.deepEqual(gh.calls[0], ["createBranch", "project/demo", "main"]);
+  const edit = gh.calls.find((c) => c[0] === "editBody");
+  assert.equal(edit[1], 1);
+  assert.deepEqual(parseParent(edit[2]), { slug: "demo", mode: "full", base: "project/demo" });
+  assert.match(output, /moved feature #1 to project\/demo, created from main/);
+  assert.match(output, /already on main, and not part of the landing pull request: \[PO\] Vision, \[Analyst\] Behaviours/);
+});
+
+test("move after the build says the code is already on the default branch", () => {
+  const { code, output } = run(["move", "--feature", "1"], moveGh(fullState(["po", "analyst", "architect", "dev-plan", "dev-build"])));
+  assert.equal(code, 0);
+  assert.match(output, /\[Dev\] Build is done, so the feature's code is already on main/);
+});
+
+test("move is refused while a phase pull request is open", () => {
+  const gh = moveGh(fullState(["po"]), { linkedPrs: { 11: [{ number: 7, state: "open" }] } });
+  const { code, output } = run(["move", "--feature", "1"], gh);
+  assert.equal(code, 1);
+  assert.match(output, /#7 is open for \[Analyst\] Behaviours/);
+  assert.deepEqual(gh.calls, []);
+});
+
+test("move is refused for a project feature", () => {
+  const gh = moveGh(projectState(["po"]));
+  const { code, output } = run(["move", "--feature", "1"], gh);
+  assert.equal(code, 1);
+  assert.match(output, /already runs on project\/demo, and a project feature does not move back to trunk\. Land it, or abandon it/);
+  assert.deepEqual(gh.calls, []);
+});
+
+test("move is refused for a lite feature", () => {
+  const gh = fakeGh({ states: { 1: { number: 1, slug: "demo", mode: "lite", body: "", labels: [] } } });
+  const { code, output } = run(["move", "--feature", "1"], gh);
+  assert.equal(code, 1);
+  assert.match(output, /lite features run on trunk\. Promote it first/);
+  assert.deepEqual(gh.calls, []);
+});
+
+test("move is refused when every phase is done", () => {
+  const { code, output } = run(["move", "--feature", "1"], moveGh(fullState(ALL_PHASES)));
+  assert.equal(code, 1);
+  assert.match(output, /nothing left to move/);
+});
+
+test("move is refused when the branch exists", () => {
+  const gh = moveGh(fullState(["po"]), { branches: ["main", "project/demo"] });
+  const { code, output } = run(["move", "--feature", "1"], gh);
+  assert.equal(code, 1);
+  assert.match(output, /branch project\/demo already exists/);
+  assert.deepEqual(gh.calls, []);
+});
+
+test("move is refused where project branches cannot be protected", () => {
+  const gh = moveGh(fullState(["po"]), { ruleset: { protected: false, reason: "there is no ruleset" } });
+  const { code, output } = run(["move", "--feature", "1"], gh);
+  assert.equal(code, 1);
+  assert.match(output, /project branches cannot be protected here: there is no ruleset/);
+  assert.match(output, /Feature #1 can carry on running on trunk\./);
+  assert.deepEqual(gh.calls, []);
 });

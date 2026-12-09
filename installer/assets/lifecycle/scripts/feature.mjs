@@ -21,6 +21,7 @@ import {
   getPhase,
   isAdrPath,
   isArtefactName,
+  isDone,
   landingReasons,
   nextSkill,
   parseLiteSections,
@@ -31,6 +32,7 @@ import {
   projectBranchFor,
   renderParentBody,
   renderSubIssueBody,
+  setParentBase,
   setParentMode,
   slugify,
   subIssueFor,
@@ -113,11 +115,11 @@ function chooseStrategy(opts, cwd) {
 const NOT_PROTECTED = "project branches cannot be protected here";
 
 // Checks that a project branch can be made for slug, before anything is created (B2, B34).
-function refuseProjectBranch(gh, slug, out) {
+function refuseProjectBranch(gh, slug, out, trunkHint) {
   const ruleset = gh.projectRuleset();
   if (!ruleset.protected) {
     out(`${NOT_PROTECTED}: ${ruleset.reason}.`);
-    out("The feature can run on trunk instead: run the command again with --trunk.");
+    out(trunkHint);
     return true;
   }
   const branch = projectBranchFor(slug);
@@ -144,7 +146,7 @@ function start(opts, { gh, out, cwd }) {
   }
   let base;
   if (strategy === "project") {
-    if (refuseProjectBranch(gh, slug, out)) return 1;
+    if (refuseProjectBranch(gh, slug, out, "The feature can run on trunk instead: run start again with --trunk.")) return 1;
     base = projectBranchFor(slug);
     const from = gh.defaultBranch();
     gh.createBranch(base, from);
@@ -448,6 +450,46 @@ function refreshLanding(opts, { gh, out }) {
   return 0;
 }
 
+// Moves a full-mode trunk feature onto a new project branch between phases (B18 to B21).
+function move(opts, { gh, out }) {
+  need(opts, "feature");
+  const n = issueNumber(opts, "feature");
+  const state = gh.loadFeature(n);
+  if (state.mode === "lite") {
+    out(`feature #${n} is in lite mode, and lite features run on trunk. Promote it first (node scripts/feature.mjs promote --feature ${n}), then move it.`);
+    return 1;
+  }
+  if (state.base) {
+    out(`feature #${n} already runs on ${state.base}, and a project feature does not move back to trunk. Land it, or abandon it by closing #${n}.`);
+    return 1;
+  }
+  const done = PHASES.filter((p) => isDone(state, p.id));
+  if (done.length === PHASES.length) {
+    out(`every phase of feature #${n} is done; there is nothing left to move`);
+    return 1;
+  }
+  for (const sub of state.subIssues) {
+    const open = gh.linkedPullRequests(sub.number).find((pr) => pr.state === "open");
+    if (open) {
+      out(`#${open.number} is open for ${getPhase(sub.phaseId).title}. Merge or close it, then move the feature.`);
+      return 1;
+    }
+  }
+  if (refuseProjectBranch(gh, state.slug, out, `Feature #${n} can carry on running on trunk.`)) return 1;
+  const base = projectBranchFor(state.slug);
+  const from = gh.defaultBranch();
+  gh.createBranch(base, from);
+  gh.editBody(n, setParentBase(gh.viewIssue(n).body, base));
+  out(`moved feature #${n} to ${base}, created from ${from}; every later phase pull request targets it`);
+  if (done.length > 0) {
+    out(`already on ${from}, and not part of the landing pull request: ${done.map((p) => p.title).join(", ")}`);
+  }
+  if (done.some((p) => p.id === "dev-build")) {
+    out(`${getPhase("dev-build").title} is done, so the feature's code is already on ${from}.`);
+  }
+  return 0;
+}
+
 const BRANCH_PHASE = { design: "architect", plan: "dev-plan", build: "dev-build" };
 
 function litePhaseFromBranch(head) {
@@ -674,6 +716,7 @@ const COMMANDS = {
   handoff,
   tick,
   "clear-pushback": clearPushback,
+  move,
   "record-merge": recordMerge,
   "refresh-landing": refreshLanding,
   promote,
