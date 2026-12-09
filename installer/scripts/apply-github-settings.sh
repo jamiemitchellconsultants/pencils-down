@@ -6,6 +6,11 @@
 #   - branch protection on the default branch: PR required, one code-owner approval,
 #     `ai-fingerprint` and `feature-gate` required, admins NOT enforced (owner override),
 #     no force-push/deletion
+#   - one ruleset, "pencils-down project branches", giving every project/* branch the same rules,
+#     with repository admins as the bypass. It is found by name, so a second run updates it. Where
+#     GitHub offers no rulesets the script says so and why, and everything else is still applied.
+#     The last line it prints for it is "project-branch ruleset: applied", "... : dry run" or
+#     "... : not available: <why>"; init-repo reads that line.
 #
 # Usage: apply-github-settings.sh --repo <owner/name> [--branch main] [--stack dotnet|none] [--dry-run]
 #
@@ -74,5 +79,52 @@ if [ "$dry" -eq 1 ]; then printf '%s\n' "$protection"; fi
 if [ "$dry" -eq 0 ]; then
   printf '%s' "$protection" | gh api -X PUT "repos/$repo/branches/$branch/protection" --input - \
     --jq '{checks: .required_status_checks.checks, enforce_admins: .enforce_admins.enabled, codeowners: .required_pull_request_reviews.require_code_owner_reviews}'
+fi
+echo "Ruleset for project branches"
+# actor_id 5 is the repository admin role: admins bypass it, as they bypass the default branch's protection.
+ruleset=$(cat <<'JSON'
+{
+  "name": "pencils-down project branches",
+  "target": "branch",
+  "enforcement": "active",
+  "conditions": {"ref_name": {"include": ["refs/heads/project/*"], "exclude": []}},
+  "bypass_actors": [{"actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "always"}],
+  "rules": [
+    {"type": "pull_request", "parameters": {
+      "required_approving_review_count": 1,
+      "require_code_owner_review": true,
+      "dismiss_stale_reviews_on_push": false,
+      "require_last_push_approval": false,
+      "required_review_thread_resolution": false
+    }},
+    {"type": "required_status_checks", "parameters": {
+      "strict_required_status_checks_policy": false,
+      "required_status_checks": [{"context": "ai-fingerprint"}, {"context": "feature-gate"}]
+    }},
+    {"type": "non_fast_forward"},
+    {"type": "deletion"}
+  ]
+}
+JSON
+)
+echo "  gh api repos/$repo/rulesets (create, or update the one named \"pencils-down project branches\") --input - <<< (ruleset JSON)"
+if [ "$dry" -eq 1 ]; then
+  printf '%s\n' "$ruleset"
+  echo "project-branch ruleset: dry run"
+elif existing=$(gh api "repos/$repo/rulesets?per_page=100" --jq '.[] | select(.name == "pencils-down project branches") | .id' 2>&1); then
+  if [ -n "$existing" ]; then
+    method=PUT; endpoint="repos/$repo/rulesets/$existing"
+  else
+    method=POST; endpoint="repos/$repo/rulesets"
+  fi
+  if result=$(printf '%s' "$ruleset" | gh api -X "$method" "$endpoint" --input - 2>&1 >/dev/null); then
+    echo "project-branch ruleset: applied"
+  else
+    echo "project-branch ruleset: not available: $result"
+    echo "  Project branches cannot be protected here, so project features will be refused and features run on trunk."
+  fi
+else
+  echo "project-branch ruleset: not available: $existing"
+  echo "  Project branches cannot be protected here, so project features will be refused and features run on trunk."
 fi
 echo "Done."
