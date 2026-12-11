@@ -110,9 +110,25 @@
     td:first-child { width: auto; }
     header.hero { padding: 48px 0 36px; }
   }
+
+  nav.top { border-bottom: 1px solid var(--line); font-size: 15px; }
+  nav.top .wrap { display: flex; align-items: center; gap: 22px; height: 56px; }
+  nav.top .brand { font-weight: 700; color: var(--text); text-decoration: none; margin-right: auto; }
+  nav.top a { color: var(--muted); text-decoration: none; }
+  nav.top a:hover, nav.top a[aria-current="page"] { color: var(--text); }
+  nav.top a[aria-current="page"] { font-weight: 600; }
 </style>
 </head>
 <body>
+
+<nav class="top" aria-label="Site">
+  <div class="wrap">
+    <a class="brand" href="./">Pencils Down</a>
+    <a href="./" aria-current="page">Home</a>
+    <a href="process.html">The process</a>
+    <a href="https://github.com/jamiemitchellconsultants/pencils-down">GitHub</a>
+  </div>
+</nav>
 
 <header class="hero">
   <div class="wrap">
@@ -121,6 +137,7 @@
     <p class="lead">The developer's pencil is down: <strong>you don't type changes, you prompt AI agents to make them.</strong> Agents deliver each feature in gated phases and stop at every boundary for your review. A CI check enforces the order, so it doesn't depend on the agent remembering the rules.</p>
     <div class="actions">
       <a class="btn primary" href="#get-started">Get started</a>
+      <a class="btn" href="process.html">How the process works</a>
       <a class="btn" href="https://github.com/jamiemitchellconsultants/pencils-down">View on GitHub</a>
       <a class="btn" href="https://dev.to/jamiemitchellconsultants/pencils-down-how-i-stopped-typing-code-without-sacrificing-discipline-3g07">Read why I built it</a>
     </div>
@@ -134,7 +151,7 @@
 <section id="how-it-works">
   <div class="wrap">
     <h2>Five phases, a gate between each</h2>
-    <p class="intro">Each phase has a persona skill that does the work. Nothing starts until a person has accepted what came before it, and the agent stops at the end of every build increment too.</p>
+    <p class="intro">Each phase has a persona skill that does the work. Nothing starts until a person has accepted what came before it, and the agent stops at the end of every build increment too. <a href="process.html">The process explained in detail</a>.</p>
     <ol class="phases">
       <li><h3>Vision</h3><span class="skill"><code>feature-po</code></span><p>Hears the idea out in the owner's own words and sets out the vision.</p></li>
       <li><h3>Behaviours</h3><span class="skill"><code>feature-analyst</code></span><p>Turns the vision into system behaviours with permanent ids.</p></li>
@@ -212,7 +229,7 @@
 
 <footer>
   <div class="wrap">
-    Pencils Down is MIT licensed. <a href="https://github.com/jamiemitchellconsultants/pencils-down">Source on GitHub</a> · <a href="https://github.com/jamiemitchellconsultants/pencils-down/releases/latest">Release notes</a> · <a href="https://github.com/jamiemitchellconsultants/pencils-down/issues">Issues</a>
+    Pencils Down is MIT licensed. <a href="process.html">The process explained</a> · <a href="https://github.com/jamiemitchellconsultants/pencils-down">Source on GitHub</a> · <a href="https://github.com/jamiemitchellconsultants/pencils-down/releases/latest">Release notes</a> · <a href="https://github.com/jamiemitchellconsultants/pencils-down/issues">Issues</a>
   </div>
 </footer>
 

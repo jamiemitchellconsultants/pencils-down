@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Pencils Down process, explained</title>
+<meta name="description" content="A detailed explainer of Pencils Down: what the name means, the five roles, gates, checkpoints, pushback, parking side issues, lite mode and the decision trail it leaves behind.">
+<link rel="canonical" href="https://jamiemitchellconsultants.github.io/pencils-down/process.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The Pencils Down process, explained">
+<meta property="og:description" content="How AI coding agents deliver a feature in gated phases, stopping at every boundary for human review.">
+<meta property="og:url" content="https://jamiemitchellconsultants.github.io/pencils-down/process.html">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f6feb'/%3E%3Cpath d='M8 24l2-6 10-10 4 4-10 10z' fill='%23fff'/%3E%3Cpath d='M8 24l2-6 4 4z' fill='%23ffd166'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #ffffff; --surface: #f6f8fa; --text: #1f2328; --muted: #59636e;
+    --line: #d1d9e0; --accent: #1f6feb; --accent-text: #ffffff; --gate: #bf8700;
+    --code-bg: #0d1117; --code-text: #e6edf3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1117; --surface: #151b23; --text: #e6edf3; --muted: #9198a1;
+      --line: #3d444d; --accent: #4493f8; --accent-text: #0d1117; --gate: #d29922;
+      --code-bg: #010409; --code-text: #e6edf3;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  }
+  a { color: var(--accent); }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 24px; }
+  header.hero { padding: 72px 0 48px; border-bottom: 1px solid var(--line); }
+  .eyebrow { color: var(--muted); font-size: 15px; letter-spacing: .04em; text-transform: uppercase; margin: 0 0 12px; }
+  h1 { font-size: clamp(36px, 6vw, 56px); line-height: 1.1; margin: 0 0 20px; letter-spacing: -.02em; }
+  .lead { font-size: 20px; color: var(--muted); max-width: 680px; margin: 0 0 32px; }
+  .lead strong { color: var(--text); font-weight: 600; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 32px; }
+  .btn {
+    display: inline-block; padding: 10px 18px; border-radius: 8px; font-weight: 600;
+    text-decoration: none; border: 1px solid var(--line); color: var(--text);
+  }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+  pre {
+    background: var(--code-bg); color: var(--code-text); border-radius: 10px;
+    padding: 16px 20px; overflow-x: auto; font-size: 15px; line-height: 1.5; margin: 0;
+  }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  p code, li code, td code { background: var(--surface); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; }
+  .note { color: var(--muted); font-size: 15px; margin: 10px 0 0; }
+  section { padding: 56px 0; border-bottom: 1px solid var(--line); }
+  h2 { font-size: 30px; line-height: 1.2; margin: 0 0 16px; letter-spacing: -.01em; }
+  h3 { font-size: 18px; margin: 0 0 6px; }
+  .intro { max-width: 700px; margin: 0 0 28px; }
+
+  .phases { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; counter-reset: phase; }
+  .phases li { position: relative; padding: 0 14px 0 0; counter-increment: phase; }
+  .phases li::before {
+    content: counter(phase); display: flex; align-items: center; justify-content: center;
+    width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: var(--accent-text);
+    font-weight: 700; margin-bottom: 12px; position: relative; z-index: 1;
+  }
+  .phases li:not(:last-child)::after {
+    content: ""; position: absolute; top: 17px; left: 44px; right: 8px; height: 2px;
+    background: repeating-linear-gradient(90deg, var(--gate) 0 6px, transparent 6px 10px);
+  }
+  .phases .skill { color: var(--muted); font-size: 14px; display: block; margin-bottom: 6px; }
+  .phases p { margin: 0; font-size: 15px; color: var(--muted); }
+  .legend { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 15px; margin-top: 24px; }
+  .legend i { display: inline-block; width: 32px; height: 2px; background: repeating-linear-gradient(90deg, var(--gate) 0 6px, transparent 6px 10px); }
+
+  .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; }
+  .card p { margin: 0; color: var(--muted); font-size: 16px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 16px; }
+  th, td { text-align: left; vertical-align: top; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  th { font-size: 14px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; }
+  td:first-child { font-weight: 600; width: 32%; }
+  .caveat { color: var(--muted); font-size: 15px; margin: 20px 0 0; max-width: 700px; }
+
+  .steps { margin: 0 0 20px; padding-left: 22px; }
+  .steps li { margin-bottom: 8px; }
+  footer { padding: 32px 0 48px; color: var(--muted); font-size: 15px; }
+  footer a { color: var(--muted); }
+
+  @media (max-width: 760px) {
+    .phases { grid-template-columns: 1fr; gap: 20px; }
+    .phases li { padding: 0 0 0 52px; }
+    .phases li::before { position: absolute; left: 0; top: 0; }
+    .phases li:not(:last-child)::after {
+      top: 40px; left: 17px; right: auto; bottom: -18px; width: 2px; height: auto;
+      background: repeating-linear-gradient(180deg, var(--gate) 0 6px, transparent 6px 10px);
+    }
+    .cards { grid-template-columns: 1fr; }
+    td:first-child { width: auto; }
+    header.hero { padding: 48px 0 36px; }
+  }
+
+  nav.top { border-bottom: 1px solid var(--line); font-size: 15px; }
+  nav.top .wrap { display: flex; align-items: center; gap: 22px; height: 56px; }
+  nav.top .brand { font-weight: 700; color: var(--text); text-decoration: none; margin-right: auto; }
+  nav.top a { color: var(--muted); text-decoration: none; }
+  nav.top a:hover, nav.top a[aria-current="page"] { color: var(--text); }
+  nav.top a[aria-current="page"] { font-weight: 600; }
+
+  .toc { columns: 2; column-gap: 32px; padding-left: 22px; margin: 0; }
+  .toc li { margin-bottom: 6px; break-inside: avoid; }
+  .role { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 24px; margin: 28px 0 0; padding: 24px 0 0; border-top: 1px dashed var(--line); }
+  .role header { grid-column: 1 / -1; }
+  .role header h3 { font-size: 22px; margin: 0; }
+  .role header .skill { color: var(--muted); font-size: 15px; }
+  .role h4 { font-size: 14px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 6px; }
+  .role ul { margin: 0; padding-left: 20px; font-size: 16px; }
+  .role li { margin-bottom: 4px; }
+  .role .full { grid-column: 1 / -1; }
+  .role .full p { margin: 0; }
+  .callout { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--gate); border-radius: 8px; padding: 16px 20px; margin: 24px 0 0; max-width: 760px; }
+  .callout p { margin: 0; }
+  ol.flow { padding-left: 22px; max-width: 760px; }
+  ol.flow li { margin-bottom: 10px; }
+  .prose { max-width: 808px; }
+  .prose p { margin: 0 0 16px; }
+  h3.sub { margin-top: 32px; font-size: 20px; }
+  @media (max-width: 760px) {
+    nav.top .wrap { gap: 14px; }
+    .toc { columns: 1; }
+    .role { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="top" aria-label="Site">
+  <div class="wrap">
+    <a class="brand" href="./">Pencils Down</a>
+    <a href="./">Home</a>
+    <a href="process.html" aria-current="page">The process</a>
+    <a href="https://github.com/jamiemitchellconsultants/pencils-down">GitHub</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">The process explained</p>
+    <h1>How Pencils Down works</h1>
+    <p class="lead">Pencils Down is a way of delivering a feature in which <strong>the developer types no changes and only prompts AI agents.</strong> The agents work through five roles in gated phases, and stop at every boundary so a person can review what they made before anything else starts. This page walks through the whole process, end to end.</p>
+    <div class="actions">
+      <a class="btn primary" href="#start">Try it on a repository</a>
+      <a class="btn" href="./">Back to the overview</a>
+    </div>
+  </div>
+</header>
+
+<main>
+<section id="contents">
+  <div class="wrap">
+    <h2>On this page</h2>
+    <ol class="toc">
+      <li><a href="#name">What the name means</a></li>
+      <li><a href="#problem">The problems it solves</a></li>
+      <li><a href="#shape">The shape of a feature</a></li>
+      <li><a href="#roles">The five roles</a></li>
+      <li><a href="#gates">Gates</a></li>
+      <li><a href="#checkpoints">Checkpoints and handoffs</a></li>
+      <li><a href="#build">Planning and building in increments</a></li>
+      <li><a href="#acceptance">Acceptance</a></li>
+      <li><a href="#review">Review by re-prompting</a></li>
+      <li><a href="#pushback">Pushback</a></li>
+      <li><a href="#park">Parking side issues</a></li>
+      <li><a href="#lite">Lite mode</a></li>
+      <li><a href="#analyze">Checking the artefacts agree</a></li>
+      <li><a href="#baseline">The baseline around it</a></li>
+      <li><a href="#start">Getting started</a></li>
+    </ol>
+  </div>
+</section>
+
+<section id="name">
+  <div class="wrap prose">
+    <h2>What the name means</h2>
+    <p>"Pencils down" describes the developer, not the agent. The developer's pencil is down: they do not write code, edit a document or fix a typo by hand. Every artefact, from the vision to the infrastructure code to the user guide, is produced by prompting an agent. The person's contribution is steering and judgement.</p>
+    <p>The agent's side of the bargain is to <strong>stop</strong>. It stops when a phase is ready for review, and it stops at the end of every build increment. It never carries on into the next phase on its own.</p>
+    <p>That pairing is the whole idea: people decide, agents do the typing, and the work only moves forward when a person has accepted what came before.</p>
+  </div>
+</section>
+
+<section id="problem">
+  <div class="wrap">
+    <h2>The problems it solves</h2>
+    <p class="intro">Agentic coding can take you from idea to working application without hand-written code. Done without structure, it causes three problems that Pencils Down was built to fix.</p>
+    <div class="cards">
+      <div class="card"><h3>No natural stopping points</h3><p>An agent will always offer a next step. Without marked boundaries you keep going, skip the recovery breaks, and stop stepping back to ask whether the work is still right.</p></div>
+      <div class="card"><h3>Drift into side work</h3><p>You notice a bug or a refactor along the way and chase it, and soon too many things are running at once. Pencils Down makes recording a side issue cheaper than chasing it.</p></div>
+      <div class="card"><h3>Invisible roles</h3><p>When nobody can see where product thinking ended and architecture began, the work is hard to share with a team, hard to review and hard to hand over.</p></div>
+      <div class="card"><h3>No trail</h3><p>A chat history can't say who asked for a change, who approved it or how it was tested. Pencils Down leaves that trail in GitHub as a side effect of doing the work.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="shape">
+  <div class="wrap">
+    <h2>The shape of a feature</h2>
+    <p class="intro">Every feature has one owner, who either does each role's work or orchestrates it, with colleagues, AI agents, or both. Status lives in GitHub issues and content lives in files in the repository. There is no separate state file.</p>
+    <p class="intro">Starting a feature with the <code>feature</code> skill creates a parent issue, <em>Feature: &lt;name&gt;</em>, and six sub-issues, one per phase, each carrying that phase's exit-criteria checklist. Each phase writes its artefact into <code>docs/features/&lt;slug&gt;/</code> and lands it through its own reviewed pull request.</p>
+    <table>
+      <thead><tr><th>Sub-issue</th><th>What it produces</th></tr></thead>
+      <tbody>
+        <tr><td>[PO] Vision</td><td><code>01-vision.md</code>: the problem, the users, outcomes and how they are measured, scope and out of scope, research findings, and the product owner's own words.</td></tr>
+        <tr><td>[Analyst] Behaviours</td><td><code>02-behaviours.md</code>: system behaviours with permanent ids (B1, B2 and so on) as Given/When/Then scenarios, quality attributes (Q1, Q2 and so on) with measures, and an uncertainty log.</td></tr>
+        <tr><td>[Architect] Structure</td><td><code>03-architecture.md</code>: components, deployment and runtime, a traceability table from every behaviour id to the components that serve it, and an ADR in <code>docs/adr/</code> for each significant decision.</td></tr>
+        <tr><td>[Dev] Plan</td><td>A plan that opens with its increments, then a detailed implementation plan in <code>docs/detailed-implementations/&lt;slug&gt;/</code>, one file per increment.</td></tr>
+        <tr><td>[Dev] Build</td><td>The code, infrastructure and pipeline, committed task by task and increment by increment.</td></tr>
+        <tr><td>[User] Docs &amp; acceptance</td><td><code>05-runbook.md</code>, <code>05-user-guide.md</code>, <code>05-acceptance.md</code> and the executable acceptance tests.</td></tr>
+      </tbody>
+    </table>
+    <p class="caveat">Resuming is one command: the <code>feature</code> skill reports the current phase (the first open sub-issue), the state of its pull request, any pushback, any parked side issues, and the next step.</p>
+  </div>
+</section>
+
+<section id="roles">
+  <div class="wrap">
+    <h2>The five roles</h2>
+    <p class="intro">Each role is a persona skill that opens with a short brief: what the role cares about, what it deliberately ignores, and what good output looks like. The brief teaches the role as much as it instructs the agent, so someone who is strong as a developer but new to analysis can see what an analyst would do.</p>
+
+    <div class="role">
+      <header><h3>1. Product owner</h3><span class="skill"><code>feature-po</code> · Vision</span></header>
+      <div><h4>Cares about</h4><ul><li>The problem, in the words of the people who have it.</li><li>Who the users are and what changes for them.</li><li>Outcomes, and how success will be measured.</li><li>What is in scope and, just as firmly, what is out.</li></ul></div>
+      <div><h4>Deliberately ignores</h4><ul><li>Detailed behaviour, which belongs to the analyst.</li><li>Components, technology and deployment, which belong to the architect.</li><li>Code.</li></ul></div>
+      <div class="full"><h4>How it works</h4><p>It starts with open capture: you describe the idea however you like, and the agent only asks "Any more thoughts?" until you are done, so half-formed ideas are not closed off by early questions. Then it fills the gaps one question at a time, offers research, and writes a vision a colleague can read in five minutes. Your own words are kept alongside the vision, so reviewers can check nothing was lost.</p></div>
+    </div>
+
+    <div class="role">
+      <header><h3>2. Analyst</h3><span class="skill"><code>feature-analyst</code> · Behaviours</span></header>
+      <div><h4>Cares about</h4><ul><li>Every outcome covered by at least one behaviour.</li><li>Scenarios precise enough to write a test from without asking a question.</li><li>Quality attributes such as performance and security, each with a measure.</li><li>Driving out uncertainty.</li></ul></div>
+      <div><h4>Deliberately ignores</h4><ul><li>How the system is built.</li><li>Technology choices.</li></ul></div>
+      <div class="full"><h4>How it works</h4><p>It scans for uncertainty across fixed categories, asks you about at most five questions (the ones that would change the behaviours most), each with a recommended answer, and records its own call on the rest in an uncertainty log you can overturn at review. Each behaviour gets a priority, so the build order comes from the spec. New domain terms go into the repository's ontology.</p></div>
+    </div>
+
+    <div class="role">
+      <header><h3>3. Architect</h3><span class="skill"><code>feature-architect</code> · Architecture</span></header>
+      <div><h4>Cares about</h4><ul><li>Components and their responsibilities.</li><li>Every behaviour served by at least one component.</li><li>Deployment, runtime and environments.</li><li>Recording significant decisions as ADRs.</li></ul></div>
+      <div><h4>Deliberately ignores</h4><ul><li>Line-by-line implementation and task breakdown, which belong to the developer.</li></ul></div>
+      <div class="full"><h4>How it works</h4><p>It starts from the repository's architecture baseline, the house deployment standard, and works out which deployment questions the behaviours and quality attributes raise. It asks only where the feature leaves the baseline, in your terms rather than technology names, so someone without architecture experience still gets a deployment that matches the house standard. Every departure from the baseline gets an ADR.</p></div>
+    </div>
+
+    <div class="role">
+      <header><h3>4. Developer</h3><span class="skill"><code>feature-dev</code> · Plan, then build</span></header>
+      <div><h4>Cares about</h4><ul><li>Slicing the work into increments that each deliver behaviours end to end.</li><li>A plan detailed enough for another agent to execute.</li><li>Tests passing and CI green at every boundary.</li></ul></div>
+      <div><h4>Deliberately ignores</h4><ul><li>Re-deciding anything the vision, behaviours or architecture already settled. If something is wrong there, it raises pushback.</li></ul></div>
+      <div class="full"><h4>How it works</h4><p>The developer role has two checkpoints: a plan that is reviewed before any code exists, then the build. See <a href="#build">Planning and building in increments</a>.</p></div>
+    </div>
+
+    <div class="role">
+      <header><h3>5. User</h3><span class="skill"><code>feature-user</code> · Acceptance</span></header>
+      <div><h4>Cares about</h4><ul><li>A runbook that covers deploy, operate and recover.</li><li>A user guide for every user-facing behaviour.</li><li>Proving every behaviour and quality attribute works, locally and deployed.</li></ul></div>
+      <div><h4>Deliberately ignores</h4><ul><li>How the code is written.</li></ul></div>
+      <div class="full"><h4>How it works</h4><p>Two layers of acceptance in two environments. See <a href="#acceptance">Acceptance</a>.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="gates">
+  <div class="wrap">
+    <h2>Gates</h2>
+    <p class="intro">A phase cannot start until the one before it is done. The gate for a phase is open only when every earlier phase's sub-issue is closed, every earlier exit-criteria checklist is fully ticked, and no earlier phase carries the <code>pushback</code> label. In practice that means the previous phase's pull request has been reviewed and merged.</p>
+    <div class="cards">
+      <div class="card"><h3>In the skills</h3><p>Every persona skill runs the gate check before it does anything. If the gate is closed, it names the unmet condition and the action that would meet it, then stops.</p></div>
+      <div class="card"><h3>In CI</h3><p>The required <code>feature-gate</code> check fails a phase's pull request while its gate is closed. Pull requests that aren't phase work pass, so the check is safe to require on every repository.</p></div>
+    </div>
+    <div class="callout"><p><strong>The only way past a gate is visible.</strong> A <code>gate-override</code> label makes the check pass, and the pull request must give the reason in its Narrative sections, so every override lands in the decision history. The skills have no override switch.</p></div>
+  </div>
+</section>
+
+<section id="checkpoints">
+  <div class="wrap prose">
+    <h2>Checkpoints and handoffs</h2>
+    <p>When a phase's pull request is open, the agent posts a handoff comment on the parent issue and stops. It says a checkpoint has been reached, suggests a break, and names the next role. Breaks are always a recommendation, never enforced, but they are now built into the rhythm of the work instead of depending on willpower.</p>
+    <p>The handoff is how one role talks to the next, whether that next role is you tomorrow, a colleague or another agent:</p>
+    <pre><code>## Handoff: Analyst → Architect
+
+**Artefact:** 02-behaviours.md (PR #42)
+**Summary:** 9 behaviours across 3 outcomes; 2 quality attributes.
+**Questions passed to Architect:** how long audit records are kept
+**Assumptions to challenge:** single region is enough
+**Decisions recorded:** Narrative fragment
+**Side issues parked this phase:** #44
+
+Checkpoint reached. Next: Architect, once PR #42 has been reviewed and merged.</code></pre>
+  </div>
+</section>
+
+<section id="build">
+  <div class="wrap prose">
+    <h2>Planning and building in increments</h2>
+    <h3 class="sub">Plan</h3>
+    <p>The developer first writes a plan that opens with its increments. An increment is a vertical slice: a set of behaviour ids delivered end to end through every layer they need, leaving the system buildable, tested and deployable. Every behaviour id belongs to exactly one increment, and the first is a walking skeleton of authentication, the CI/CD pipeline and the infrastructure baseline.</p>
+    <p>The plan is then expanded into a detailed implementation plan, one file per increment, with numbered test-first tasks that each end in a commit and push. It is detailed enough that a different agent, including a smaller local model, can execute it without re-deciding anything. The plan gets its own pull request, so it is reviewed before any code is written.</p>
+    <h3 class="sub">Build</h3>
+    <p>The build runs <strong>one increment per session</strong>. At the end of each increment the agent checks that tests pass and CI is green, posts a handoff naming what is done and what comes next, then stops and suggests a break, even if the next increment looks small. Because each increment leaves the system deployable, work can safely stop between any two of them.</p>
+  </div>
+</section>
+
+<section id="acceptance">
+  <div class="wrap">
+    <h2>Acceptance</h2>
+    <p class="intro">The user role proves every behaviour, and every quality attribute, in two layers.</p>
+    <div class="cards">
+      <div class="card"><h3>A scripted walkthrough</h3><p>Numbered steps with an expected result for each, written for a person. Whoever acts as user follows the script and records pass or fail.</p></div>
+      <div class="card"><h3>An executable acceptance test</h3><p>Automates the same scenario. It is approved only after the walkthrough has passed, so the test is checked against what a person saw for themselves.</p></div>
+    </div>
+    <p class="caveat">Both layers run in a local build and in the deployed environment, and <code>05-acceptance.md</code> records each result with the date and who did the walkthrough. A failure is recorded as pushback against the developer phase, or an earlier phase if the behaviour itself is wrong.</p>
+  </div>
+</section>
+
+<section id="review">
+  <div class="wrap prose">
+    <h2>Review by re-prompting</h2>
+    <p>A colleague reviews each phase's pull request and writes their comments as steering. Nobody then edits the files. Re-running the same persona skill on the open pull request regenerates the artefact from the review comments. The pencil stays down for the reviewer too, and the artefact stays consistent with the process that produced it.</p>
+    <p>Every phase pull request also follows the repository's usual rules: a code owner's approval, an AI-fingerprint footer, and Narrative sections when it records a decision.</p>
+  </div>
+</section>
+
+<section id="pushback">
+  <div class="wrap">
+    <h2>Pushback</h2>
+    <p class="intro">Later roles find problems that belong to earlier ones: a developer discovers a missing behaviour, an acceptance walkthrough fails. The later role does not quietly decide the question itself. It records pushback.</p>
+    <ol class="flow">
+      <li><strong>Record it.</strong> A pushback comment on the earlier phase's sub-issue says what is wrong, where it was found and what it blocks. The sub-issue is reopened and labelled <code>pushback</code>.</li>
+      <li><strong>The earlier phase becomes current.</strong> Because the current phase is always the first open sub-issue, the gate for the later phase closes. Its open pull request stays open but cannot merge.</li>
+      <li><strong>Fix by amendment.</strong> The earlier persona skill runs in amendment mode, regenerates only the affected parts, and opens an amendment pull request whose handoff lists everything downstream that traces to the change.</li>
+      <li><strong>Return.</strong> When the amendment merges, the gate reopens and the later role regenerates whatever traced to the change before carrying on.</li>
+    </ol>
+    <p class="caveat">Pushback is a checkpoint too: the agent stops after recording it.</p>
+  </div>
+</section>
+
+<section id="park">
+  <div class="wrap prose">
+    <h2>Parking side issues</h2>
+    <p>Whenever something comes up that is outside the current phase, such as a bug, an idea or a refactor, the <code>feature-park</code> skill records it as an issue labelled <code>side-issue</code>, linked to the feature and the phase where it was noticed, and returns you to the work in hand. Parked issues appear in each handoff and in the resume summary, so nothing is lost and nothing is chased.</p>
+  </div>
+</section>
+
+<section id="lite">
+  <div class="wrap">
+    <h2>Lite mode</h2>
+    <p class="intro">Not every feature needs six pull requests. Lite mode keeps the roles, the checkpoints and the gates, and cuts the GitHub ceremony.</p>
+    <table>
+      <thead><tr><th></th><th>Full mode</th><th>Lite mode</th></tr></thead>
+      <tbody>
+        <tr><td>Issues</td><td>A parent issue and six phase sub-issues</td><td>One parent issue with a checklist section per role</td></tr>
+        <tr><td>Artefacts</td><td>Numbered files, one per phase</td><td>One <code>feature.md</code> with a section per role</td></tr>
+        <tr><td>Pull requests</td><td>One per phase</td><td>Three: design (PO, analyst, architect), plan, and build (code plus user docs)</td></tr>
+        <tr><td>Pushback</td><td>Reopens the earlier sub-issue</td><td>Unticks the earlier section and comments on the parent</td></tr>
+      </tbody>
+    </table>
+    <p class="caveat">The plan pull request stays in lite mode, so plans are always reviewed before code. If a lite feature grows, the <code>feature</code> skill promotes it to full mode.</p>
+  </div>
+</section>
+
+<section id="analyze">
+  <div class="wrap prose">
+    <h2>Checking the artefacts agree</h2>
+    <p>The <code>feature-analyze</code> skill reads everything a feature has so far and reports where the artefacts disagree: an outcome with no behaviour, a behaviour id with no component, increment or test, terminology that drifts from the ontology, vague wording, or contradictions. It changes nothing and blocks nothing. It is suggested at the end of design, before planning, where a finding is cheapest to fix.</p>
+  </div>
+</section>
+
+<section id="baseline">
+  <div class="wrap">
+    <h2>The baseline around it</h2>
+    <p class="intro"><code>/init-repo</code> installs the persona skills together with the pieces they rely on.</p>
+    <table>
+      <thead><tr><th>Piece</th><th>Why the process needs it</th></tr></thead>
+      <tbody>
+        <tr><td>One agent instruction file</td><td><code>AGENTS.md</code> is canonical, and the files for other agents only point at it, so Claude Code, Codex, opencode and Kiro follow the same rules.</td></tr>
+        <tr><td><a href="https://github.com/jamiemitchellconsultants/Narrative">Project Narrative</a></td><td>A review-first decision history. Decision-bearing pull requests carry context, decision and consequences, and become entries on merge.</td></tr>
+        <tr><td>Ontology check</td><td>One vocabulary for the domain, so the vision, behaviours, code and docs use the same names.</td></tr>
+        <tr><td>AI-fingerprint check</td><td>Every pull request carries a hash of its diff, as evidence it came through the process.</td></tr>
+        <tr><td>Architecture baseline</td><td>The house deployment standard the architect starts from.</td></tr>
+        <tr><td>Code owners and branch protection</td><td>Every phase lands through a pull request that a code owner approves, with <code>feature-gate</code> required.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="start">
+  <div class="wrap">
+    <h2>Getting started</h2>
+    <ol class="steps">
+      <li>Install the plugin in Claude Code:</li>
+    </ol>
+    <pre><code>/plugin marketplace add jamiemitchellconsultants/pencils-down
+/plugin install pencils-down@pencils-down</code></pre>
+    <ol class="steps" start="2" style="margin-top:20px">
+      <li>Run <code>/init-repo</code> in a new or existing repository.</li>
+      <li>Ask the <code>feature</code> skill to start a feature, choosing full or lite mode, in Claude Code, Codex, opencode or Kiro.</li>
+      <li>Describe your idea to the product owner, then review, merge, take a break, and let the next role begin.</li>
+    </ol>
+    <p class="note">Full details are in the <a href="https://github.com/jamiemitchellconsultants/pencils-down#readme">README</a> and the <a href="https://github.com/jamiemitchellconsultants/pencils-down/blob/main/docs/superpowers/specs/2026-10-29-feature-lifecycle-design.md">feature lifecycle design</a>.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    Pencils Down is MIT licensed. <a href="./">Overview</a> · <a href="https://github.com/jamiemitchellconsultants/pencils-down">Source on GitHub</a> · <a href="https://github.com/jamiemitchellconsultants/pencils-down/releases/latest">Release notes</a> · <a href="https://github.com/jamiemitchellconsultants/pencils-down/issues">Issues</a>
+  </div>
+</footer>
+
+</body>
+</html>
