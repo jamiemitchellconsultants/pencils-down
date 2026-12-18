@@ -1,0 +1,12 @@
+{
+  "name": "pencils-down",
+  "description": "Pencils Down: deliver features with AI coding agents that work in gated phases and stop at every boundary for human review.",
+  "owner": { "name": "James Mitchell" },
+  "plugins": [
+    {
+      "name": "pencils-down",
+      "source": "./plugins/pencils-down",
+      "description": "Pencils Down: gated, stop-at-every-boundary feature delivery with AI agents, set up by /init-repo."
+    }
+  ]
+}

@@ -1,0 +1,342 @@
+#!/usr/bin/env node
+// Applies the repository baseline to a local git repository: agent steering files, Project
+// Narrative, the ontology kit, the AI fingerprint protocol and (optionally) the .NET build workflow.
+// Non-destructive: an existing file is kept and reported, never overwritten. The one exception is
+// the ontology kit's own workflow when the kit writes it in this run: feature-gate runs its checks.
+//
+// Usage:
+//   node init-files.mjs --target <repo> --name <ProjectName> --description "<one line>" \
+//        --owner <github-handle> [--stack dotnet|none] [--narrative <checkout>] \
+//        [--ontology-kit <checkout>] [--branch-strategy trunk|project] [--dry-run]
+//   node init-files.mjs --target <repo> --skills-only [--branch-strategy trunk|project] [--dry-run]
+//
+// The feature lifecycle kit (persona skills, scripts/feature*.mjs, the feature-gate and
+// feature-project workflows) is init-repo-owned: unlike the rest of the baseline it is overwritten
+// on every run. The feature-gate workflow also runs the AI fingerprint and ontology checks, in one
+// job, so neither gets a workflow of its own.
+
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { dirname, join, relative, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const SKILL_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const ASSETS = join(SKILL_ROOT, "assets");
+const VERSION = JSON.parse(readFileSync(join(SKILL_ROOT, "..", "package.json"), "utf8")).version;
+
+// The edition this installer belongs to, recorded in the kit record.
+let edition = "free";
+
+const VALUE_OPTIONS = ["target", "name", "description", "owner", "stack", "narrative", "ontology-kit", "branch-strategy"];
+const args = { stack: "dotnet" };
+const argv = process.argv.slice(2);
+for (let i = 0; i < argv.length; i++) {
+  const arg = argv[i];
+  if (arg === "--dry-run") args.dryRun = true;
+  else if (arg === "--skills-only") args.skillsOnly = true;
+  else if (arg.startsWith("--") && VALUE_OPTIONS.includes(arg.slice(2))) {
+    const value = argv[++i];
+    if (value === undefined || value.startsWith("--")) fail(`${arg} needs a value`);
+    args[arg.slice(2)] = value;
+  } else fail(`unknown option "${arg}"`);
+}
+
+function fail(message) {
+  console.error(`init-repo: ${message}`);
+  process.exit(1);
+}
+
+for (const required of args.skillsOnly ? ["target"] : ["target", "name", "description", "owner"]) {
+  if (!args[required]) fail(`--${required} is required`);
+}
+if (!["dotnet", "none"].includes(args.stack)) fail('--stack must be "dotnet" or "none"');
+const strategy = args["branch-strategy"];
+if (strategy !== undefined && !["trunk", "project"].includes(strategy)) fail('--branch-strategy must be "trunk" or "project"');
+
+const target = resolve(args.target);
+if (!existsSync(join(target, ".git"))) fail(`${target} is not a git repository — run git init first`);
+
+const dotnet = args.stack === "dotnet";
+const values = { PROJECT_NAME: args.name, DESCRIPTION: args.description, OWNER: (args.owner ?? "").replace(/^@/, "") };
+
+function render(text) {
+  let out = text.replace(/\{\{([A-Z_]+)\}\}/g, (match, key) => {
+    if (!(key in values)) fail(`no value for placeholder ${match}`);
+    return values[key];
+  });
+  // <!-- if:dotnet --> ... <!-- endif --> blocks are kept for a .NET stack and dropped otherwise.
+  out = out.replace(/<!-- if:dotnet -->\n([\s\S]*?)<!-- endif -->\n/g, (m, body) => (dotnet ? body : ""));
+  return out.replace(/\n{3,}/g, "\n\n");
+}
+
+function walk(dir) {
+  return readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name);
+    return statSync(path).isDirectory() ? walk(path) : [path];
+  });
+}
+
+function run(command, commandArgs, options = {}) {
+  console.log(`  $ ${command} ${commandArgs.join(" ")}`);
+  if (args.dryRun) return;
+  execFileSync(command, commandArgs, { cwd: target, stdio: "inherit", ...options });
+}
+
+const report = [];
+function writeIfMissing(dest, content) {
+  const path = join(target, dest);
+  if (existsSync(path)) {
+    report.push(`kept     ${dest}`);
+    return false;
+  }
+  if (!args.dryRun) {
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, content);
+  }
+  report.push(`created  ${dest}`);
+  return true;
+}
+
+const KIT = join(ASSETS, "lifecycle");
+const SKILL_DIRS = [".claude/skills", ".agents/skills", ".kiro/skills"];
+
+// Scripts the package needs for its own commands, such as pencils-down-catalog-check, that an
+// edition's kit may leave out of a repository.
+let packageOnlyScripts = ["feature-catalog-contract.mjs"];
+
+// Kit files are init-repo-owned, so they are overwritten rather than kept.
+const kitFiles = [];
+function writeKitFile(dest, content) {
+  kitFiles.push(dest.split(sep).join("/"));
+  const path = join(target, dest);
+  const outcome = !existsSync(path) ? "created" : readFileSync(path).equals(content) ? "kept" : "updated";
+  if (outcome !== "kept" && !args.dryRun) {
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, content);
+  }
+  report.push(`${outcome.padEnd(8)} ${dest}`);
+}
+
+const walkKit = (dir) => walk(dir).filter((file) => !relative(dir, file).split(sep).some((part) => part.startsWith(".")));
+
+function installLifecycleKit() {
+  console.log("\nFeature lifecycle kit");
+  const skills = join(KIT, "skills");
+  for (const file of walkKit(skills)) {
+    for (const dir of SKILL_DIRS) writeKitFile(join(dir, relative(skills, file)), readFileSync(file));
+  }
+  const scripts = join(KIT, "scripts");
+  for (const file of walkKit(scripts)) {
+    if (packageOnlyScripts.includes(relative(scripts, file))) continue;
+    writeKitFile(join("scripts", relative(scripts, file)), readFileSync(file));
+  }
+  for (const workflow of ["feature-gate.yml", "feature-project.yml"]) {
+    writeKitFile(join(".github/workflows", workflow), readFileSync(join(KIT, "workflows", workflow)));
+  }
+  findLeftovers();
+  writeKitRecord();
+}
+
+// A refresh keeps every file an earlier kit wrote that this kit does not write, and lists it once
+// (ADR 0015). The names come from the repository, never from this kit.
+let leftoverHeading = "These files now come with Pencils Down Pro. This refresh kept them as they are, and the skills no longer use them:";
+let listsConfigs = true;
+const leftovers = [];
+
+// The files an earlier kit wrote: its record, or with none (a repository set up before the kit
+// record), whatever sits in today's kit locations.
+function earlierKitFiles() {
+  const record = join(target, KIT_RECORD);
+  if (existsSync(record)) {
+    try {
+      const { files } = JSON.parse(readFileSync(record, "utf8"));
+      if (Array.isArray(files)) return files;
+    } catch {
+      // An unreadable record counts as none.
+    }
+  }
+  const found = [];
+  for (const dir of SKILL_DIRS) {
+    const skills = join(target, dir);
+    if (!existsSync(skills)) continue;
+    for (const name of readdirSync(skills).filter((n) => n.startsWith("feature"))) {
+      if (statSync(join(skills, name)).isDirectory()) found.push(...walk(join(skills, name)).map((file) => relative(target, file)));
+    }
+  }
+  const scripts = join(target, "scripts");
+  if (existsSync(scripts)) found.push(...readdirSync(scripts).filter((n) => /^feature.*\.mjs$/.test(n)).map((n) => join("scripts", n)));
+  return found.map((file) => file.split(sep).join("/"));
+}
+
+// Configuration files in .pencils-down/ that no kit writes, checked with or without a record.
+function configFiles() {
+  const dir = join(target, ".pencils-down");
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((name) => name.endsWith(".json") && !["lifecycle.json", "kit.json"].includes(name))
+    .map((name) => `.pencils-down/${name}`);
+}
+
+function findLeftovers() {
+  const written = new Set(kitFiles);
+  const candidates = new Set([...earlierKitFiles(), ...(listsConfigs ? configFiles() : [])]);
+  leftovers.push(...[...candidates].filter((file) => !written.has(file) && existsSync(join(target, file))).sort());
+}
+
+// The kit record: the edition, the version and every kit file this run wrote (ADR 0015).
+const KIT_RECORD = ".pencils-down/kit.json";
+function writeKitRecord() {
+  const path = join(target, KIT_RECORD);
+  const content = `${JSON.stringify({ edition, version: VERSION, files: [...kitFiles].sort() }, null, 2)}\n`;
+  const outcome = !existsSync(path) ? "created" : readFileSync(path, "utf8") === content ? "kept" : "updated";
+  if (outcome !== "kept" && !args.dryRun) {
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, content);
+  }
+  report.push(`${outcome.padEnd(8)} ${KIT_RECORD}`);
+}
+
+// The repository's default branch strategy for new features (B16). Without the option an existing
+// file is kept; with no file at all, features default to trunk.
+const LIFECYCLE_CONFIG = ".pencils-down/lifecycle.json";
+function writeBranchStrategy() {
+  if (strategy === undefined) return;
+  const path = join(target, LIFECYCLE_CONFIG);
+  const content = `${JSON.stringify({ branchStrategy: strategy }, null, 2)}\n`;
+  const outcome = !existsSync(path) ? "created" : readFileSync(path, "utf8") === content ? "kept" : "updated";
+  if (outcome !== "kept" && !args.dryRun) {
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, content);
+  }
+  report.push(`${outcome.padEnd(8)} ${LIFECYCLE_CONFIG} (branch strategy: ${strategy})`);
+}
+
+function printSummary() {
+  console.log("\nSummary");
+  for (const line of report) console.log(`  ${line}`);
+  if (leftovers.length > 0) {
+    console.log(`\n  ${leftoverHeading}`);
+    for (const file of leftovers) console.log(`    ${file}`);
+  }
+  for (const line of notes) console.log(`\n  ${line}`);
+}
+
+// The checks feature-gate runs in its one job used to have workflows of their own, each a billed
+// runner minute on every pull request. The kit writes its ontology workflow on every run, so one it
+// wrote just now is removed, and the protocol it splices into AGENTS.md is pointed at feature-gate.
+// One that was already there belongs to the repository: it is kept, and printRetiredWorkflows says
+// what to do about it.
+const notes = [];
+const ONTOLOGY_WORKFLOW = ".github/workflows/ontology-lint.yml";
+const RETIRED_WORKFLOWS = [".github/workflows/ai-fingerprint.yml", ONTOLOGY_WORKFLOW];
+const KIT_ENFORCEMENT = /both run on every pull(\s+)request and every push to the default branch, via `\.github\/workflows\/ontology-lint\.yml`\./g;
+
+function retireOntologyWorkflow(existedBefore) {
+  if (existedBefore) return;
+  if (!args.dryRun) rmSync(join(target, ONTOLOGY_WORKFLOW), { force: true });
+  report.push(`removed  ${ONTOLOGY_WORKFLOW} (its checks run in feature-gate)`);
+  const agents = join(target, "AGENTS.md");
+  if (args.dryRun || !existsSync(agents)) return;
+  const text = readFileSync(agents, "utf8");
+  const updated = text.replace(KIT_ENFORCEMENT, "both run on every pull$1request, as steps of the `feature-gate` check (`.github/workflows/feature-gate.yml`).");
+  if (updated !== text) {
+    writeFileSync(agents, updated);
+    report.push("updated  AGENTS.md (the ontology protocol names feature-gate)");
+  } else if (text.includes(ONTOLOGY_WORKFLOW)) {
+    notes.push(`AGENTS.md still names ${ONTOLOGY_WORKFLOW}, which this run removed: its ontology protocol is not worded as expected. Point it at the feature-gate check by hand.`);
+  }
+}
+
+function printRetiredWorkflows() {
+  const present = RETIRED_WORKFLOWS.filter((path) => existsSync(join(target, path)));
+  if (present.length === 0) return;
+  console.log("\nfeature-gate now runs these checks: delete them, then require only feature-gate (re-run pencils-down-github-settings):");
+  for (const path of present) console.log(`  ${path}`);
+  if (present.includes(ONTOLOGY_WORKFLOW)) console.log("  and point the ontology protocol in AGENTS.md at the feature-gate check.");
+}
+
+function printAgentsSectionIfMissing() {
+  const agents = join(target, "AGENTS.md");
+  if (existsSync(agents) && readFileSync(agents, "utf8").includes("## Feature lifecycle")) return;
+  console.log("\nAdd this section to AGENTS.md (it is not there yet):\n");
+  console.log(readFileSync(join(KIT, "agents-section.md"), "utf8"));
+}
+
+if (args.skillsOnly) {
+  console.log(`init-repo: ${args.dryRun ? "planning" : "applying"} the feature lifecycle kit in ${target}`);
+  installLifecycleKit();
+  writeBranchStrategy();
+  printSummary();
+  printRetiredWorkflows();
+  printAgentsSectionIfMissing();
+  process.exit(0);
+}
+
+console.log(`init-repo: ${args.dryRun ? "planning" : "applying"} baseline in ${target} (stack: ${args.stack})`);
+
+// 1. Hand-written files. AGENTS.md goes first because the ontology installer splices its protocol
+//    into whichever agent file already exists, and would otherwise create one containing only that.
+writeIfMissing("AGENTS.md", render(readFileSync(join(ASSETS, "AGENTS.md.tmpl"), "utf8")));
+const agentsPreexisting = report[0].startsWith("kept");
+
+for (const file of walk(join(ASSETS, "files"))) {
+  let dest = relative(join(ASSETS, "files"), file);
+  if (dest.endsWith(".dotnet")) {
+    if (!dotnet) continue;
+    dest = dest.slice(0, -".dotnet".length);
+  }
+  writeIfMissing(dest, render(readFileSync(file, "utf8")));
+}
+
+// 2. Project Narrative.
+console.log("\nProject Narrative");
+const narrativeCheckout = resolve(args.narrative ?? process.env.NARRATIVE_REPO ?? join(target, "..", "Narrative"));
+const narrativeCli = join(narrativeCheckout, "bin", "narrative.mjs");
+// Pinned to a commit: the plugin directory refuses launchers that run whatever a branch holds today.
+const NARRATIVE_COMMIT = "07e084fb6dd7052c5cef2f64faf08a357e8ef5e9";
+const narrative = existsSync(narrativeCli)
+  ? (sub) => run("node", [narrativeCli, sub])
+  : (sub) => run("npx", ["--yes", `--package=github:jamiemitchellconsultants/Narrative#${NARRATIVE_COMMIT}`, "narrative", sub]);
+narrative("install");
+
+const narrativeConfig = join(target, ".project-narrative.json");
+if (!args.dryRun && existsSync(narrativeConfig)) {
+  const config = JSON.parse(readFileSync(narrativeConfig, "utf8"));
+  if (config.title === "Project Narrative") {
+    config.title = `${args.name} — Project Narrative`;
+    writeFileSync(narrativeConfig, `${JSON.stringify(config, null, 2)}\n`);
+    narrative("compile");
+  }
+}
+narrative("check");
+
+// 3. The PR template the Narrative installer writes needs the fingerprint footer.
+const template = join(target, ".github", "pull_request_template.md");
+if (!args.dryRun && existsSync(template)) {
+  const text = readFileSync(template, "utf8");
+  if (text.includes("AI-Fingerprint:")) report.push("kept     .github/pull_request_template.md (footer already present)");
+  else {
+    writeFileSync(template, text.replace(/\n*$/, "\n") + readFileSync(join(ASSETS, "pr-template-footer.md"), "utf8"));
+    report.push("updated  .github/pull_request_template.md (fingerprint footer)");
+  }
+}
+
+// 4. Ontology kit.
+console.log("\nOntology kit");
+const kitCheckout = resolve(args["ontology-kit"] ?? process.env.ONTOLOGY_KIT_REPO ?? join(target, "..", "InternalOntology"));
+const kitInstaller = join(kitCheckout, "bin", "install-ontology.mjs");
+if (!existsSync(kitInstaller)) fail(`ontology kit not found at ${kitCheckout} — pass --ontology-kit <checkout>`);
+const ontologyWorkflowExisted = existsSync(join(target, ONTOLOGY_WORKFLOW));
+run("node", [kitInstaller, "--target", target, "--project-name", args.name, "--default-branch", "main"]);
+run("node", ["scripts/build-ontology.mjs"]);
+retireOntologyWorkflow(ontologyWorkflowExisted);
+
+installLifecycleKit();
+writeBranchStrategy();
+printSummary();
+printRetiredWorkflows();
+if (agentsPreexisting) {
+  console.log("\n  AGENTS.md already existed: it was kept, so merge the missing sections from");
+  console.log(`  ${join(ASSETS, "AGENTS.md.tmpl")} by hand (the ontology protocol was spliced in).`);
+}
+console.log("\nNext: replace the placeholder Example* rows in docs/ontology.ttl, rebuild, then run the checks.");

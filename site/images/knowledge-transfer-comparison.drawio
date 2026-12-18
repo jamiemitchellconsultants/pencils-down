@@ -1,0 +1,684 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" compressed="false">
+  <diagram id="knowledge-transfer" name="Knowledge transfer">
+    <mxGraphModel grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1700" pageHeight="1000" arrows="1" connect="1">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="Knowledge transfer in application development" vertex="1" parent="1" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=36;fontColor=#16253D;fontStyle=1;spacing=0;">
+          <mxGeometry x="47" y="24" width="1590" height="53" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-heading" value="Manual handoff" vertex="1" parent="1" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=23;fontColor=#233C73;fontStyle=1;spacing=0;">
+          <mxGeometry x="48" y="97" width="1590" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-summary" value="The person finds and selects the relevant knowledge to pass on with the new requirements." vertex="1" parent="1" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=17;fontColor=#435571;fontStyle=0;spacing=0;">
+          <mxGeometry x="48" y="135" width="1590" height="29" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-product-owner-role" value="Product owner" vertex="1" parent="1" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=16;fontColor=#16253D;fontStyle=1;spacing=0;">
+          <mxGeometry x="48" y="169" width="182" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-product-owner-body" value="" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#E4EAF4;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="48" y="239" width="182" height="219" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-product-owner-requirements" value="New requirement" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#233C73;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="48" y="198" width="182" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-product-owner-knowledge-label" value="Product knowledge" vertex="1" parent="1" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=14;fontColor=#435571;fontStyle=1;spacing=0;">
+          <mxGeometry x="60" y="251" width="158" height="43" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-product-owner-item-1" value="" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#087D71;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="117" y="314" width="58" height="15" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-product-owner-item-2" value="" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#087D71;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="78" y="371" width="85" height="15" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-product-owner-item-3" value="" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#087D71;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="138" y="432" width="50" height="15" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-product-owner-sender" value="Person selects" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#087D71;fontColor=#FFFFFF;fontSize=11;fontStyle=1;">
+          <mxGeometry x="239" y="315" width="83" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-product-owner-item-1-path" edge="1" parent="1" source="manual-product-owner-item-1" target="manual-product-owner-sender" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#087D71;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;endArrow=none;endFill=1;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="222" y="321.5" />
+              <mxPoint x="222" y="333" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="manual-product-owner-item-2-path" edge="1" parent="1" source="manual-product-owner-item-2" target="manual-product-owner-sender" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#087D71;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;endArrow=none;endFill=1;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="226" y="378.5" />
+              <mxPoint x="226" y="333" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="manual-product-owner-item-3-path" edge="1" parent="1" source="manual-product-owner-item-3" target="manual-product-owner-sender" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#087D71;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;endArrow=none;endFill=1;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="230" y="439.5" />
+              <mxPoint x="230" y="333" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="manual-product-owner-requirements-handoff" edge="1" parent="1" source="manual-product-owner-requirements" target="manual-business-analyst-requirements" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#233C73;strokeWidth=2;exitX=1;exitY=0.28;entryX=0;entryY=0.28;exitPerimeter=0;entryPerimeter=0;endArrow=block;endFill=1;dashed=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-product-owner-context-handoff" edge="1" parent="1" source="manual-product-owner-sender" target="manual-business-analyst-requirements" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#087D71;strokeWidth=2;exitX=0.5;exitY=0;entryX=0;entryY=0.75;exitPerimeter=0;entryPerimeter=0;endArrow=block;endFill=1;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="280.5" y="234.75" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="manual-business-analyst-role" value="Analyst" vertex="1" parent="1" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=16;fontColor=#16253D;fontStyle=1;spacing=0;">
+          <mxGeometry x="332" y="169" width="182" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-business-analyst-body" value="" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#E4EAF4;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="332" y="239" width="182" height="219" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-business-analyst-requirements" value="New requirements" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#233C73;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="332" y="198" width="182" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-business-analyst-knowledge-label" value="Product behaviours knowledge" vertex="1" parent="1" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=14;fontColor=#435571;fontStyle=1;spacing=0;">
+          <mxGeometry x="344" y="251" width="158" height="43" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-business-analyst-item-1" value="" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#087D71;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="359" y="331" width="65" height="15" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-business-analyst-item-2" value="" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#087D71;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="423" y="383" width="50" height="15" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-business-analyst-item-3" value="" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#087D71;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="386" y="435" width="76" height="15" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-business-analyst-sender" value="Person selects" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#087D71;fontColor=#FFFFFF;fontSize=11;fontStyle=1;">
+          <mxGeometry x="523" y="315" width="83" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-business-analyst-item-1-path" edge="1" parent="1" source="manual-business-analyst-item-1" target="manual-business-analyst-sender" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#087D71;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;endArrow=none;endFill=1;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="506" y="338.5" />
+              <mxPoint x="506" y="333" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="manual-business-analyst-item-2-path" edge="1" parent="1" source="manual-business-analyst-item-2" target="manual-business-analyst-sender" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#087D71;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;endArrow=none;endFill=1;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="510" y="390.5" />
+              <mxPoint x="510" y="333" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="manual-business-analyst-item-3-path" edge="1" parent="1" source="manual-business-analyst-item-3" target="manual-business-analyst-sender" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#087D71;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;endArrow=none;endFill=1;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="514" y="442.5" />
+              <mxPoint x="514" y="333" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="manual-business-analyst-requirements-handoff" edge="1" parent="1" source="manual-business-analyst-requirements" target="manual-architecture-requirements" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#233C73;strokeWidth=2;exitX=1;exitY=0.28;entryX=0;entryY=0.28;exitPerimeter=0;entryPerimeter=0;endArrow=block;endFill=1;dashed=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-business-analyst-context-handoff" edge="1" parent="1" source="manual-business-analyst-sender" target="manual-architecture-requirements" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#087D71;strokeWidth=2;exitX=0.5;exitY=0;entryX=0;entryY=0.75;exitPerimeter=0;entryPerimeter=0;endArrow=block;endFill=1;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="564.5" y="234.75" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="manual-architecture-role" value="Architect" vertex="1" parent="1" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=16;fontColor=#16253D;fontStyle=1;spacing=0;">
+          <mxGeometry x="616" y="169" width="182" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-architecture-body" value="" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#E4EAF4;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="616" y="239" width="182" height="219" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-architecture-requirements" value="New requirements" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#233C73;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="616" y="198" width="182" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-architecture-knowledge-label" value="System architecture knowledge" vertex="1" parent="1" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=14;fontColor=#435571;fontStyle=1;spacing=0;">
+          <mxGeometry x="628" y="251" width="158" height="43" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-architecture-item-1" value="" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#087D71;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="705" y="305" width="51" height="15" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-architecture-item-2" value="" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#087D71;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="667" y="372" width="74" height="15" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-architecture-item-3" value="" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#087D71;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="647" y="422" width="67" height="15" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-architecture-sender" value="Person selects" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#087D71;fontColor=#FFFFFF;fontSize=11;fontStyle=1;">
+          <mxGeometry x="807" y="315" width="83" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-architecture-item-1-path" edge="1" parent="1" source="manual-architecture-item-1" target="manual-architecture-sender" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#087D71;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;endArrow=none;endFill=1;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="790" y="312.5" />
+              <mxPoint x="790" y="333" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="manual-architecture-item-2-path" edge="1" parent="1" source="manual-architecture-item-2" target="manual-architecture-sender" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#087D71;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;endArrow=none;endFill=1;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="794" y="379.5" />
+              <mxPoint x="794" y="333" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="manual-architecture-item-3-path" edge="1" parent="1" source="manual-architecture-item-3" target="manual-architecture-sender" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#087D71;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;endArrow=none;endFill=1;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="798" y="429.5" />
+              <mxPoint x="798" y="333" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="manual-architecture-requirements-handoff" edge="1" parent="1" source="manual-architecture-requirements" target="manual-development-design-requirements" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#233C73;strokeWidth=2;exitX=1;exitY=0.28;entryX=0;entryY=0.28;exitPerimeter=0;entryPerimeter=0;endArrow=block;endFill=1;dashed=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-architecture-context-handoff" edge="1" parent="1" source="manual-architecture-sender" target="manual-development-design-requirements" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#087D71;strokeWidth=2;exitX=0.5;exitY=0;entryX=0;entryY=0.75;exitPerimeter=0;entryPerimeter=0;endArrow=block;endFill=1;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="848.5" y="234.75" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="manual-development-design-role" value="Developer: plan" vertex="1" parent="1" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=16;fontColor=#16253D;fontStyle=1;spacing=0;">
+          <mxGeometry x="900" y="169" width="182" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-development-design-body" value="" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#E4EAF4;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="900" y="239" width="182" height="219" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-development-design-requirements" value="New requirements" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#233C73;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="900" y="198" width="182" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-development-design-knowledge-label" value="Detailed design knowledge" vertex="1" parent="1" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=14;fontColor=#435571;fontStyle=1;spacing=0;">
+          <mxGeometry x="912" y="251" width="158" height="43" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-development-design-item-1" value="" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#087D71;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="942" y="318" width="74" height="15" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-development-design-item-2" value="" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#087D71;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="991" y="400" width="54" height="15" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-development-design-item-3" value="" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#087D71;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="925" y="437" width="66" height="15" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-development-design-sender" value="Person selects" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#087D71;fontColor=#FFFFFF;fontSize=11;fontStyle=1;">
+          <mxGeometry x="1091" y="315" width="83" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-development-design-item-1-path" edge="1" parent="1" source="manual-development-design-item-1" target="manual-development-design-sender" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#087D71;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;endArrow=none;endFill=1;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1074" y="325.5" />
+              <mxPoint x="1074" y="333" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="manual-development-design-item-2-path" edge="1" parent="1" source="manual-development-design-item-2" target="manual-development-design-sender" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#087D71;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;endArrow=none;endFill=1;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1078" y="407.5" />
+              <mxPoint x="1078" y="333" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="manual-development-design-item-3-path" edge="1" parent="1" source="manual-development-design-item-3" target="manual-development-design-sender" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#087D71;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;endArrow=none;endFill=1;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1082" y="444.5" />
+              <mxPoint x="1082" y="333" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="manual-development-design-requirements-handoff" edge="1" parent="1" source="manual-development-design-requirements" target="manual-development-build-requirements" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#233C73;strokeWidth=2;exitX=1;exitY=0.28;entryX=0;entryY=0.28;exitPerimeter=0;entryPerimeter=0;endArrow=block;endFill=1;dashed=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-development-design-context-handoff" edge="1" parent="1" source="manual-development-design-sender" target="manual-development-build-requirements" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#087D71;strokeWidth=2;exitX=0.5;exitY=0;entryX=0;entryY=0.75;exitPerimeter=0;entryPerimeter=0;endArrow=block;endFill=1;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1132.5" y="234.75" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="manual-development-build-role" value="Developer: build" vertex="1" parent="1" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=16;fontColor=#16253D;fontStyle=1;spacing=0;">
+          <mxGeometry x="1184" y="169" width="182" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-development-build-body" value="" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#E4EAF4;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="1184" y="239" width="182" height="219" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-development-build-requirements" value="New requirements" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#233C73;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="1184" y="198" width="182" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-development-build-knowledge-label" value="Implementation knowledge" vertex="1" parent="1" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=14;fontColor=#435571;fontStyle=1;spacing=0;">
+          <mxGeometry x="1196" y="251" width="158" height="43" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-development-build-item-1" value="" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#087D71;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="1267" y="335" width="62" height="15" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-development-build-item-2" value="" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#087D71;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="1205" y="379" width="69" height="15" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-development-build-item-3" value="" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#087D71;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="1245" y="427" width="53" height="15" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-development-build-sender" value="Person selects" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#087D71;fontColor=#FFFFFF;fontSize=11;fontStyle=1;">
+          <mxGeometry x="1375" y="315" width="83" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-development-build-item-1-path" edge="1" parent="1" source="manual-development-build-item-1" target="manual-development-build-sender" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#087D71;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;endArrow=none;endFill=1;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1358" y="342.5" />
+              <mxPoint x="1358" y="333" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="manual-development-build-item-2-path" edge="1" parent="1" source="manual-development-build-item-2" target="manual-development-build-sender" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#087D71;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;endArrow=none;endFill=1;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1362" y="386.5" />
+              <mxPoint x="1362" y="333" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="manual-development-build-item-3-path" edge="1" parent="1" source="manual-development-build-item-3" target="manual-development-build-sender" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#087D71;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;endArrow=none;endFill=1;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1366" y="434.5" />
+              <mxPoint x="1366" y="333" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="manual-development-build-requirements-handoff" edge="1" parent="1" source="manual-development-build-requirements" target="manual-user-acceptance-requirements" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#233C73;strokeWidth=2;exitX=1;exitY=0.28;entryX=0;entryY=0.28;exitPerimeter=0;entryPerimeter=0;endArrow=block;endFill=1;dashed=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-development-build-context-handoff" edge="1" parent="1" source="manual-development-build-sender" target="manual-user-acceptance-requirements" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#087D71;strokeWidth=2;exitX=0.5;exitY=0;entryX=0;entryY=0.75;exitPerimeter=0;entryPerimeter=0;endArrow=block;endFill=1;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1416.5" y="234.75" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="manual-user-acceptance-role" value="User" vertex="1" parent="1" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=16;fontColor=#16253D;fontStyle=1;spacing=0;">
+          <mxGeometry x="1468" y="169" width="182" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-user-acceptance-body" value="" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#E4EAF4;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="1468" y="239" width="182" height="219" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-user-acceptance-requirements" value="New requirements" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#233C73;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="1468" y="198" width="182" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="manual-user-acceptance-knowledge-label" value="Acceptance criteria and validation" vertex="1" parent="1" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=14;fontColor=#435571;fontStyle=1;spacing=0;">
+          <mxGeometry x="1480" y="251" width="158" height="43" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-heading" value="AI-assisted handoff" vertex="1" parent="1" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=23;fontColor=#6146A1;fontStyle=1;spacing=0;">
+          <mxGeometry x="48" y="497" width="1590" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-summary" value="AI proposes two items. The person reviews them, adds the third and passes all three on with the new requirements." vertex="1" parent="1" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=17;fontColor=#435571;fontStyle=0;spacing=0;">
+          <mxGeometry x="48" y="535" width="1590" height="29" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-product-owner-role" value="Product owner" vertex="1" parent="1" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=16;fontColor=#16253D;fontStyle=1;spacing=0;">
+          <mxGeometry x="48" y="569" width="182" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-product-owner-body" value="" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#E4EAF4;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="48" y="639" width="182" height="219" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-product-owner-requirements" value="New requirement" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#233C73;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="48" y="598" width="182" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-product-owner-knowledge-label" value="Product knowledge" vertex="1" parent="1" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=14;fontColor=#435571;fontStyle=1;spacing=0;">
+          <mxGeometry x="60" y="651" width="158" height="43" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-product-owner-item-1" value="" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#087D71;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="117" y="714" width="58" height="15" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-product-owner-item-2" value="" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#AC5414;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="78" y="771" width="85" height="15" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-product-owner-item-3" value="" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#087D71;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="138" y="832" width="50" height="15" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-product-owner-ai" value="AI proposes" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#6146A1;fontColor=#FFFFFF;fontSize=11;fontStyle=1;">
+          <mxGeometry x="239" y="750" width="83" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-product-owner-sender" value="Person decides" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#087D71;fontColor=#FFFFFF;fontSize=10;fontStyle=1;">
+          <mxGeometry x="239" y="677" width="83" height="39" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-product-owner-item-1-path" edge="1" parent="1" source="assisted-product-owner-item-1" target="assisted-product-owner-ai" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#087D71;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;endArrow=none;endFill=1;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="222" y="721.5" />
+              <mxPoint x="222" y="766" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="assisted-product-owner-item-2-path" edge="1" parent="1" source="assisted-product-owner-item-2" target="assisted-product-owner-sender" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#AC5414;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;endArrow=block;endFill=1;dashed=1;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="206" y="778.5" />
+              <mxPoint x="206" y="697" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="assisted-product-owner-item-3-path" edge="1" parent="1" source="assisted-product-owner-item-3" target="assisted-product-owner-ai" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#087D71;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;endArrow=none;endFill=1;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="230" y="839.5" />
+              <mxPoint x="230" y="766" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="assisted-product-owner-proposal" edge="1" parent="1" source="assisted-product-owner-ai" target="assisted-product-owner-sender" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#6146A1;strokeWidth=2;exitX=0.5;exitY=0;entryX=0.5;entryY=1;exitPerimeter=0;entryPerimeter=0;endArrow=block;endFill=1;dashed=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-product-owner-requirements-handoff" edge="1" parent="1" source="assisted-product-owner-requirements" target="assisted-business-analyst-requirements" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#233C73;strokeWidth=2;exitX=1;exitY=0.28;entryX=0;entryY=0.28;exitPerimeter=0;entryPerimeter=0;endArrow=block;endFill=1;dashed=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-product-owner-context-handoff" edge="1" parent="1" source="assisted-product-owner-sender" target="assisted-business-analyst-requirements" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#087D71;strokeWidth=2;exitX=0.5;exitY=0;entryX=0;entryY=0.75;exitPerimeter=0;entryPerimeter=0;endArrow=block;endFill=1;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="280.5" y="634.75" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="assisted-business-analyst-role" value="Analyst" vertex="1" parent="1" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=16;fontColor=#16253D;fontStyle=1;spacing=0;">
+          <mxGeometry x="332" y="569" width="182" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-business-analyst-body" value="" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#E4EAF4;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="332" y="639" width="182" height="219" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-business-analyst-requirements" value="New requirements" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#233C73;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="332" y="598" width="182" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-business-analyst-knowledge-label" value="Product behaviours knowledge" vertex="1" parent="1" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=14;fontColor=#435571;fontStyle=1;spacing=0;">
+          <mxGeometry x="344" y="651" width="158" height="43" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-business-analyst-item-1" value="" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#AC5414;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="359" y="731" width="65" height="15" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-business-analyst-item-2" value="" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#087D71;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="423" y="783" width="50" height="15" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-business-analyst-item-3" value="" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#087D71;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="386" y="835" width="76" height="15" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-business-analyst-ai" value="AI proposes" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#6146A1;fontColor=#FFFFFF;fontSize=11;fontStyle=1;">
+          <mxGeometry x="523" y="750" width="83" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-business-analyst-sender" value="Person decides" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#087D71;fontColor=#FFFFFF;fontSize=10;fontStyle=1;">
+          <mxGeometry x="523" y="677" width="83" height="39" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-business-analyst-item-1-path" edge="1" parent="1" source="assisted-business-analyst-item-1" target="assisted-business-analyst-sender" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#AC5414;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;endArrow=block;endFill=1;dashed=1;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="490" y="738.5" />
+              <mxPoint x="490" y="697" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="assisted-business-analyst-item-2-path" edge="1" parent="1" source="assisted-business-analyst-item-2" target="assisted-business-analyst-ai" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#087D71;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;endArrow=none;endFill=1;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="510" y="790.5" />
+              <mxPoint x="510" y="766" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="assisted-business-analyst-item-3-path" edge="1" parent="1" source="assisted-business-analyst-item-3" target="assisted-business-analyst-ai" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#087D71;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;endArrow=none;endFill=1;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="514" y="842.5" />
+              <mxPoint x="514" y="766" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="assisted-business-analyst-proposal" edge="1" parent="1" source="assisted-business-analyst-ai" target="assisted-business-analyst-sender" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#6146A1;strokeWidth=2;exitX=0.5;exitY=0;entryX=0.5;entryY=1;exitPerimeter=0;entryPerimeter=0;endArrow=block;endFill=1;dashed=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-business-analyst-requirements-handoff" edge="1" parent="1" source="assisted-business-analyst-requirements" target="assisted-architecture-requirements" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#233C73;strokeWidth=2;exitX=1;exitY=0.28;entryX=0;entryY=0.28;exitPerimeter=0;entryPerimeter=0;endArrow=block;endFill=1;dashed=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-business-analyst-context-handoff" edge="1" parent="1" source="assisted-business-analyst-sender" target="assisted-architecture-requirements" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#087D71;strokeWidth=2;exitX=0.5;exitY=0;entryX=0;entryY=0.75;exitPerimeter=0;entryPerimeter=0;endArrow=block;endFill=1;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="564.5" y="634.75" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="assisted-architecture-role" value="Architect" vertex="1" parent="1" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=16;fontColor=#16253D;fontStyle=1;spacing=0;">
+          <mxGeometry x="616" y="569" width="182" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-architecture-body" value="" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#E4EAF4;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="616" y="639" width="182" height="219" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-architecture-requirements" value="New requirements" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#233C73;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="616" y="598" width="182" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-architecture-knowledge-label" value="System architecture knowledge" vertex="1" parent="1" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=14;fontColor=#435571;fontStyle=1;spacing=0;">
+          <mxGeometry x="628" y="651" width="158" height="43" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-architecture-item-1" value="" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#087D71;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="705" y="705" width="51" height="15" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-architecture-item-2" value="" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#087D71;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="667" y="772" width="74" height="15" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-architecture-item-3" value="" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#AC5414;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="647" y="822" width="67" height="15" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-architecture-ai" value="AI proposes" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#6146A1;fontColor=#FFFFFF;fontSize=11;fontStyle=1;">
+          <mxGeometry x="807" y="750" width="83" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-architecture-sender" value="Person decides" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#087D71;fontColor=#FFFFFF;fontSize=10;fontStyle=1;">
+          <mxGeometry x="807" y="677" width="83" height="39" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-architecture-item-1-path" edge="1" parent="1" source="assisted-architecture-item-1" target="assisted-architecture-ai" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#087D71;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;endArrow=none;endFill=1;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="790" y="712.5" />
+              <mxPoint x="790" y="766" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="assisted-architecture-item-2-path" edge="1" parent="1" source="assisted-architecture-item-2" target="assisted-architecture-ai" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#087D71;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;endArrow=none;endFill=1;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="794" y="779.5" />
+              <mxPoint x="794" y="766" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="assisted-architecture-item-3-path" edge="1" parent="1" source="assisted-architecture-item-3" target="assisted-architecture-sender" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#AC5414;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;endArrow=block;endFill=1;dashed=1;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="774" y="829.5" />
+              <mxPoint x="774" y="697" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="assisted-architecture-proposal" edge="1" parent="1" source="assisted-architecture-ai" target="assisted-architecture-sender" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#6146A1;strokeWidth=2;exitX=0.5;exitY=0;entryX=0.5;entryY=1;exitPerimeter=0;entryPerimeter=0;endArrow=block;endFill=1;dashed=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-architecture-requirements-handoff" edge="1" parent="1" source="assisted-architecture-requirements" target="assisted-development-design-requirements" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#233C73;strokeWidth=2;exitX=1;exitY=0.28;entryX=0;entryY=0.28;exitPerimeter=0;entryPerimeter=0;endArrow=block;endFill=1;dashed=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-architecture-context-handoff" edge="1" parent="1" source="assisted-architecture-sender" target="assisted-development-design-requirements" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#087D71;strokeWidth=2;exitX=0.5;exitY=0;entryX=0;entryY=0.75;exitPerimeter=0;entryPerimeter=0;endArrow=block;endFill=1;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="848.5" y="634.75" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="assisted-development-design-role" value="Developer: plan" vertex="1" parent="1" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=16;fontColor=#16253D;fontStyle=1;spacing=0;">
+          <mxGeometry x="900" y="569" width="182" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-development-design-body" value="" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#E4EAF4;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="900" y="639" width="182" height="219" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-development-design-requirements" value="New requirements" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#233C73;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="900" y="598" width="182" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-development-design-knowledge-label" value="Detailed design knowledge" vertex="1" parent="1" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=14;fontColor=#435571;fontStyle=1;spacing=0;">
+          <mxGeometry x="912" y="651" width="158" height="43" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-development-design-item-1" value="" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#087D71;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="942" y="718" width="74" height="15" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-development-design-item-2" value="" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#AC5414;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="991" y="800" width="54" height="15" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-development-design-item-3" value="" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#087D71;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="925" y="837" width="66" height="15" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-development-design-ai" value="AI proposes" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#6146A1;fontColor=#FFFFFF;fontSize=11;fontStyle=1;">
+          <mxGeometry x="1091" y="750" width="83" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-development-design-sender" value="Person decides" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#087D71;fontColor=#FFFFFF;fontSize=10;fontStyle=1;">
+          <mxGeometry x="1091" y="677" width="83" height="39" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-development-design-item-1-path" edge="1" parent="1" source="assisted-development-design-item-1" target="assisted-development-design-ai" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#087D71;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;endArrow=none;endFill=1;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1074" y="725.5" />
+              <mxPoint x="1074" y="766" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="assisted-development-design-item-2-path" edge="1" parent="1" source="assisted-development-design-item-2" target="assisted-development-design-sender" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#AC5414;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;endArrow=block;endFill=1;dashed=1;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1058" y="807.5" />
+              <mxPoint x="1058" y="697" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="assisted-development-design-item-3-path" edge="1" parent="1" source="assisted-development-design-item-3" target="assisted-development-design-ai" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#087D71;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;endArrow=none;endFill=1;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1082" y="844.5" />
+              <mxPoint x="1082" y="766" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="assisted-development-design-proposal" edge="1" parent="1" source="assisted-development-design-ai" target="assisted-development-design-sender" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#6146A1;strokeWidth=2;exitX=0.5;exitY=0;entryX=0.5;entryY=1;exitPerimeter=0;entryPerimeter=0;endArrow=block;endFill=1;dashed=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-development-design-requirements-handoff" edge="1" parent="1" source="assisted-development-design-requirements" target="assisted-development-build-requirements" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#233C73;strokeWidth=2;exitX=1;exitY=0.28;entryX=0;entryY=0.28;exitPerimeter=0;entryPerimeter=0;endArrow=block;endFill=1;dashed=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-development-design-context-handoff" edge="1" parent="1" source="assisted-development-design-sender" target="assisted-development-build-requirements" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#087D71;strokeWidth=2;exitX=0.5;exitY=0;entryX=0;entryY=0.75;exitPerimeter=0;entryPerimeter=0;endArrow=block;endFill=1;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1132.5" y="634.75" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="assisted-development-build-role" value="Developer: build" vertex="1" parent="1" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=16;fontColor=#16253D;fontStyle=1;spacing=0;">
+          <mxGeometry x="1184" y="569" width="182" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-development-build-body" value="" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#E4EAF4;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="1184" y="639" width="182" height="219" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-development-build-requirements" value="New requirements" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#233C73;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="1184" y="598" width="182" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-development-build-knowledge-label" value="Implementation knowledge" vertex="1" parent="1" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=14;fontColor=#435571;fontStyle=1;spacing=0;">
+          <mxGeometry x="1196" y="651" width="158" height="43" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-development-build-item-1" value="" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#087D71;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="1267" y="735" width="62" height="15" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-development-build-item-2" value="" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#087D71;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="1205" y="779" width="69" height="15" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-development-build-item-3" value="" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#AC5414;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="1245" y="827" width="53" height="15" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-development-build-ai" value="AI proposes" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#6146A1;fontColor=#FFFFFF;fontSize=11;fontStyle=1;">
+          <mxGeometry x="1375" y="750" width="83" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-development-build-sender" value="Person decides" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#087D71;fontColor=#FFFFFF;fontSize=10;fontStyle=1;">
+          <mxGeometry x="1375" y="677" width="83" height="39" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-development-build-item-1-path" edge="1" parent="1" source="assisted-development-build-item-1" target="assisted-development-build-ai" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#087D71;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;endArrow=none;endFill=1;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1358" y="742.5" />
+              <mxPoint x="1358" y="766" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="assisted-development-build-item-2-path" edge="1" parent="1" source="assisted-development-build-item-2" target="assisted-development-build-ai" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#087D71;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;endArrow=none;endFill=1;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1362" y="786.5" />
+              <mxPoint x="1362" y="766" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="assisted-development-build-item-3-path" edge="1" parent="1" source="assisted-development-build-item-3" target="assisted-development-build-sender" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#AC5414;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;endArrow=block;endFill=1;dashed=1;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1342" y="834.5" />
+              <mxPoint x="1342" y="697" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="assisted-development-build-proposal" edge="1" parent="1" source="assisted-development-build-ai" target="assisted-development-build-sender" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#6146A1;strokeWidth=2;exitX=0.5;exitY=0;entryX=0.5;entryY=1;exitPerimeter=0;entryPerimeter=0;endArrow=block;endFill=1;dashed=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-development-build-requirements-handoff" edge="1" parent="1" source="assisted-development-build-requirements" target="assisted-user-acceptance-requirements" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#233C73;strokeWidth=2;exitX=1;exitY=0.28;entryX=0;entryY=0.28;exitPerimeter=0;entryPerimeter=0;endArrow=block;endFill=1;dashed=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-development-build-context-handoff" edge="1" parent="1" source="assisted-development-build-sender" target="assisted-user-acceptance-requirements" style="edgeStyle=none;rounded=1;arcSize=12;html=0;strokeColor=#087D71;strokeWidth=2;exitX=0.5;exitY=0;entryX=0;entryY=0.75;exitPerimeter=0;entryPerimeter=0;endArrow=block;endFill=1;dashed=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1416.5" y="634.75" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="assisted-user-acceptance-role" value="User" vertex="1" parent="1" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=16;fontColor=#16253D;fontStyle=1;spacing=0;">
+          <mxGeometry x="1468" y="569" width="182" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-user-acceptance-body" value="" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#E4EAF4;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="1468" y="639" width="182" height="219" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-user-acceptance-requirements" value="New requirements" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#233C73;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="1468" y="598" width="182" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="assisted-user-acceptance-knowledge-label" value="Acceptance criteria and validation" vertex="1" parent="1" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=14;fontColor=#435571;fontStyle=1;spacing=0;">
+          <mxGeometry x="1480" y="651" width="158" height="43" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-0-swatch" value="" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#233C73;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="48" y="902" width="18" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-0-text" value="New requirements" vertex="1" parent="1" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=16;fontColor=#435571;fontStyle=0;spacing=0;">
+          <mxGeometry x="75" y="895" width="410" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-1-swatch" value="" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#087D71;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="341" y="902" width="18" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-1-text" value="Context selected for transfer" vertex="1" parent="1" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=16;fontColor=#435571;fontStyle=0;spacing=0;">
+          <mxGeometry x="368" y="895" width="410" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-2-swatch" value="" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#6146A1;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="716" y="902" width="18" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-2-text" value="AI recommendation" vertex="1" parent="1" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=16;fontColor=#435571;fontStyle=0;spacing=0;">
+          <mxGeometry x="743" y="895" width="410" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-3-swatch" value="" vertex="1" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=0;strokeColor=none;fillColor=#AC5414;fontColor=#FFFFFF;fontSize=14;fontStyle=1;">
+          <mxGeometry x="1042" y="902" width="18" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-3-text" value="Third item added by the person" vertex="1" parent="1" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=16;fontColor=#435571;fontStyle=0;spacing=0;">
+          <mxGeometry x="1069" y="895" width="410" height="30" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

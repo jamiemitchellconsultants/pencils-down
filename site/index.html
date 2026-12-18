@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pencils Down: gated, human-reviewed feature delivery with AI coding agents</title>
+<meta name="description" content="Pencils Down is spec-driven development with a human in the loop. AI coding agents deliver a feature in gated phases and stop at every boundary for review, with a CI check enforcing the order. Works with Claude Code, Codex, opencode and Kiro.">
+<link rel="canonical" href="https://jamiemitchellconsultants.github.io/pencils-down/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Pencils Down">
+<meta property="og:description" content="AI coding agents deliver a feature in gated phases and stop at every boundary for human review.">
+<meta property="og:url" content="https://jamiemitchellconsultants.github.io/pencils-down/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f6feb'/%3E%3Cpath d='M8 24l2-6 10-10 4 4-10 10z' fill='%23fff'/%3E%3Cpath d='M8 24l2-6 4 4z' fill='%23ffd166'/%3E%3C/svg%3E">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "Pencils Down",
+  "description": "Gated, human-reviewed feature delivery with AI coding agents. Shipped as a Claude Code plugin whose /init-repo skill sets a repository up for it.",
+  "codeRepository": "https://github.com/jamiemitchellconsultants/pencils-down",
+  "license": "https://polyformproject.org/licenses/shield/1.0.0",
+  "author": { "@type": "Person", "name": "James Mitchell" },
+  "keywords": "spec-driven development, human in the loop, AI coding agents, Claude Code, Codex, opencode, Kiro, agent skills"
+}
+</script>
+<style>
+  :root {
+    --bg: #ffffff; --surface: #f6f8fa; --text: #1f2328; --muted: #59636e;
+    --line: #d1d9e0; --accent: #1f6feb; --accent-text: #ffffff; --gate: #bf8700;
+    --code-bg: #0d1117; --code-text: #e6edf3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1117; --surface: #151b23; --text: #e6edf3; --muted: #9198a1;
+      --line: #3d444d; --accent: #4493f8; --accent-text: #0d1117; --gate: #d29922;
+      --code-bg: #010409; --code-text: #e6edf3;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  }
+  a { color: var(--accent); }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 24px; }
+  header.hero { padding: 72px 0 48px; border-bottom: 1px solid var(--line); }
+  .eyebrow { color: var(--muted); font-size: 15px; letter-spacing: .04em; text-transform: uppercase; margin: 0 0 12px; }
+  h1 { font-size: clamp(36px, 6vw, 56px); line-height: 1.1; margin: 0 0 20px; letter-spacing: -.02em; }
+  .lead { font-size: 20px; color: var(--muted); max-width: 680px; margin: 0 0 32px; }
+  .lead strong { color: var(--text); font-weight: 600; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 32px; }
+  .btn {
+    display: inline-block; padding: 10px 18px; border-radius: 8px; font-weight: 600;
+    text-decoration: none; border: 1px solid var(--line); color: var(--text);
+  }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+  pre {
+    background: var(--code-bg); color: var(--code-text); border-radius: 10px;
+    padding: 16px 20px; overflow-x: auto; font-size: 15px; line-height: 1.5; margin: 0;
+  }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  p code, li code, td code { background: var(--surface); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; }
+  .note { color: var(--muted); font-size: 15px; margin: 10px 0 0; }
+  section { padding: 56px 0; border-bottom: 1px solid var(--line); }
+  h2 { font-size: 30px; line-height: 1.2; margin: 0 0 16px; letter-spacing: -.01em; }
+  h3 { font-size: 18px; margin: 0 0 6px; }
+  .intro { max-width: 700px; margin: 0 0 28px; }
+
+  .phases { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; counter-reset: phase; }
+  .phases li { position: relative; padding: 0 14px 0 0; counter-increment: phase; }
+  .phases li::before {
+    content: counter(phase); display: flex; align-items: center; justify-content: center;
+    width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: var(--accent-text);
+    font-weight: 700; margin-bottom: 12px; position: relative; z-index: 1;
+  }
+  .phases li:not(:last-child)::after {
+    content: ""; position: absolute; top: 17px; left: 44px; right: 8px; height: 2px;
+    background: repeating-linear-gradient(90deg, var(--gate) 0 6px, transparent 6px 10px);
+  }
+  .phases .skill { color: var(--muted); font-size: 14px; display: block; margin-bottom: 6px; }
+  .phases p { margin: 0; font-size: 15px; color: var(--muted); }
+  .legend { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 15px; margin-top: 24px; }
+  .legend i { display: inline-block; width: 32px; height: 2px; background: repeating-linear-gradient(90deg, var(--gate) 0 6px, transparent 6px 10px); }
+
+  .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; }
+  .card p { margin: 0; color: var(--muted); font-size: 16px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 16px; }
+  th, td { text-align: left; vertical-align: top; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  th { font-size: 14px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; }
+  td:first-child { font-weight: 600; width: 32%; }
+  .figure { margin: 8px 0 0; }
+  .figure img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; background: #f6f8fb; }
+  .figure figcaption { color: var(--muted); font-size: 15px; margin-top: 10px; }
+  .caveat { color: var(--muted); font-size: 15px; margin: 20px 0 0; max-width: 700px; }
+
+  .steps { margin: 0 0 20px; padding-left: 22px; }
+  .steps li { margin-bottom: 8px; }
+  footer { padding: 32px 0 48px; color: var(--muted); font-size: 15px; }
+  footer a { color: var(--muted); }
+
+  @media (max-width: 760px) {
+    .phases { grid-template-columns: 1fr; gap: 20px; }
+    .phases li { padding: 0 0 0 52px; }
+    .phases li::before { position: absolute; left: 0; top: 0; }
+    .phases li:not(:last-child)::after {
+      top: 40px; left: 17px; right: auto; bottom: -18px; width: 2px; height: auto;
+      background: repeating-linear-gradient(180deg, var(--gate) 0 6px, transparent 6px 10px);
+    }
+    .cards { grid-template-columns: 1fr; }
+    td:first-child { width: auto; }
+    header.hero { padding: 48px 0 36px; }
+  }
+
+  nav.top { border-bottom: 1px solid var(--line); font-size: 15px; }
+  nav.top .wrap { display: flex; align-items: center; gap: 22px; height: 56px; }
+  nav.top .brand { font-weight: 700; color: var(--text); text-decoration: none; margin-right: auto; }
+  nav.top a { color: var(--muted); text-decoration: none; }
+  nav.top a:hover, nav.top a[aria-current="page"] { color: var(--text); }
+  nav.top a[aria-current="page"] { font-weight: 600; }
+</style>
+</head>
+<body>
+
+<nav class="top" aria-label="Site">
+  <div class="wrap">
+    <a class="brand" href="./">Pencils Down</a>
+    <a href="./" aria-current="page">Home</a>
+    <a href="process.html">The process</a>
+    <a href="https://github.com/jamiemitchellconsultants/pencils-down">GitHub</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Spec-driven development with a human in the loop</p>
+    <h1>Pencils Down</h1>
+    <p class="lead">The developer's pencil is down: <strong>you don't type changes, you prompt AI agents to make them.</strong> Agents deliver each feature in gated phases and stop at every boundary for your review. A CI check enforces the order, so it doesn't depend on the agent remembering the rules.</p>
+    <div class="actions">
+      <a class="btn primary" href="#get-started">Get started</a>
+      <a class="btn" href="process.html">How the process works</a>
+      <a class="btn" href="https://github.com/jamiemitchellconsultants/pencils-down">View on GitHub</a>
+      <a class="btn" href="https://dev.to/jamiemitchellconsultants/pencils-down-how-i-stopped-typing-code-without-sacrificing-discipline-3g07">Read why I built it</a>
+    </div>
+    <pre><code>/plugin marketplace add jamiemitchellconsultants/pencils-down
+/plugin install pencils-down@pencils-down</code></pre>
+    <p class="note">Works with Claude Code, Codex, opencode and Kiro. Free to use.</p>
+  </div>
+</header>
+
+<main>
+<section id="how-it-works">
+  <div class="wrap">
+    <h2>Five phases, a gate between each</h2>
+    <p class="intro">Each phase has a persona skill that does the work. Nothing starts until a person has accepted what came before it, and the agent stops at the end of every build increment too. <a href="process.html">The process explained in detail</a>.</p>
+    <ol class="phases">
+      <li><h3>Vision</h3><span class="skill"><code>feature-po</code></span><p>Hears the idea out in the owner's own words and sets out the vision.</p></li>
+      <li><h3>Behaviours</h3><span class="skill"><code>feature-analyst</code></span><p>Turns the vision into system behaviours with permanent ids.</p></li>
+      <li><h3>Architecture</h3><span class="skill"><code>feature-architect</code></span><p>Starts from the repo's baseline, asks deployment questions, records decisions.</p></li>
+      <li><h3>Plan and build</h3><span class="skill"><code>feature-dev</code></span><p>Slices the plan into increments and builds one at a time.</p></li>
+      <li><h3>Acceptance</h3><span class="skill"><code>feature-user</code></span><p>Runbook, user guide, walkthroughs and executable tests.</p></li>
+    </ol>
+    <p class="legend"><i></i> A gate: the required <code>feature-gate</code> check fails a phase's pull request until the phase before it is accepted.</p>
+  </div>
+</section>
+
+<section id="why">
+  <div class="wrap">
+    <h2>Why work this way</h2>
+    <p class="intro">Agentic coding gets you from idea to application without hand-written code. Without structure, it is hard to share with a team, and easy to keep following the agent's next prompt without ever stepping back. <a href="https://dev.to/jamiemitchellconsultants/pencils-down-how-i-stopped-typing-code-without-sacrificing-discipline-3g07">The full story</a>.</p>
+    <div class="cards">
+      <div class="card"><h3>Named phases bring your team in</h3><p>Each phase is its own GitHub issue and reviewed pull request, so someone else can review it, own it or push back on it.</p></div>
+      <div class="card"><h3>Checkpoints make you look up</h3><p>The agent stops when a phase is ready for review and at the end of every build increment, and suggests a break.</p></div>
+      <div class="card"><h3>Gates enforced in CI</h3><p>Phase order is a required check, not a rule the agent has to remember. The only bypass is a <code>gate-override</code> label, with its reason recorded.</p></div>
+      <div class="card"><h3>Right-sized</h3><p>Lite mode runs a small feature as one issue, one <code>feature.md</code> and three pull requests. Promote it to full mode if it grows.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="cognitive-load">
+  <div class="wrap">
+    <h2>Less to hold in your head</h2>
+    <p class="intro">Every handoff is a knowledge transfer: the new requirement, plus the slice of what the sender knows that the next role needs. Finding that slice is cognitive load, paid again by the product owner, the analyst, the architect, the developer and the tester. In Pencils Down the agent proposes what to pass on, and the person reviews it, adds what was missed and decides when it moves. <a href="process.html#cognitive-load">How each role carries less</a>.</p>
+    <figure class="figure">
+      <a href="process.html#cognitive-load"><img src="images/knowledge-transfer-comparison.svg" alt="Manual handoff compared with AI-assisted handoff across six roles. Manually, the person finds and selects all three knowledge items at every handoff. With AI assistance, AI proposes two items and the person adds the third before passing all three on with the new requirements." loading="lazy"></a>
+      <figcaption>The agent finds most of the context. The person adds the rest and controls the handoff.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="design-cost">
+  <div class="wrap">
+    <h2>Iterate on design, not on code</h2>
+    <p class="intro">Re-running a design phase until it is right is cheap; re-running the build is not. In a modelled estimate for a student on the pencils-down-training course, an analyst pass costs about £2 in AI usage and the whole build about £30, so the feature gate holds the build until the design has passed review. <a href="process.html#design-cost">What each phase costs</a>.</p>
+  </div>
+</section>
+
+<section id="traceability">
+  <div class="wrap">
+    <h2>Traceability for regulated work</h2>
+    <p class="intro">In a regulated industry, vibe coding doesn't meet compliance constraints: a chat history can't say who asked for a change, who approved it or how it was tested. Pencils Down leaves that trail as a side effect of the workflow.</p>
+    <table>
+      <thead><tr><th>The auditor asks</th><th>Where Pencils Down records it</th></tr></thead>
+      <tbody>
+        <tr><td>Who asked for this, and why?</td><td>The vision, captured in the owner's own words, and its accepted GitHub issue.</td></tr>
+        <tr><td>What must the system do?</td><td>Behaviours with permanent ids (B1, B2 and so on), each with a Given/When/Then scenario.</td></tr>
+        <tr><td>Where is each requirement implemented?</td><td>The architecture's traceability table, from every behaviour id to the components that serve it, and an ADR for each significant decision.</td></tr>
+        <tr><td>Was every requirement built and tested?</td><td>Each behaviour id belongs to one build increment, and acceptance writes a walkthrough and an executable test for each. In Pencils Down Pro, <code>feature-analyze</code> also reports any id with no component, increment or test.</td></tr>
+        <tr><td>Who approved each step?</td><td>With branch protection on, every phase lands as a pull request that a code owner must approve, and CI blocks the next phase until it is accepted.</td></tr>
+        <tr><td>Was any rule bypassed?</td><td>Only with a <code>gate-override</code> label, its reason recorded in the pull request's <a href="https://github.com/jamiemitchellconsultants/Narrative">Narrative</a> sections and kept in the decision history.</td></tr>
+      </tbody>
+    </table>
+    <p class="caveat">It doesn't make you compliant on its own: your controls and your auditors decide that. It turns "the AI wrote it" into a chain from requirement to test, with a named person accepting each link.</p>
+  </div>
+</section>
+
+<section id="compare">
+  <div class="wrap">
+    <h2>How it compares</h2>
+    <table>
+      <thead><tr><th>Approach</th><th>What Pencils Down does differently</th></tr></thead>
+      <tbody>
+        <tr><td><a href="https://github.com/github/spec-kit">Spec Kit</a></td><td>Also spec-driven. Pencils Down adopts several Spec Kit ideas as guidance, and adds enforcement of phase order: a required CI check, with GitHub issues as the record of each phase's acceptance.</td></tr>
+        <tr><td><a href="https://github.com/bmad-code-org/BMAD-METHOD">BMAD Method</a></td><td>Also persona-based. Pencils Down keeps the personas to five, tracks status in GitHub issues, and blocks a phase in CI until the one before it is accepted.</td></tr>
+        <tr><td><a href="https://github.com/obra/superpowers">Superpowers</a></td><td>Complementary. Superpowers gives an agent working habits within a session. Pencils Down governs the handoffs between phases and people, and its developer phase can use Superpowers plans as input.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="get-started">
+  <div class="wrap">
+    <h2>Get started</h2>
+    <ol class="steps">
+      <li>Install the plugin in Claude Code:</li>
+    </ol>
+    <pre><code>/plugin marketplace add jamiemitchellconsultants/pencils-down
+/plugin install pencils-down@pencils-down</code></pre>
+    <ol class="steps" start="2" style="margin-top:20px">
+      <li>Run <code>/init-repo</code> in a new or existing repository. It installs the persona skills, the <code>feature-gate</code> check, agent instructions, a decision history, a vocabulary check, pull-request guards and, if you choose, branch protection.</li>
+      <li>Start your first feature with the <code>feature</code> skill, in Claude Code, Codex, opencode or Kiro.</li>
+    </ol>
+    <p class="note">Needs <code>node</code>, an authenticated <code>gh</code> and a checkout of the <a href="https://github.com/jamiemitchellconsultants/InternalOntology">ontology kit</a> beside your repository (<code>../InternalOntology</code>). Full details in the <a href="https://github.com/jamiemitchellconsultants/pencils-down#readme">README</a>.</p>
+    <p class="note">The plugin itself is Markdown only. <code>/init-repo</code> runs its installer from this repository at a pinned commit, and the <a href="https://github.com/jamiemitchellconsultants/pencils-down/blob/main/plugins/pencils-down/README.md#what-it-runs-and-changes">plugin README</a> lists every file it writes, program it runs and GitHub setting it changes.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    Pencils Down is free to use under PolyForm Shield 1.0.0, and <a href="https://pencilsdown.consulting">Pencils Down Pro</a> adds the pieces for larger organisations. <a href="process.html">The process explained</a> · <a href="https://github.com/jamiemitchellconsultants/pencils-down">Source on GitHub</a> · <a href="https://github.com/jamiemitchellconsultants/pencils-down#updating-from-1x">Updating</a> · <a href="https://github.com/jamiemitchellconsultants/pencils-down/issues">Issues</a>
+  </div>
+</footer>
+
+</body>
+</html>
