@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy: Pencils Down</title>
+<meta name="description" content="Pencils Down collects no data. It runs on your machine and talks only to GitHub, with your own login.">
+<link rel="canonical" href="https://jamiemitchellconsultants.github.io/pencils-down/privacy.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f6feb'/%3E%3Cpath d='M8 24l2-6 10-10 4 4-10 10z' fill='%23fff'/%3E%3Cpath d='M8 24l2-6 4 4z' fill='%23ffd166'/%3E%3C/svg%3E">
+<style>
+  :root { --bg: #ffffff; --text: #1f2328; --muted: #59636e; --line: #d1d9e0; --accent: #1f6feb; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0d1117; --text: #e6edf3; --muted: #9198a1; --line: #3d444d; --accent: #4493f8; }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  }
+  a { color: var(--accent); }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 24px; }
+  nav.top { border-bottom: 1px solid var(--line); font-size: 15px; }
+  nav.top .wrap { display: flex; align-items: center; gap: 22px; height: 56px; }
+  nav.top .brand { font-weight: 700; color: var(--text); text-decoration: none; margin-right: auto; }
+  nav.top a { color: var(--muted); text-decoration: none; }
+  nav.top a:hover { color: var(--text); }
+  main { padding: 48px 0; }
+  h1 { font-size: 40px; line-height: 1.15; margin: 0 0 8px; letter-spacing: -.02em; }
+  h2 { font-size: 22px; margin: 36px 0 8px; }
+  .updated { color: var(--muted); margin: 0 0 24px; }
+  footer { padding: 32px 0 48px; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; }
+  footer a { color: var(--muted); }
+</style>
+</head>
+<body>
+
+<nav class="top" aria-label="Site">
+  <div class="wrap">
+    <a class="brand" href="./">Pencils Down</a>
+    <a href="./">Home</a>
+    <a href="process.html">The process</a>
+    <a href="https://github.com/jamiemitchellconsultants/pencils-down">GitHub</a>
+  </div>
+</nav>
+
+<main>
+  <div class="wrap">
+    <h1>Privacy</h1>
+    <p class="updated">Last updated 18 December 2026.</p>
+
+    <p>Pencils Down collects no data about you or your repositories. It has no accounts, no telemetry and no analytics, and nothing it runs sends anything to its developers.</p>
+
+    <h2>What runs, and where</h2>
+    <p>The Claude Code plugin is Markdown and JSON. Its <code>/init-repo</code> skill uses <code>npx</code> to download the installer from GitHub at a pinned commit and runs it with <code>node</code> on your machine. The installer writes files into the repository you point it at. The plugin's README lists every file and setting it changes, under "What it runs and changes".</p>
+
+    <h2>Who it talks to</h2>
+    <p>Only GitHub, through your own <code>gh</code> login and git credentials. The installer and the feature lifecycle skills use them to read and change the repository you chose: its files, branches, issues, pull requests and labels, and its settings only after you agree. The workflows it installs run in that repository's GitHub Actions with the repository's own token. GitHub's <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">privacy statement</a> covers what GitHub records.</p>
+
+    <h2>Your coding agent</h2>
+    <p>The skills are instructions that your coding agent follows. What the agent sends to its provider, such as Anthropic for Claude Code, is governed by that provider's own terms and privacy policy, not by Pencils Down.</p>
+
+    <h2>This website</h2>
+    <p>This site is a set of static pages hosted on GitHub Pages. It sets no cookies and runs no analytics or scripts of its own. GitHub may log visits as its privacy statement describes.</p>
+
+    <h2>Questions</h2>
+    <p>Ask in the project's <a href="https://github.com/jamiemitchellconsultants/pencils-down/issues">GitHub issues</a>.</p>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a href="./">Overview</a> · <a href="process.html">The process explained</a> · <a href="https://github.com/jamiemitchellconsultants/pencils-down/blob/main/LICENSE">Licence</a> · <a href="https://github.com/jamiemitchellconsultants/pencils-down/issues">Issues</a>
+  </div>
+</footer>
+
+</body>
+</html>

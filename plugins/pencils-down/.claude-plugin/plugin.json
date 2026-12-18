@@ -1,6 +1,6 @@
 {
   "name": "pencils-down",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Pencils Down: AI agents deliver a feature in gated phases and stop at every boundary for review. /init-repo sets a repository up for it: AGENTS.md and agent pointer files, the feature lifecycle skills and gate, Project Narrative, ontology kit, AI-fingerprint PR check, CODEOWNERS and branch protection.",
   "author": {
     "name": "James Mitchell",
@@ -9,6 +9,11 @@
   "homepage": "https://jamiemitchellconsultants.github.io/pencils-down/",
   "repository": "https://github.com/jamiemitchellconsultants/pencils-down",
   "license": "SEE LICENSE IN LICENSE",
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://jamiemitchellconsultants.github.io/pencils-down/",
+  "supportUrl": "https://github.com/jamiemitchellconsultants/pencils-down/issues",
+  "privacyPolicyUrl": "https://jamiemitchellconsultants.github.io/pencils-down/privacy.html",
+  "termsOfServiceUrl": "https://github.com/jamiemitchellconsultants/pencils-down/blob/main/LICENSE",
   "keywords": [
     "spec-driven-development",
     "human-in-the-loop",

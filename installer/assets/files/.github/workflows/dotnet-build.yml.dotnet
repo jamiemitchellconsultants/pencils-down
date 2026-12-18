@@ -40,7 +40,7 @@ jobs:
     # label context.
     if: "!contains(github.event.pull_request.labels.*.name, 'no-build-check')"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # The repository has no .NET solution yet; report success rather than failing every run
       # until the first one lands.
@@ -51,7 +51,7 @@ jobs:
           echo "found=$SOLUTIONS" >> "$GITHUB_OUTPUT"
           if [ -z "$SOLUTIONS" ]; then echo "No solution file in the repository; nothing to build."; fi
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         if: steps.solutions.outputs.found != ''
         with:
           dotnet-version: "10.0.x"

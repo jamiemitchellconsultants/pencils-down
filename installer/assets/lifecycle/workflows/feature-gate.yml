@@ -30,13 +30,14 @@ jobs:
     steps:
       # Full history, for the fingerprint's merge base and the base commit. No credentials are
       # left behind for the pull request's own scripts to find.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
+          package-manager-cache: false
 
       - name: Base commit
         id: base
