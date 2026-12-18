@@ -42,9 +42,22 @@ you point `/init-repo` at, and the only service it talks to is GitHub, through y
     required (it also runs the AI-fingerprint and ontology checks), no force-push or deletion, admin override kept.
 
   `--dry-run` prints each call without making it.
-- **During a feature.** The lifecycle skills call `gh` to create and update issues, sub-issues,
-  labels and comments in the repository, and to read its files.
-- **In CI.** The installed workflows run in your repository's GitHub Actions with its own token.
+- **During a feature.** The lifecycle skills and `scripts/feature.mjs` call `gh` in the
+  repository, and read its files, issues and pull requests. They:
+  - create, update, close and reopen issues and sub-issues, and add or remove their labels;
+  - push branches, create a feature's `project/*` branch, and open pull requests;
+  - comment on issues and pull requests, label pull requests, and update the body of a project's
+    landing pull request;
+  - re-run a pull request's `feature-gate` check after a pushback.
+- **In CI.** The installed workflows run in your repository's GitHub Actions with its own token:
+  - `feature-gate` runs when a pull request is opened, changed, reopened, edited, labelled or
+    unlabelled, and only reads.
+  - `feature-project` runs when a pull request into a `project/*` branch is merged, and when an
+    issue is reopened, labelled or unlabelled. It closes the sub-issue the merged pull request
+    names and comments on that pull request when it names none it can close (issues write, pull
+    requests write). Then it re-runs the landing pull request's `feature-gate` check (Actions runs
+    write).
+
   They use `actions/checkout`, `actions/setup-node` and, for .NET, `actions/setup-dotnet`, plus the
   workflow Project Narrative installs.
 
