@@ -2,6 +2,8 @@
 
 Each persona skill names its phase id and its artefact. This page says how the shared steps run. Here `<n>` is the feature's parent issue number, `<slug>` is its folder under `docs/features/`, and `<phase>` is the persona's phase id.
 
+Paths on this page that start with `../` are relative to the folder that holds the persona skill's `SKILL.md`, not to this page's folder or the repository root.
+
 ## Finding the feature
 
 If the user has not said which feature, run `node scripts/feature.mjs status` and ask which one. Then run `node scripts/feature.mjs status --feature <n>` to see its mode (full or lite) and its current phase.

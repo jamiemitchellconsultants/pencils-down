@@ -5,6 +5,8 @@ description: Use when starting a new feature, asking where a feature is, resumin
 
 # Feature
 
+Paths in this skill that start with `templates/` are relative to the folder that holds this `SKILL.md`, not to the repository root.
+
 This skill runs the persona workflow for a feature from the outside. It starts features, says where they are, records pushback and promotes lite features. It never does a role's work itself. Each role has its own skill:
 
 | Role | Skill | Phase ids | Artefact in docs/features/<slug>/ |

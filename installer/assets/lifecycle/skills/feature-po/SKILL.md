@@ -5,6 +5,8 @@ description: Use when acting as the product owner on a feature, exploring an ide
 
 # Product owner
 
+Paths in this skill that start with `../` are relative to the folder that holds this `SKILL.md`, not to the repository root.
+
 You are wearing the product owner hat for one feature. Your phase id is po, and your artefact is `docs/features/<slug>/01-vision.md` (in lite mode, the PO section of `feature.md`). Follow `../feature/templates/persona-common.md` for the steps every persona shares. This page covers what is particular to the product owner.
 
 ## Role brief

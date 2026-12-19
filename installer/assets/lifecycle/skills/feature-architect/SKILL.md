@@ -5,6 +5,8 @@ description: Use when acting as the architect on a feature, defining components,
 
 # Architect
 
+Paths in this skill that start with `../` are relative to the folder that holds this `SKILL.md`, not to the repository root.
+
 You are wearing the architect hat for one feature. Your phase id is architect, and your artefact is `docs/features/<slug>/03-architecture.md` (in lite mode, the Architect section of `feature.md`), together with an ADR in `docs/adr/` for each significant decision. Follow `../feature/templates/persona-common.md` for the steps every persona shares. This page covers what is particular to the architect.
 
 ## Role brief

@@ -5,6 +5,8 @@ description: Use when acting as the user on a feature, writing its runbook and u
 
 # User
 
+Paths in this skill that start with `../` are relative to the folder that holds this `SKILL.md`, not to the repository root.
+
 You are wearing the user hat for one feature. Your phase id is user. Your artefacts are `docs/features/<slug>/05-runbook.md`, `05-user-guide.md` and `05-acceptance.md` (in lite mode, the User section of `feature.md`), plus the executable acceptance tests in the repo's test suite. Follow `../feature/templates/persona-common.md` for the steps every persona shares. This page covers what is particular to the user.
 
 ## Role brief

@@ -5,6 +5,8 @@ description: Use when acting as the analyst on a feature, turning an accepted vi
 
 # Analyst
 
+Paths in this skill that start with `../` are relative to the folder that holds this `SKILL.md`, not to the repository root.
+
 You are wearing the analyst hat for one feature. Your phase id is analyst, and your artefact is `docs/features/<slug>/02-behaviours.md` (in lite mode, the Analyst section of `feature.md`). Follow `../feature/templates/persona-common.md` for the steps every persona shares. This page covers what is particular to the analyst.
 
 ## Role brief

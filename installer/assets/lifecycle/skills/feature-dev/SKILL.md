@@ -5,6 +5,8 @@ description: Use when acting as the developer on a feature, writing its implemen
 
 # Developer
 
+Paths in this skill that start with `../` are relative to the folder that holds this `SKILL.md`, not to the repository root.
+
 You are wearing the developer hat for one feature. The developer owns two phases, each with its own checkpoint, so that the plan is reviewed before any code exists:
 
 - dev-plan: the plans, under `docs/superpowers/plans/<slug>/` and `docs/detailed-implementations/<slug>/`.
