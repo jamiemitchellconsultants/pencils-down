@@ -9,9 +9,9 @@ import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { makeGh } from "./feature-gh.mjs";
 import {
-  FULL_ARTEFACTS,
   PHASES,
   adrNumberOf,
+  artefactsFor,
   checkAdr,
   checkFeatureArtefact,
   classifyPr,
@@ -28,6 +28,7 @@ import {
   parseParent,
   parseSubIssue,
   phaseIndex,
+  phasesFor,
   projectBranchFor,
   renderParentBody,
   renderSubIssueBody,
@@ -359,7 +360,7 @@ function promote(opts, { gh, out }) {
   const state = gh.loadFeature(n);
   if (state.mode !== "lite") throw new UsageError(`feature #${n} is already in full mode`);
   const sections = parseLiteSections(state.body);
-  const children = PHASES.map((p) => {
+  const children = phasesFor(state).map((p) => {
     const items = sections[p.id];
     const done = items.length > 0 && items.every((i) => i.checked);
     const ticked = new Set(items.filter((i) => i.checked).map((i) => i.text));
@@ -374,7 +375,7 @@ function promote(opts, { gh, out }) {
   for (const child of children.filter((c) => c.done)) gh.close(child.number);
   gh.editBody(n, setParentMode(state.body, "full"));
   out(`feature #${n} promoted to full mode. Regenerate docs/features/${state.slug}/feature.md as:`);
-  for (const file of FULL_ARTEFACTS) out(`  - docs/features/${state.slug}/${file}`);
+  for (const file of artefactsFor(state)) out(`  - docs/features/${state.slug}/${file}`);
   return 0;
 }
 
@@ -479,8 +480,9 @@ function move(opts, { gh, out }) {
     out(`feature #${n} already runs on ${state.base}, and a project feature does not move back to trunk. Land it, or abandon it by closing #${n}.`);
     return 1;
   }
-  const done = PHASES.filter((p) => isDone(state, p.id));
-  if (done.length === PHASES.length) {
+  const phases = phasesFor(state);
+  const done = phases.filter((p) => isDone(state, p.id));
+  if (done.length === phases.length) {
     out(`every phase of feature #${n} is done; there is nothing left to move`);
     return 1;
   }

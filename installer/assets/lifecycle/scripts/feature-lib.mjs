@@ -11,6 +11,17 @@ export const PHASES = [
   { id: "user", persona: "user", title: "[User] Docs & acceptance", label: "phase:user" },
 ];
 
+// Every phase a feature can have, in order. A feature's own phases come from phasesFor, so a
+// phase that only some features have is left out of every other feature's gates and landing (0021).
+export const ALL_PHASES = [
+  ...PHASES.slice(0, 2),
+  ...PHASES.slice(2),
+];
+
+export function phasesFor(state) {
+  return PHASES;
+}
+
 export const FULL_ARTEFACTS = [
   "01-vision.md",
   "02-behaviours.md",
@@ -62,7 +73,8 @@ export const EXIT_CRITERIA = {
   ],
 };
 
-const PARENT_MARKER = /<!--\s*feature:\s*slug=([a-z0-9-]+)\s+mode=(full|lite)(?:\s+base=(project\/[a-z0-9-]+))?\s*-->/;
+const PARENT_MARKER = /<!--\s*feature:\s*slug=([a-z0-9-]+)\s+mode=(full|lite)(?:\s+base=(project\/[a-z0-9-]+))?((?:\s+(?!base=)[a-z][a-z0-9-]*=[a-z0-9/-]+)*)\s*-->/;
+const MARKER_ATTR = /([a-z][a-z0-9-]*)=([a-z0-9/-]+)/g;
 const PHASE_MARKER = /<!--\s*feature-phase:\s*([a-z-]+)\s*-->/;
 const PHASE_OF = /Phase of #(\d+)\./;
 const CHECKBOX = /^(\s*[-*+]\s+)\[([ xX])\]\s+(.*?)\s*$/;
@@ -73,13 +85,13 @@ const FEATURE_PATH = /^docs\/features\/([^/]+)\//;
 const normalise = (text) => text.replace(/\s+/g, " ").trim();
 
 export function getPhase(id) {
-  const phase = PHASES.find((p) => p.id === id);
-  if (!phase) throw new Error(`unknown phase "${id}" (expected one of ${PHASES.map((p) => p.id).join(", ")})`);
+  const phase = ALL_PHASES.find((p) => p.id === id);
+  if (!phase) throw new Error(`unknown phase "${id}" (expected one of ${ALL_PHASES.map((p) => p.id).join(", ")})`);
   return phase;
 }
 
 export function phaseIndex(id) {
-  return PHASES.indexOf(getPhase(id));
+  return ALL_PHASES.indexOf(getPhase(id));
 }
 
 export function nextSkill(id) {
@@ -108,7 +120,13 @@ export function parseChecklist(markdown) {
 }
 
 // A trunk feature has no base, so its marker reads exactly as it did before project branches (0005).
-const marker = (slug, mode, base) => `<!-- feature: slug=${slug} mode=${mode}${base ? ` base=${base}` : ""} -->`;
+// Attributes this kit does not know are kept, in order, so no kit drops what another wrote (0021).
+const marker = (slug, mode, base, attrs = {}) => {
+  const extra = Object.entries(attrs).map(([key, value]) => ` ${key}=${value}`).join("");
+  return `<!-- feature: slug=${slug} mode=${mode}${base ? ` base=${base}` : ""}${extra} -->`;
+};
+
+const parseAttrs = (text) => Object.fromEntries([...(text ?? "").matchAll(MARKER_ATTR)].map((m) => [m[1], m[2]]));
 
 export const PROJECT_RULESET = "pencils-down project branches";
 export const PROJECT_REF_PATTERN = "refs/heads/project/*";
@@ -133,15 +151,25 @@ export function renderParentBody({ name, slug, mode, owner, base }) {
 export function parseParent(body) {
   const m = (body ?? "").match(PARENT_MARKER);
   if (!m) return null;
-  return m[3] ? { slug: m[1], mode: m[2], base: m[3] } : { slug: m[1], mode: m[2] };
+  const attrs = parseAttrs(m[4]);
+  return {
+    slug: m[1],
+    mode: m[2],
+    ...(m[3] ? { base: m[3] } : {}),
+    ...(Object.keys(attrs).length > 0 ? { attrs } : {}),
+  };
 }
 
 export function setParentMode(body, mode) {
-  return body.replace(PARENT_MARKER, (_, slug, _mode, base) => marker(slug, mode, base));
+  return body.replace(PARENT_MARKER, (_, slug, _mode, base, rest) => marker(slug, mode, base, parseAttrs(rest)));
 }
 
 export function setParentBase(body, base) {
-  return body.replace(PARENT_MARKER, (_, slug, mode) => marker(slug, mode, base));
+  return body.replace(PARENT_MARKER, (_, slug, mode, _base, rest) => marker(slug, mode, base, parseAttrs(rest)));
+}
+
+export function setParentAttr(body, key, value) {
+  return body.replace(PARENT_MARKER, (_, slug, mode, base, rest) => marker(slug, mode, base, { ...parseAttrs(rest), [key]: value }));
 }
 
 export function renderSubIssueBody({ phaseId, parentNumber, mode = "full", ticked = new Set() }) {
@@ -159,18 +187,18 @@ export function renderSubIssueBody({ phaseId, parentNumber, mode = "full", ticke
 
 export function parseSubIssue(body) {
   const phase = (body ?? "").match(PHASE_MARKER);
-  if (!phase || !PHASES.some((p) => p.id === phase[1])) return null;
+  if (!phase || !ALL_PHASES.some((p) => p.id === phase[1])) return null;
   const parent = body.match(PHASE_OF);
   return { phaseId: phase[1], parentNumber: parent ? Number(parent[1]) : null };
 }
 
 export function parseLiteSections(body) {
-  const sections = Object.fromEntries(PHASES.map((p) => [p.id, []]));
+  const sections = Object.fromEntries(ALL_PHASES.map((p) => [p.id, []]));
   let current = null;
   for (const line of (body ?? "").split("\n")) {
     const heading = line.match(HEADING);
     if (heading) {
-      current = PHASES.find((p) => p.title === heading[1])?.id ?? null;
+      current = ALL_PHASES.find((p) => p.title === heading[1])?.id ?? null;
       continue;
     }
     if (current) sections[current].push(...parseChecklist(line));
@@ -226,12 +254,12 @@ export function isDone(state, phaseId) {
 }
 
 export function currentPhase(state) {
-  return PHASES.find((p) => !isDone(state, p.id))?.id ?? null;
+  return phasesFor(state).find((p) => !isDone(state, p.id))?.id ?? null;
 }
 
 export function evaluateGate(state, phaseId) {
   const reasons = [];
-  for (const p of PHASES.slice(0, phaseIndex(phaseId))) {
+  for (const p of phasesFor(state).filter((q) => phaseIndex(q.id) < phaseIndex(phaseId))) {
     if (state.mode === "lite") {
       const items = parseLiteSections(state.body)[p.id];
       if (items.length === 0) reasons.push(`${p.title} has no checklist on feature #${state.number}.`);
@@ -272,6 +300,9 @@ export const ARTEFACT_PHASE = {
   "05-user-guide.md": "user",
   "05-acceptance.md": "user",
 };
+
+// The numbered artefacts of one feature in full mode, in phase order.
+export const artefactsFor = (state) => FULL_ARTEFACTS.filter((name) => phasesFor(state).some((p) => p.id === ARTEFACT_PHASE[name]));
 
 export const ADR_STATUSES = ["proposed", "accepted", "superseded", "deprecated"];
 
@@ -433,7 +464,7 @@ export function adrCollisions(addedPaths, defaultNames) {
 export function landingReasons({ state, merged, addedAdrs = [], defaultAdrNames = [], defaultBranch }) {
   const reasons = [];
   const reopen = `node scripts/feature.mjs pushback --feature ${state.number} --from user --to user --body-file <file>`;
-  for (const p of PHASES) {
+  for (const p of phasesFor(state)) {
     const sub = subIssueFor(state, p.id);
     if (!sub) reasons.push(`${p.title} has no sub-issue on feature #${state.number}.`);
     else if (sub.labels.includes("pushback")) reasons.push(`${p.title} (#${sub.number}) has pushback.`);

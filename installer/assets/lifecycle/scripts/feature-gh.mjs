@@ -65,8 +65,8 @@ export function makeGh(runner = runGh, { pause = sleep } = {}) {
     return { number: issue.number, title: issue.title, body: issue.body ?? "", state: lower(issue.state), labels: labelNames(issue.labels) };
   }
 
-  function setState(number, state) {
-    runner(["api", "-X", "PATCH", `${REPO}/issues/${number}`, "-f", `state=${state}`]);
+  function setState(number, state, reason) {
+    runner(["api", "-X", "PATCH", `${REPO}/issues/${number}`, "-f", `state=${state}`, ...(reason ? ["-f", `state_reason=${reason}`] : [])]);
   }
 
   return {
@@ -199,7 +199,8 @@ export function makeGh(runner = runGh, { pause = sleep } = {}) {
       const parent = viewIssue(number);
       const marker = parseParent(parent.body);
       if (!marker) throw new Error(`#${number} is not a feature issue: its body has no feature marker`);
-      if (marker.mode === "lite") return { number, slug: marker.slug, mode: "lite", body: parent.body, labels: parent.labels };
+      const attrs = marker.attrs ? { attrs: marker.attrs } : {};
+      if (marker.mode === "lite") return { number, slug: marker.slug, mode: "lite", body: parent.body, labels: parent.labels, ...attrs };
       const subIssues = list(`${REPO}/issues/${number}/sub_issues`).flatMap((issue) => {
         const sub = parseSubIssue(issue.body ?? "");
         return sub
@@ -213,6 +214,7 @@ export function makeGh(runner = runGh, { pause = sleep } = {}) {
         mode: "full",
         subIssues,
         ...(marker.base ? { base: marker.base, closed: parent.state === "closed" } : {}),
+        ...attrs,
       };
     },
 
@@ -254,8 +256,9 @@ export function makeGh(runner = runGh, { pause = sleep } = {}) {
     reopen(number) {
       setState(number, "open");
     },
-    close(number) {
-      setState(number, "closed");
+    // reason is GitHub's state_reason, such as not_planned; with none GitHub records it as completed.
+    close(number, reason) {
+      setState(number, "closed", reason);
     },
     addLabels(number, labels) {
       runner(["api", "-X", "POST", `${REPO}/issues/${number}/labels`, ...fields("labels[]", labels)]);
@@ -266,6 +269,20 @@ export function makeGh(runner = runGh, { pause = sleep } = {}) {
       for (const label of labels.filter((l) => present.has(l))) {
         runner(["api", "-X", "DELETE", `${REPO}/issues/${number}/labels/${encodeURIComponent(label)}`]);
       }
+    },
+    login() {
+      return runner(["api", "user", "--jq", ".login"]).trim();
+    },
+    // Creates the label when the repository lacks it, and returns whether it did.
+    ensureLabel(name, color, description) {
+      try {
+        runner(["api", `${REPO}/labels/${encodeURIComponent(name)}`]);
+        return false;
+      } catch (error) {
+        if (!/\b404\b|Not Found/.test(error.message)) throw error;
+      }
+      runner(["api", "-X", "POST", `${REPO}/labels`, "-f", `name=${name}`, "-f", `color=${color}`, "-f", `description=${description}`]);
+      return true;
     },
     editBody(number, body) {
       runner(["api", "-X", "PATCH", `${REPO}/issues/${number}`, "-f", `body=${body}`]);

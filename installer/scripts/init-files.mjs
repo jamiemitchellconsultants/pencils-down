@@ -47,7 +47,8 @@ function fail(message) {
   process.exit(1);
 }
 
-for (const required of args.skillsOnly ? ["target"] : ["target", "name", "description", "owner"]) {
+let targetOnly = args.skillsOnly;
+for (const required of targetOnly ? ["target"] : ["target", "name", "description", "owner"]) {
   if (!args[required]) fail(`--${required} is required`);
 }
 if (!["dotnet", "none"].includes(args.stack)) fail('--stack must be "dotnet" or "none"');
@@ -103,7 +104,7 @@ const SKILL_DIRS = [".claude/skills", ".agents/skills", ".kiro/skills"];
 
 // Scripts the package needs for its own commands, such as pencils-down-catalog-check, that an
 // edition's kit may leave out of a repository.
-let packageOnlyScripts = ["feature-catalog-contract.mjs"];
+let packageOnlyScripts = ["feature-catalog-contract.mjs", "feature-registry-contract.mjs"];
 
 // Kit files are init-repo-owned, so they are overwritten rather than kept.
 const kitFiles = [];

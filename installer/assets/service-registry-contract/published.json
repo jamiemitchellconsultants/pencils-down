@@ -1,0 +1,9 @@
+{
+  "1.0.0": {
+    "contract.md": "af975c8d52835ed547f6ad1e3576c22580e50d8e319b9cebc9234fa6f05a5acd",
+    "example-description.json": "237adaa2270e85fdd24f1d66e4b8c4b39534af84800b95e2553b9d3966909333",
+    "example-snapshot.json": "0165fabb625268b078e64b69094c7ff69436f8feaff695294102018a0f5318d1",
+    "registry-snapshot.schema.json": "b69cfa32fa6a43bed944aca36cf1ce99f1c8d84b00fe6f23552f7c8e983abd6c",
+    "service-description.schema.json": "9748f8aebdaf60e064523a0221e7233069e31a45ba079bf55f4416a731b732da"
+  }
+}

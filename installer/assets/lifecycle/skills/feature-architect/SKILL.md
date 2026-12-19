@@ -57,12 +57,12 @@ Run `node scripts/feature.mjs gate --feature <n> --phase architect` and act on t
 3. Work out the rest of the shape with the user: the components, how they interact, the data stores and the external systems, and do not reopen what step 2 settled. Where a choice is genuinely open, ask about it under the same rules as step 2 (in the user's terms, with a recommended answer, one question at a time); these questions share its budget of five. Otherwise, propose a sensible default and say that it is your call.
 4. Generate `03-architecture.md` with these sections:
    - Components, each with its responsibility and the behaviour ids it serves;
-   - Structure, which covers how the components connect (add a Mermaid diagram if it helps);
+   - Structure, which covers how the components connect, with a diagram drawn as `../feature/templates/diagram.md` describes, or one line saying why there is none;
    - Deployment and runtime: an environments table (environment, where and how it runs, who can reach it); an adapters table (each concern, then its implementation in each environment the baseline names, or, with no baseline, the environments settled in step 2) listing every external dependency the feature uses; and the architect's calls, each with its one-line plain explanation;
    - Traceability, a table from every behaviour id and quality attribute id to the components or mechanisms that serve it (no row may be empty);
    - Decisions, which links to the ADRs.
 5. For each significant decision, write `docs/adr/NNNN-<title>.md` from `../feature/templates/adr.md`, numbering it after the highest existing file in `docs/adr/` (0001 if there are none). When the repo has project branches, numbers are shared across them: run `git fetch origin`, list `docs/adr/` on the default branch and on every `origin/project/*` branch (`git ls-tree --name-only origin/<branch> docs/adr/`), and number after the highest of them all. The landing check fails an ADR whose number the default branch already uses. Link each ADR from `03-architecture.md` and from the pull request's Narrative sections. Fill in its frontmatter: `status` (proposed, accepted, superseded or deprecated), `date`, and `feature`, the parent issue number. When a new ADR replaces an earlier one, list the earlier number in the new ADR's `supersedes`, and set the earlier ADR's `status` to superseded and its `superseded-by` to the new number. Change nothing else in the earlier ADR, and keep its `feature` even when another feature wrote it: the gate accepts that change to another feature's ADR only alongside the new ADR in the same pull request. An ADR for a departure from the baseline starts its Context by naming the baseline line it departs from.
-6. Show the architecture, take the user's steering, and regenerate it until they accept it. Tick the exit criteria as they are met.
+6. Show the architecture, take the user's steering, and regenerate it until they accept it, redrawing the diagram whenever the shape changes. Tick the exit criteria as they are met.
 
 ## Checkpoint
 
@@ -71,7 +71,7 @@ The next skill is feature-dev.
 
 ## Review feedback
 
-Apply review comments by regenerating the architecture and any affected ADRs, as persona-common describes.
+Apply review comments by regenerating the architecture, its diagram and any affected ADRs, as persona-common describes.
 
 ## Pushback
 

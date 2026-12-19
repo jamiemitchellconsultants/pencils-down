@@ -1,0 +1,141 @@
+{
+  "contractVersion": "1.0.0",
+  "name": "Example registry",
+  "revision": "2026-12-19.1",
+  "contact": "integration-team@example.test",
+  "services": [
+    {
+      "id": "orders-api",
+      "name": "Orders API",
+      "purpose": "Takes and tracks customer orders.",
+      "capabilities": [
+        "Create an order",
+        "Look up an order by id",
+        "Cancel an order before it ships"
+      ],
+      "status": "live",
+      "owner": {
+        "team": "Orders team",
+        "contact": "orders-team@example.test"
+      },
+      "accessRequest": "Raise an access request in the service desk, naming the orders-api client you need.",
+      "interface": {
+        "type": "openapi",
+        "spec": "api/openapi.yaml"
+      },
+      "callers": "Any internal service with a client registered by the orders team",
+      "dataClassification": "confidential",
+      "localRun": "docker compose -f local/compose.yaml up orders-mock",
+      "agentNotes": "List calls are paged with a cursor; send an Idempotency-Key header when creating an order.",
+      "entities": [
+        "Order",
+        "OrderLine"
+      ],
+      "repo": "https://github.example.test/example-org/orders",
+      "interfaceVersion": "3.2.0",
+      "specLink": "https://api.github.example.test/repos/example-org/orders/contents/api/openapi.yaml?ref=4f2a9c1"
+    },
+    {
+      "id": "order-events",
+      "name": "Order events",
+      "purpose": "Publishes a message whenever an order changes state.",
+      "capabilities": [
+        "Tell subscribers that an order was placed, shipped or cancelled"
+      ],
+      "status": "live",
+      "owner": {
+        "team": "Orders team",
+        "contact": "orders-team@example.test"
+      },
+      "accessRequest": "Ask the orders team to add your consumer group.",
+      "interface": {
+        "type": "asyncapi",
+        "spec": "events/asyncapi.yaml"
+      },
+      "callers": "Internal consumers on the event bus",
+      "dataClassification": "internal",
+      "localRun": "The local compose file starts a broker that replays sample events.",
+      "repo": "https://github.example.test/example-org/orders",
+      "interfaceVersion": "1.4.0",
+      "specLink": "https://api.github.example.test/repos/example-org/orders/contents/events/asyncapi.yaml?ref=4f2a9c1"
+    },
+    {
+      "id": "catalogue-graph",
+      "name": "Product catalogue graph",
+      "purpose": "Answers questions about products, prices and stock in one query.",
+      "capabilities": [
+        "Look up a product with its price and stock",
+        "Search products by name"
+      ],
+      "status": "proposed",
+      "owner": {
+        "team": "Catalogue team",
+        "contact": "catalogue-team@example.test"
+      },
+      "accessRequest": "Not yet open; ask the catalogue team to join the pilot.",
+      "interface": {
+        "type": "graphql",
+        "spec": "schema.graphql"
+      },
+      "callers": "Web and mobile front ends",
+      "dataClassification": "public",
+      "localRun": "A mock server is planned.",
+      "repo": "https://github.example.test/example-org/catalogue",
+      "interfaceVersion": "0.9.0",
+      "specLink": "https://api.github.example.test/repos/example-org/catalogue/contents/schema.graphql?ref=4f2a9c1"
+    },
+    {
+      "id": "pricing-rpc",
+      "name": "Pricing service",
+      "purpose": "Works out the price of a basket.",
+      "capabilities": [
+        "Price a basket with its discounts"
+      ],
+      "status": "deprecated",
+      "owner": {
+        "team": "Pricing team",
+        "contact": "pricing-team@example.test"
+      },
+      "accessRequest": "No new access is granted.",
+      "interface": {
+        "type": "grpc",
+        "spec": "proto/pricing.proto"
+      },
+      "callers": "The checkout service only",
+      "dataClassification": "internal",
+      "localRun": "docker compose up pricing-stub",
+      "replacement": "catalogue-graph",
+      "endDate": "2027-06-30",
+      "repo": "https://github.example.test/example-org/pricing",
+      "interfaceVersion": "2.0.1",
+      "specLink": "https://api.github.example.test/repos/example-org/pricing/contents/proto/pricing.proto?ref=4f2a9c1"
+    },
+    {
+      "id": "label-printer",
+      "name": "Label printer bridge",
+      "purpose": "Prints shipping labels in the warehouse.",
+      "capabilities": [
+        "Print a shipping label for a parcel"
+      ],
+      "status": "live",
+      "owner": {
+        "team": "Warehouse team",
+        "contact": "warehouse-team@example.test"
+      },
+      "accessRequest": "Ask the warehouse team; access is granted per site.",
+      "interface": {
+        "type": "other",
+        "spec": "docs/label-protocol.md"
+      },
+      "callers": "The dispatch service",
+      "dataClassification": "internal",
+      "localRun": "Point at the label printer simulator described in docs/simulator.md.",
+      "repo": "https://github.example.test/example-org/warehouse-bridge",
+      "interfaceVersion": "1.0.0",
+      "specLink": "https://api.github.example.test/repos/example-org/warehouse-bridge/contents/docs/label-protocol.md?ref=4f2a9c1",
+      "stale": {
+        "lastGood": "2026-12-01"
+      }
+    }
+  ]
+}
