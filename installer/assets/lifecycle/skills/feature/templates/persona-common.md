@@ -63,7 +63,7 @@ When something outside this phase's job comes up, park it with the feature-park 
    The body follows these rules.
    - starts with `Closes #<sub-issue>`;
    - carries the three Narrative sections, and the pull request gets the narrative-required label, whenever the phase made a decision (the vision, behaviours, architecture and plan phases always do);
-   - ends with the AI-Fingerprint footer, computed as AGENTS.md describes against `origin/<base>`, and recomputed after every push.
+   - ends with the AI-Fingerprint footer under a `## PR Metadata` heading, computed as AGENTS.md describes against `origin/<base>`, and recomputed after every push.
 
    When the narrative-required label applies, use the new pull request's `number` in
    `gh api -X POST 'repos/{owner}/{repo}/issues/<pr>/labels' -f 'labels[]=narrative-required'`.

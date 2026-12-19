@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Applies the repository baseline to a local git repository: agent steering files, Project
 // Narrative, the ontology kit, the AI fingerprint protocol and (optionally) the .NET build workflow.
-// Non-destructive: an existing file is kept and reported, never overwritten. The one exception is
-// the ontology kit's own workflow when the kit writes it in this run: feature-gate runs its checks.
+// Non-destructive: an existing file is kept and reported, never overwritten. The exceptions are
+// the ontology kit's own workflow when the kit writes it in this run, since feature-gate runs its
+// checks, and the PR template's fingerprint footer, which gets the heading the Narrative needs.
 //
 // Usage:
 //   node init-files.mjs --target <repo> --name <ProjectName> --description "<one line>" \
@@ -262,13 +263,51 @@ function printAgentsSectionIfMissing() {
   console.log(readFileSync(join(KIT, "agents-section.md"), "utf8"));
 }
 
+// The Narrative action reads each section until the next level-two heading, and a horizontal rule
+// does not end one, so the fingerprint footer sits under a heading of its own. A template from
+// before that keeps its footer and gets the heading, in place of a divider just above it.
+const PR_METADATA = "## PR Metadata";
+function updatePrTemplate({ addFooter }) {
+  const dest = ".github/pull_request_template.md";
+  const template = join(target, dest);
+  if (!existsSync(template)) return;
+  const text = readFileSync(template, "utf8");
+  let next = text;
+  let why;
+  if (!/^AI-Fingerprint:/m.test(text)) {
+    if (!addFooter) return;
+    next = text.replace(/\n*$/, "\n") + readFileSync(join(ASSETS, "pr-template-footer.md"), "utf8");
+    why = "fingerprint footer";
+  } else if (!text.split("\n").some((line) => line.trimEnd() === PR_METADATA)) {
+    next = text.replace(/(?:^---[ \t]*\n(?:[ \t]*\n)*)?^(?=AI-Fingerprint:)/m, `${PR_METADATA}\n\n`);
+    why = "PR Metadata heading";
+  }
+  if (!why) report.push(`kept     ${dest} (footer already present)`);
+  else {
+    if (!args.dryRun) writeFileSync(template, next);
+    report.push(`updated  ${dest} (${why})`);
+  }
+}
+
+function printFingerprintHeadingAdvice() {
+  const agents = join(target, "AGENTS.md");
+  if (!existsSync(agents)) return;
+  const text = readFileSync(agents, "utf8");
+  if (!text.includes("AI-Fingerprint:") || text.includes(PR_METADATA)) return;
+  console.log(`\nAGENTS.md's AI fingerprint protocol does not put the footer under a \`${PR_METADATA}\` heading.`);
+  console.log("  Merge the protocol's footer rule from the installer's AGENTS.md template: without the heading,");
+  console.log("  a pull request body that supplies its own footer puts it in the Narrative consequences.");
+}
+
 if (args.skillsOnly) {
   console.log(`init-repo: ${args.dryRun ? "planning" : "applying"} the feature lifecycle kit in ${target}`);
   installLifecycleKit();
   writeBranchStrategy();
+  updatePrTemplate({ addFooter: false });
   printSummary();
   printRetiredWorkflows();
   printAgentsSectionIfMissing();
+  printFingerprintHeadingAdvice();
   process.exit(0);
 }
 
@@ -311,15 +350,7 @@ if (!args.dryRun && existsSync(narrativeConfig)) {
 narrative("check");
 
 // 3. The PR template the Narrative installer writes needs the fingerprint footer.
-const template = join(target, ".github", "pull_request_template.md");
-if (!args.dryRun && existsSync(template)) {
-  const text = readFileSync(template, "utf8");
-  if (text.includes("AI-Fingerprint:")) report.push("kept     .github/pull_request_template.md (footer already present)");
-  else {
-    writeFileSync(template, text.replace(/\n*$/, "\n") + readFileSync(join(ASSETS, "pr-template-footer.md"), "utf8"));
-    report.push("updated  .github/pull_request_template.md (fingerprint footer)");
-  }
-}
+updatePrTemplate({ addFooter: true });
 
 // 4. Ontology kit.
 console.log("\nOntology kit");
@@ -339,4 +370,5 @@ if (agentsPreexisting) {
   console.log("\n  AGENTS.md already existed: it was kept, so merge the missing sections from");
   console.log(`  ${join(ASSETS, "AGENTS.md.tmpl")} by hand (the ontology protocol was spliced in).`);
 }
+printFingerprintHeadingAdvice();
 console.log("\nNext: replace the placeholder Example* rows in docs/ontology.ttl, rebuild, then run the checks.");
