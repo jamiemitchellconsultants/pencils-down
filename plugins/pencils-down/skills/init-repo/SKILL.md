@@ -1,30 +1,31 @@
 ---
 name: init-repo
 description: >
-  Initialise a repository with James's standard baseline: a canonical AGENTS.md plus thin pointer
-  files for the other AI agents, Project Narrative, the ontology kit, the AI-fingerprint protocol,
-  a docs-skipping .NET build workflow, CODEOWNERS, the feature lifecycle persona skills with their
-  feature-gate check, and GitHub branch protection requiring a code-owner approval. Use whenever the user wants to set up, bootstrap, initialise, scaffold or
-  "apply the usual setup to" a new or existing repo, asks for the same setup as EventBooking or
-  JointBooking, or invokes /init-repo — even if they only name one piece of it (for example "add
-  narrative and protect main to this repo"), because the pieces depend on each other.
+  Set a repository up for Pencils Down, gated feature delivery by AI agents that stop at every
+  boundary for review: a canonical AGENTS.md plus thin pointer files for the other AI agents,
+  Project Narrative, the ontology kit, the AI-fingerprint protocol, a docs-skipping .NET build
+  workflow, CODEOWNERS, the feature lifecycle persona skills with their feature-gate check, and
+  GitHub branch protection requiring a code-owner approval. Use whenever the user wants to set up,
+  bootstrap, initialise, scaffold or "apply the usual setup to" a new or existing repo, or invokes
+  /init-repo — even if they only name one piece of it (for example "add narrative and protect main
+  to this repo"), because the pieces depend on each other.
 ---
 
 # init-repo
 
-Applies the baseline that was worked out on EventBooking (mechanisms taken from JointBooking) so a
-new repository does not need the setup redone by hand. The installer and the files it lays down
-live in the `installer/` folder of the pencils-down repository. This skill runs them with `npx`
-from GitHub at a pinned commit, so every run uses the same reviewed code; the first run needs
-`npm` and network access to GitHub. Narrative and the ontology kit come from their own installers
-so they stay current; the GitHub settings are applied through `gh`.
+Applies the Pencils Down baseline so a new repository does not need the setup redone by hand. The
+installer and the files it lays down live in the `installer/` folder of the pencils-down
+repository. This skill runs them with `npx` from GitHub at a pinned commit, so every run uses the
+same reviewed code; the first run needs `npm` and network access to GitHub. Narrative and the
+ontology kit come from their own installers so they stay current; the GitHub settings are applied
+through `gh`.
 
 ## Why it is a skill and not a template repo
 
 A GitHub template copies files only. It would miss the labels, branch protection, required check and
 Actions permissions, it would freeze the Narrative and ontology scripts at the copy date, and it
-would carry another project's Narrative history and ontology. Do not shortcut by cloning
-EventBooking.
+would carry another project's Narrative history and ontology. Do not shortcut by cloning a
+repository that already has the baseline.
 
 ## 1. Gather inputs
 
@@ -50,12 +51,12 @@ what is missing:
 ## 2. Apply the files
 
 ```bash
-npx --yes --package=github:jamiemitchellconsultants/pencils-down#d128d9214ef075e44a2b4d74e05ebc24d69813e8 pencils-down-init \
+npx --yes --package=github:jamiemitchellconsultants/pencils-down#e9d475dc40b1181004ad0f9a163f1d3b1d406dfb pencils-down-init \
   --target <repo> --name <Name> --description "<one line>" --owner <handle> [--stack none] [--dry-run]
 ```
 
 For a repo that already has the baseline and only needs the feature lifecycle kit added or
-refreshed, run `npx --yes --package=github:jamiemitchellconsultants/pencils-down#d128d9214ef075e44a2b4d74e05ebc24d69813e8 pencils-down-init
+refreshed, run `npx --yes --package=github:jamiemitchellconsultants/pencils-down#e9d475dc40b1181004ad0f9a163f1d3b1d406dfb pencils-down-init
 --target <repo> --skills-only`. It needs no other options, runs no installers, and prints the AGENTS.md section to
 merge if the repo's AGENTS.md does not have it yet.
 
@@ -63,7 +64,7 @@ Run `--dry-run` first on an existing repo. The script never overwrites the basel
 reports each file as `created` or `kept` (`updated` for the kit). If `AGENTS.md` already existed, merge the missing sections from
 the template by hand rather than replacing the user's instructions. Read the template at the pinned
 commit with `gh api -H "Accept: application/vnd.github.raw"
-"repos/jamiemitchellconsultants/pencils-down/contents/installer/assets/AGENTS.md.tmpl?ref=d128d9214ef075e44a2b4d74e05ebc24d69813e8"`. It needs the
+"repos/jamiemitchellconsultants/pencils-down/contents/installer/assets/AGENTS.md.tmpl?ref=e9d475dc40b1181004ad0f9a163f1d3b1d406dfb"`. It needs the
 Narrative checkout (`../Narrative` beside the target repo, falls back to `npx` from GitHub at a pinned commit) and the ontology
 kit checkout (`../InternalOntology` beside the target repo); override with `--narrative` / `--ontology-kit`.
 
@@ -106,7 +107,7 @@ Without a Narrative checkout beside the repo, run the last check as `npx --yes
 ## 4. GitHub settings (only with the user's yes)
 
 ```bash
-npx --yes --package=github:jamiemitchellconsultants/pencils-down#d128d9214ef075e44a2b4d74e05ebc24d69813e8 pencils-down-github-settings --repo <owner/name> [--stack none] [--dry-run]
+npx --yes --package=github:jamiemitchellconsultants/pencils-down#e9d475dc40b1181004ad0f9a163f1d3b1d406dfb pencils-down-github-settings --repo <owner/name> [--stack none] [--dry-run]
 ```
 
 Creates the labels (including `feature`, `side-issue`, `pushback`, `gate-override` and the five
@@ -120,7 +121,7 @@ Then ask where new features should run by default: on trunk (recommended), or ea
 project branch. Offer project branches only when the script printed
 `project-branch ruleset: applied`. Otherwise say why they are not available, from its
 `project-branch ruleset: not available:` line, and keep trunk. On a choice of project branches, record it with
-`npx --yes --package=github:jamiemitchellconsultants/pencils-down#d128d9214ef075e44a2b4d74e05ebc24d69813e8 pencils-down-init --target <repo> --skills-only --branch-strategy project`,
+`npx --yes --package=github:jamiemitchellconsultants/pencils-down#e9d475dc40b1181004ad0f9a163f1d3b1d406dfb pencils-down-init --target <repo> --skills-only --branch-strategy project`,
 which writes `.pencils-down/lifecycle.json` for the commit in step 5. Each feature can still choose when it starts.
 
 ## 5. Land it
