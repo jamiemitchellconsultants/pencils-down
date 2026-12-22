@@ -140,6 +140,9 @@ maintain a deterministic, review-first decision history.
   silently; missing sections with the label present make it fail visibly. **Neither is repairable
   after merge** — labelling a merged pull request does nothing, and a missed entry has to be
   written by hand as a fragment.
+- Before merge, the `validate` job in `.github/workflows/narrative.yml` fails a labelled pull
+  request whose body has a missing or empty Narrative section, so fix the body while the pull
+  request is open. Nothing catches a missing label.
 - **Supplying a pull-request body replaces the repository template wholesale.** When you supply a
   body, include the three Narrative sections yourself. This is the single most common way an
   installation decays: the template documents the rule, and the agent never reads it because the

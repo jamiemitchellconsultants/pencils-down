@@ -34,14 +34,29 @@ The diagram's source is [site/images/knowledge-transfer-comparison.drawio](site/
 
 ## Install
 
+In Claude Code 2.1.275 or later, one command adds the marketplace and installs the plugin:
+
+```
+/plugin install pencils-down --marketplace jamiemitchellconsultants/pencils-down
+```
+
+In earlier versions, run the two steps:
+
 ```
 /plugin marketplace add jamiemitchellconsultants/pencils-down
 /plugin install pencils-down@pencils-down
 ```
 
+With another agent (Codex, opencode, Cursor and others), install the `init-repo` skill with the
+[skills CLI](https://skills.sh):
+
+```
+npx skills add jamiemitchellconsultants/pencils-down
+```
+
 Installed under the old names (`james-init-repo@james-plugins` from
 `jamiemitchellconsultants/claude-plugins`)? Remove that marketplace with
-`/plugin marketplace remove james-plugins`, then run the two commands above.
+`/plugin marketplace remove james-plugins`, then install it again as above.
 
 Needs `node` and an authenticated `gh` on the machine.
 
@@ -61,7 +76,7 @@ Run `/init-repo` in a new or existing repository, or ask for "the usual setup". 
 | --- | --- |
 | `AGENTS.md` and pointer files | One canonical instruction file. `CLAUDE.md`, `GEMINI.md`, Copilot, Cursor, Windsurf and Cline files only point at it, so there is never a stale copy. |
 | [Project Narrative](https://github.com/jamiemitchellconsultants/Narrative) | A review-first decision history: PRs labelled `narrative-required` carry three body sections, and a workflow turns them into `Narrative.md` entries on merge. |
-| [Ontology kit](https://github.com/jamiemitchellconsultants/InternalOntology) | `docs/ontology.ttl` is the vocabulary source, `docs/ontology.md` is generated from it, and a CI check stops domain terms drifting. |
+| [Ontology kit](https://github.com/jamiemitchellconsultants/ontology-kit) | `docs/ontology.ttl` is the vocabulary source, `docs/ontology.md` is generated from it, and a CI check stops domain terms drifting. |
 | AI-fingerprint check | Every PR body carries a hash of the branch diff, checked in CI by a step of `feature-gate`. |
 | .NET build workflow | Optional (`--stack none` skips it). Ignores docs-only changes and cancels superseded runs. |
 | Architecture baseline | .NET only. `docs/architecture-baseline.md`, the house deployment standard that `feature-architect` starts from. Written once; after that the repo owns it. |
@@ -118,9 +133,9 @@ them.
 ## Dependencies
 
 `init-repo` runs the Narrative and ontology-kit installers so their scripts stay current. It looks
-for checkouts beside the target repository (`../Narrative` and `../InternalOntology`); pass
-`--narrative` / `--ontology-kit` to point elsewhere. Narrative falls back to `npx` from GitHub,
-pinned to a commit.
+for checkouts beside the target repository (`../Narrative` and `../ontology-kit`); pass
+`--narrative` / `--ontology-kit` to point elsewhere. Without a checkout, each falls back to `npx`
+from GitHub, pinned to a commit.
 
 ## What it runs and changes
 

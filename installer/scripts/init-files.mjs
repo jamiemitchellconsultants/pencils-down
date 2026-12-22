@@ -332,8 +332,8 @@ for (const file of walk(join(ASSETS, "files"))) {
 console.log("\nProject Narrative");
 const narrativeCheckout = resolve(args.narrative ?? process.env.NARRATIVE_REPO ?? join(target, "..", "Narrative"));
 const narrativeCli = join(narrativeCheckout, "bin", "narrative.mjs");
-// Pinned to a commit: the plugin directory refuses launchers that run whatever a branch holds today.
-const NARRATIVE_COMMIT = "07e084fb6dd7052c5cef2f64faf08a357e8ef5e9";
+// Pinned to a commit (v1.0.1): the plugin directory refuses launchers that run whatever a branch holds today.
+const NARRATIVE_COMMIT = "cea948ec3a1c8053cf9cfa311dee3421cdf6e7a8";
 const narrative = existsSync(narrativeCli)
   ? (sub) => run("node", [narrativeCli, sub])
   : (sub) => run("npx", ["--yes", `--package=github:jamiemitchellconsultants/Narrative#${NARRATIVE_COMMIT}`, "narrative", sub]);
@@ -355,11 +355,17 @@ updatePrTemplate({ addFooter: true });
 
 // 4. Ontology kit.
 console.log("\nOntology kit");
-const kitCheckout = resolve(args["ontology-kit"] ?? process.env.ONTOLOGY_KIT_REPO ?? join(target, "..", "InternalOntology"));
+const requestedKit = args["ontology-kit"] ?? process.env.ONTOLOGY_KIT_REPO;
+const kitCheckout = resolve(requestedKit ?? join(target, "..", "ontology-kit"));
 const kitInstaller = join(kitCheckout, "bin", "install-ontology.mjs");
-if (!existsSync(kitInstaller)) fail(`ontology kit not found at ${kitCheckout} — pass --ontology-kit <checkout>`);
+// Pinned to a commit (v0.1.0) for the same reason as Narrative.
+const ONTOLOGY_KIT_COMMIT = "c0043f39848ec19f5c98534bc18c8a22eeb52bd2";
+const kitFound = existsSync(kitInstaller);
+if (requestedKit && !kitFound) fail(`ontology kit not found at ${kitCheckout} — pass --ontology-kit <checkout>`);
 const ontologyWorkflowExisted = existsSync(join(target, ONTOLOGY_WORKFLOW));
-run("node", [kitInstaller, "--target", target, "--project-name", args.name, "--default-branch", "main"]);
+const kitOptions = ["--target", target, "--project-name", args.name, "--default-branch", "main"];
+if (kitFound) run("node", [kitInstaller, ...kitOptions]);
+else run("npx", ["--yes", `--package=github:jamiemitchellconsultants/ontology-kit#${ONTOLOGY_KIT_COMMIT}`, "ontology-kit", ...kitOptions]);
 run("node", ["scripts/build-ontology.mjs"]);
 retireOntologyWorkflow(ontologyWorkflowExisted);
 

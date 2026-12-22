@@ -16,6 +16,24 @@ Run `/init-repo` in a new or existing repository, or ask for "the usual setup". 
 `--dry-run` on an existing repository to see what would change. It needs `node`, `npm` and an
 authenticated `gh`.
 
+## Install
+
+In Claude Code 2.1.275 or later:
+
+```
+/plugin install pencils-down --marketplace jamiemitchellconsultants/pencils-down
+```
+
+In earlier versions:
+
+```
+/plugin marketplace add jamiemitchellconsultants/pencils-down
+/plugin install pencils-down@pencils-down
+```
+
+With another agent, install the `init-repo` skill with the [skills CLI](https://skills.sh):
+`npx skills add jamiemitchellconsultants/pencils-down`.
+
 Website: [jamiemitchellconsultants.github.io/pencils-down](https://jamiemitchellconsultants.github.io/pencils-down/).
 Source, docs and a comparison with Spec Kit, BMAD and Superpowers:
 [github.com/jamiemitchellconsultants/pencils-down](https://github.com/jamiemitchellconsultants/pencils-down).
@@ -31,7 +49,7 @@ you point `/init-repo` at, and the only service it talks to is GitHub, through y
 - **Programs.** The plugin itself is Markdown. `/init-repo` uses `npx` to fetch the installer from
   this repository on GitHub at a pinned commit and run it with `node`. The installer then runs the
   installers for Project Narrative and the ontology kit from your local checkouts. Without a
-  Narrative checkout, `npx` fetches Narrative from GitHub at a pinned commit and runs it.
+  checkout of either, `npx` fetches it from GitHub at a pinned commit and runs it.
 - **GitHub settings, only after you agree.** `pencils-down-github-settings` uses `gh api` to:
   - create the labels the workflow uses;
   - set the repository's default Actions workflow permissions to read and write, and allow Actions

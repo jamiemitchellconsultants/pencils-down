@@ -6,7 +6,23 @@
     {
       "name": "pencils-down",
       "source": "./plugins/pencils-down",
-      "description": "Pencils Down: gated, stop-at-every-boundary feature delivery with AI agents, set up by /init-repo."
+      "description": "Pencils Down: gated, stop-at-every-boundary feature delivery with AI agents, set up by /init-repo.",
+      "category": "development",
+      "keywords": [
+        "claude-code",
+        "claude-code-plugin",
+        "claude-skills",
+        "agent-skills",
+        "spec-driven-development",
+        "human-in-the-loop",
+        "feature-lifecycle"
+      ],
+      "homepage": "https://jamiemitchellconsultants.github.io/pencils-down/",
+      "repository": "https://github.com/jamiemitchellconsultants/pencils-down",
+      "author": {
+        "name": "James Mitchell",
+        "url": "https://github.com/jamiemitchellconsultants"
+      }
     }
   ]
 }
