@@ -44,8 +44,8 @@ The plugin has no hooks or MCP servers. Everything it does runs on your machine,
 you point `/init-repo` at, and the only service it talks to is GitHub, through your own `gh` login.
 
 - **Files.** `init-repo` writes the pieces listed above into the target repository. It keeps any
-  file that already exists, except the lifecycle kit, which it refreshes. `--dry-run` lists every
-  file without writing.
+  file that already exists, except the lifecycle kit and the ontology kit's scripts, which it
+  refreshes. `--dry-run` lists what would change without writing it.
 - **Programs.** The plugin itself is Markdown. `/init-repo` uses `npx` to fetch the installer from
   this repository on GitHub at a pinned commit and run it with `node`. The installer then runs the
   installers for Project Narrative and the ontology kit from your local checkouts. Without a

@@ -84,8 +84,8 @@ Run `/init-repo` in a new or existing repository, or ask for "the usual setup". 
 | Feature lifecycle kit | The persona skills below, their gate scripts and the `feature-gate` workflow, which runs the gate, AI-fingerprint and ontology checks in one job so each pull-request event costs one runner minute. |
 | GitHub settings (opt-in) | Labels, Actions permissions, and protection on `main`: PR required, one code-owner approval, `feature-gate` required, admin override kept, no force-push or deletion. |
 
-Existing files are kept, not overwritten (except the lifecycle kit, which is refreshed each run),
-and `--dry-run` shows what would change. `--skills-only` adds or refreshes just the lifecycle kit.
+Existing files are kept, not overwritten, except the lifecycle kit and the ontology kit's scripts,
+which are refreshed on each run. `--dry-run` shows what would change. `--skills-only` adds or refreshes just the lifecycle kit.
 See [`plugins/pencils-down/skills/init-repo/SKILL.md`](plugins/pencils-down/skills/init-repo/SKILL.md) for the full procedure.
 
 ### Feature lifecycle skills (installed into your repo by `init-repo`)
@@ -132,10 +132,13 @@ them.
 
 ## Dependencies
 
-`init-repo` runs the Narrative and ontology-kit installers so their scripts stay current. It looks
-for checkouts beside the target repository (`../Narrative` and `../ontology-kit`); pass
-`--narrative` / `--ontology-kit` to point elsewhere. Without a checkout, each falls back to `npx`
-from GitHub, pinned to a commit.
+`init-repo` runs the Narrative and ontology-kit installers. It looks for checkouts beside the target
+repository (`../Narrative` and `../ontology-kit`); pass `--narrative` / `--ontology-kit` to point
+elsewhere. Without a checkout, each falls back to `npx` from GitHub, pinned to a commit.
+
+In a repository that already has the ontology kit, a full run updates the kit's four scripts to the
+version it installs. It replaces local edits to those scripts, and keeps `ontology.config.json` and
+the ontology's content. A `--skills-only` run leaves the ontology scripts as they are.
 
 ## What it runs and changes
 

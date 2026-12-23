@@ -1,6 +1,6 @@
 {
   "name": "pencils-down",
-  "version": "2.3.3",
+  "version": "2.3.4",
   "private": true,
   "description": "The development tree of Pencils Down. Each release publishes the free edition and the Pro kit from it.",
   "license": "SEE LICENSE IN LICENSE",

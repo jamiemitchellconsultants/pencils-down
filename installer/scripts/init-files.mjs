@@ -2,8 +2,9 @@
 // Applies the repository baseline to a local git repository: agent steering files, Project
 // Narrative, the ontology kit, the AI fingerprint protocol and (optionally) the .NET build workflow.
 // Non-destructive: an existing file is kept and reported, never overwritten. The exceptions are
-// the ontology kit's own workflow when the kit writes it in this run, since feature-gate runs its
-// checks, and the PR template's fingerprint footer, which gets the heading the Narrative needs.
+// the ontology kit's own scripts, which a later run brings up to the kit's version; the kit's
+// workflow when the kit writes it in this run, since feature-gate runs its checks; and the PR
+// template's fingerprint footer, which gets the heading the Narrative needs.
 //
 // Usage:
 //   node init-files.mjs --target <repo> --name <ProjectName> --description "<one line>" \
@@ -17,7 +18,8 @@
 // job, so neither gets a workflow of its own.
 
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -249,6 +251,38 @@ function retireOntologyWorkflow(existedBefore) {
   }
 }
 
+// The kit's installer keeps the scripts a repository already has. Its --force would replace them, but
+// also a workflow the repository keeps, so the kit is installed into a temporary folder and only its
+// scripts are compared and copied. A dry run does the same, so it reports what would change.
+const ONTOLOGY_SCRIPTS = ["build-ontology.mjs", "check-ontology-terms.mjs", "ontology-config.mjs", "owl-ontology.mjs"].map((name) => join("scripts", name));
+
+function currentOntologyScripts([command, commandArgs]) {
+  const dir = mkdtempSync(join(tmpdir(), "ontology-kit-"));
+  try {
+    mkdirSync(join(dir, ".git"));
+    execFileSync(command, [...commandArgs, "--target", dir, "--default-branch", "main"], { cwd: dir, stdio: ["ignore", "ignore", "pipe"] });
+    return ONTOLOGY_SCRIPTS.filter((path) => existsSync(join(dir, path))).map((path) => ({ path, content: readFileSync(join(dir, path)) }));
+  } catch (error) {
+    if (!args.dryRun) throw error;
+    notes.push("The ontology kit did not run, so this dry run could not compare the ontology scripts with it.");
+    return [];
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+function refreshOntologyScripts(scripts) {
+  for (const { path, content } of scripts) {
+    const file = join(target, path);
+    const outcome = !existsSync(file) ? "created" : readFileSync(file).equals(content) ? "kept" : "updated";
+    if (outcome !== "kept" && !args.dryRun) {
+      mkdirSync(dirname(file), { recursive: true });
+      writeFileSync(file, content);
+    }
+    report.push(`${outcome.padEnd(8)} ${path.split(sep).join("/")}`);
+  }
+}
+
 function printRetiredWorkflows() {
   const present = RETIRED_WORKFLOWS.filter((path) => existsSync(join(target, path)));
   if (present.length === 0) return;
@@ -358,14 +392,18 @@ console.log("\nOntology kit");
 const requestedKit = args["ontology-kit"] ?? process.env.ONTOLOGY_KIT_REPO;
 const kitCheckout = resolve(requestedKit ?? join(target, "..", "ontology-kit"));
 const kitInstaller = join(kitCheckout, "bin", "install-ontology.mjs");
-// Pinned to a commit (v0.1.0) for the same reason as Narrative.
-const ONTOLOGY_KIT_COMMIT = "c0043f39848ec19f5c98534bc18c8a22eeb52bd2";
+// Pinned to a commit (v0.1.1) for the same reason as Narrative.
+const ONTOLOGY_KIT_COMMIT = "d253f94de85335efd2689aad693c39b35c7c2e4c";
 const kitFound = existsSync(kitInstaller);
 if (requestedKit && !kitFound) fail(`ontology kit not found at ${kitCheckout} — pass --ontology-kit <checkout>`);
 const ontologyWorkflowExisted = existsSync(join(target, ONTOLOGY_WORKFLOW));
-const kitOptions = ["--target", target, "--project-name", args.name, "--default-branch", "main"];
-if (kitFound) run("node", [kitInstaller, ...kitOptions]);
-else run("npx", ["--yes", `--package=github:jamiemitchellconsultants/ontology-kit#${ONTOLOGY_KIT_COMMIT}`, "ontology-kit", ...kitOptions]);
+const ontologyKit = kitFound
+  ? ["node", [kitInstaller]]
+  : ["npx", ["--yes", `--package=github:jamiemitchellconsultants/ontology-kit#${ONTOLOGY_KIT_COMMIT}`, "ontology-kit"]];
+// The kit's configuration file is what tells its scripts from others of the same name.
+const ontologyScripts = existsSync(join(target, "ontology.config.json")) ? currentOntologyScripts(ontologyKit) : [];
+run(ontologyKit[0], [...ontologyKit[1], "--target", target, "--project-name", args.name, "--default-branch", "main"]);
+refreshOntologyScripts(ontologyScripts);
 run("node", ["scripts/build-ontology.mjs"]);
 retireOntologyWorkflow(ontologyWorkflowExisted);
 

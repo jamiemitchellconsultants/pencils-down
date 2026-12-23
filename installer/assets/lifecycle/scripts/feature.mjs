@@ -4,9 +4,9 @@
 //
 // Usage: node scripts/feature.mjs <subcommand> [--option value ...]
 
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve, sep } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import { makeGh } from "./feature-gh.mjs";
 import {
   PHASES,
@@ -762,7 +762,8 @@ export function main(argv, { gh, out = console.log, cwd = process.cwd(), io } = 
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+// Real paths, so that a start through a symlinked folder, such as /tmp on macOS, still runs.
+if (process.argv[1] && existsSync(process.argv[1]) && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   Promise.resolve(main(process.argv.slice(2), { gh: makeGh() })).then((code) => {
     process.exitCode = code;
   });
