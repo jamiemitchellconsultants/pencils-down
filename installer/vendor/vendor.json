@@ -1,0 +1,28 @@
+{
+  "narrative": {
+    "repository": "jamiemitchellconsultants/Narrative",
+    "version": "v1.0.1",
+    "commit": "cea948ec3a1c8053cf9cfa311dee3421cdf6e7a8",
+    "files": {
+      "LICENSE": "2cf3326e54f11533bb8485c4509926743a71c02245b3d01e3ff7515ac9e9d3b2",
+      "bin/narrative.mjs": "97a05a2f3d3a41f2dfa00911025bcf43a87dae857b7b0f4d365f9e47dac9da03"
+    }
+  },
+  "ontology-kit": {
+    "repository": "jamiemitchellconsultants/ontology-kit",
+    "version": "v0.1.1",
+    "commit": "d253f94de85335efd2689aad693c39b35c7c2e4c",
+    "files": {
+      "LICENSE": "2cf3326e54f11533bb8485c4509926743a71c02245b3d01e3ff7515ac9e9d3b2",
+      "bin/install-ontology.mjs": "4ec3b5aeca998cf9150b4e8a8e43106a240aa500a1b30909e7a86e82f7bfafcb",
+      "templates/docs/ontology.md": "d4298f985245b389e03b58a33a6615a3890050ee3c982a7ca2e32869ecd21722",
+      "templates/github/workflows/ontology-lint.yml": "b12daa5b64bd5121078fc17fbc92f59ece4c861c4af0f2cadce3d42038c3bea6",
+      "templates/protocol/ontology-protocol.md": "c7c5dd6d6df2e49018adabe89841fd7b12513fa140c08f54ea239f6a4d217983",
+      "templates/ontology.config.json": "9a2c56b2ff36fa26055a667d861cfcd680f11c978b01d36abb10812af0b4d2a7",
+      "templates/scripts/build-ontology.mjs": "2a28f2b1fd8f3dbd90976496dc1d8a41d0cf46ce90c89472b6ac9ca648c5466c",
+      "templates/scripts/check-ontology-terms.mjs": "e5cedea59dbf619d24b1c71da57331b9866521dd8ddff545b521a77e7695d22d",
+      "templates/scripts/ontology-config.mjs": "b5d1d13d058363bd06a2fb211df61b8373439ac0d3d15fe2e87a9f514c48d3c2",
+      "templates/scripts/owl-ontology.mjs": "59b92465d76a565169f54be5801d6d162c4251f9778df04f6dcd4cc17c7189e1"
+    }
+  }
+}

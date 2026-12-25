@@ -13,7 +13,7 @@ instructions, a decision history, a vocabulary check, pull-request guards and, i
 branch protection.
 
 Run `/init-repo` in a new or existing repository, or ask for "the usual setup". Start with
-`--dry-run` on an existing repository to see what would change. It needs `node`, `npm` and an
+`--dry-run` on an existing repository to see what would change. It needs `node`, `npm`, `git` and an
 authenticated `gh`.
 
 ## Install
@@ -61,11 +61,17 @@ you point `/init-repo` at, and the only service it talks to is GitHub, through y
 - **Files.** `init-repo` writes the pieces listed above into the target repository. It keeps any
   file that already exists, except the lifecycle kit and the ontology kit's scripts, which it
   refreshes. `--dry-run` lists what would change without writing it.
-- **Programs.** The plugin itself is Markdown. `/init-repo` uses `npx` to fetch the installer from
-  this repository on GitHub at a pinned commit and run it with `node`. The installer then runs the
-  installers for Project Narrative and the ontology kit from your local checkouts. Without a
-  checkout of either, `npx` fetches it from GitHub at a pinned commit and runs it.
-- **GitHub settings, only after you agree.** `pencils-down-github-settings` uses `gh api` to:
+- **Programs.** The plugin itself is Markdown. `/init-repo` downloads and runs one package: the
+  installer in this repository's `installer/` folder, which `npx` fetches from GitHub at one fixed
+  commit. It has no dependencies and no install scripts, so nothing else is downloaded with it.
+  `/init-repo` runs three commands from it: the installer, the GitHub settings script, and Project
+  Narrative's command-line tool. The installer runs its own copies of the installers for Project
+  Narrative and the ontology kit, both by the same author and under the MIT licence.
+  `installer/vendor/vendor.json` names the public commit each copy comes from and the hash of every
+  file.
+- **Instructions.** The plugin fetches no instructions for the agent. They are all in the plugin,
+  apart from the `AGENTS.md` template, which comes with the installer.
+- **GitHub settings, only after you agree.** The settings script uses `gh api` to:
   - create the labels the workflow uses;
   - set the repository's default Actions workflow permissions to read and write, and allow Actions
     to create and approve pull requests, so the Narrative workflow can open its proposal pull
@@ -90,9 +96,15 @@ you point `/init-repo` at, and the only service it talks to is GitHub, through y
     names and comments on that pull request when it names none it can close (issues write, pull
     requests write). Then it re-runs the landing pull request's `feature-gate` check (Actions runs
     write).
+  - `narrative` runs Project Narrative's action, `jamiemitchellconsultants/Narrative`, from GitHub at
+    one fixed commit, which `/init-repo` writes into the workflow. On a pull request it only reads.
+    After a labelled pull request is merged it pushes a branch with a proposed entry and opens a
+    draft pull request for it (contents write, pull requests write). After a push that changes the
+    narrative it updates the open proposals (contents write). Its `install` job runs only when
+    you start it by hand, and creates a label and an onboarding pull request (contents write, pull
+    requests write, issues write).
 
-  They use `actions/checkout`, `actions/setup-node` and, for .NET, `actions/setup-dotnet`, plus the
-  workflow Project Narrative installs.
+  They use `actions/checkout`, `actions/setup-node` and, for .NET, `actions/setup-dotnet`.
 
 ## License
 

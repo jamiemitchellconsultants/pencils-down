@@ -1,6 +1,6 @@
 {
   "name": "pencils-down",
-  "version": "2.5.0",
+  "version": "2.6.0",
   "private": true,
   "description": "The development tree of Pencils Down. Each release publishes the free edition and the Pro kit from it.",
   "license": "SEE LICENSE IN LICENSE",
@@ -9,12 +9,14 @@
   "bin": {
     "pencils-down-init": "installer/scripts/init-files.mjs",
     "pencils-down-github-settings": "installer/scripts/apply-github-settings.sh",
+    "pencils-down-narrative": "installer/vendor/narrative/bin/narrative.mjs",
     "pencils-down-catalog-check": "installer/scripts/catalog-check.mjs",
     "pencils-down-service-registry-check": "installer/scripts/service-registry-check.mjs"
   },
   "files": [
     "installer/scripts",
-    "installer/assets"
+    "installer/assets",
+    "installer/vendor"
   ],
   "engines": {
     "node": ">=24"

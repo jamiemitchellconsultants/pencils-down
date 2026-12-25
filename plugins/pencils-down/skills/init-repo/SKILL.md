@@ -14,11 +14,23 @@ description: >
 # init-repo
 
 Applies the Pencils Down baseline so a new repository does not need the setup redone by hand. The
-installer and the files it lays down live in the `installer/` folder of the pencils-down
-repository. This skill runs them with `npx` from GitHub at a pinned commit, so every run uses the
-same reviewed code; the first run needs `npm` and network access to GitHub. Narrative and the
-ontology kit come from their own installers so they stay current; the GitHub settings are applied
-through `gh`.
+installer carries the files it lays down, with its own copies of the Project Narrative and ontology
+kit installers, so every run uses the same reviewed code. The GitHub settings are applied through
+`gh`.
+
+## The commands
+
+In the steps below, `<init>`, `<github-settings>` and `<narrative>` stand for these commands. Write
+the whole command out each time you run it:
+
+| Placeholder | Command |
+| --- | --- |
+| `<init>` | `npx --yes --package=github:jamiemitchellconsultants/pencils-down#e9d475dc40b1181004ad0f9a163f1d3b1d406dfb pencils-down-init` |
+| `<github-settings>` | `npx --yes --package=github:jamiemitchellconsultants/pencils-down#e9d475dc40b1181004ad0f9a163f1d3b1d406dfb pencils-down-github-settings` |
+| `<narrative>` | `npx --yes --package=github:jamiemitchellconsultants/pencils-down#e9d475dc40b1181004ad0f9a163f1d3b1d406dfb pencils-down-narrative` |
+
+All three come from one package, the Pencils Down installer, which `npx` fetches from GitHub at one
+pinned commit. The first run needs `npm` and network access to GitHub.
 
 ## Why it is a skill and not a template repo
 
@@ -51,23 +63,20 @@ what is missing:
 ## 2. Apply the files
 
 ```bash
-npx --yes --package=github:jamiemitchellconsultants/pencils-down#87ea8731cd6c75aef5dbaeef2e51b01173ca4d00 pencils-down-init \
-  --target <repo> --name <Name> --description "<one line>" --owner <handle> [--stack none] [--dry-run]
+<init> --target <repo> --name <Name> --description "<one line>" --owner <handle> [--stack none] [--dry-run]
 ```
 
 For a repo that already has the baseline and only needs the feature lifecycle kit added or
-refreshed, run `npx --yes --package=github:jamiemitchellconsultants/pencils-down#87ea8731cd6c75aef5dbaeef2e51b01173ca4d00 pencils-down-init
---target <repo> --skills-only`. It needs no other options, runs no installers (so it leaves the ontology scripts as they are), and prints the AGENTS.md section to
+refreshed, run `<init> --target <repo> --skills-only`. It needs no other options, runs no installers (so it leaves the ontology scripts as they are), and prints the AGENTS.md section to
 merge if the repo's AGENTS.md does not have it yet.
 
 Run `--dry-run` first on an existing repo. The script never overwrites the baseline files, except two sets of files it refreshes: the lifecycle kit, and the ontology kit's
 `build-ontology.mjs`, `check-ontology-terms.mjs`, `ontology-config.mjs` and `owl-ontology.mjs` in `scripts/`. Local edits to those are replaced, so commit or move them first. It
 reports each file as `created` or `kept` (`updated` for a refreshed file that changed). If `AGENTS.md` already existed, merge the missing sections from
-the template by hand rather than replacing the user's instructions. Read the template at the pinned
-commit with `gh api -H "Accept: application/vnd.github.raw"
-"repos/jamiemitchellconsultants/pencils-down/contents/installer/assets/AGENTS.md.tmpl?ref=87ea8731cd6c75aef5dbaeef2e51b01173ca4d00"`. It uses the
-Narrative and ontology kit checkouts beside the target repo (`../Narrative` and `../ontology-kit`) when they exist, and otherwise
-runs each with `npx` from GitHub at a pinned commit; override with `--narrative` / `--ontology-kit`.
+the template by hand rather than replacing the user's instructions: the script prints the path of
+the template on this machine, so read it there. It runs its own copies of the Narrative and ontology
+kit installers. To try another checkout of either, pass `--narrative <checkout>` or
+`--ontology-kit <checkout>`.
 
 On an existing repo that already deploys somewhere, review the seeded `docs/architecture-baseline.md` with the user before the first feature reaches the architect, and change it to match what is built: it describes the house standard, not this repo.
 
@@ -81,7 +90,7 @@ What it lays down, and why each piece exists:
 | Piece | Why |
 | --- | --- |
 | `AGENTS.md` + pointer files | One canonical instruction file; every other agent's file only points at it, because a stale copy is worse than none. |
-| Project Narrative (installer) | Deterministic decision history; the `narrative-required` label plus three PR body sections. |
+| Project Narrative (installer) | Deterministic decision history; the `narrative-required` label plus three PR body sections. A workflow file this run writes names the Narrative action by commit, not by a tag that can move. |
 | Ontology kit (installer) | `docs/ontology.ttl` is the source, `docs/ontology.md` is generated, and a CI term check stops vocabulary drifting. The check runs as a step of `feature-gate`, so the kit's own `ontology-lint.yml` is removed when it writes one. A later run refreshes the kit's four scripts and keeps `ontology.config.json` and the ontology. |
 | AI fingerprint protocol + PR template footer | Every PR body carries a hash of the branch diff, checked by a step of `feature-gate`. Narrative proposal PRs opened by `github-actions[bot]` on `automation/narrative-pr-*` are exempt; the bot cannot know the hash and its later body edit does not re-run the check. |
 | `dotnet-build.yml` (.NET only) | Skips docs-only changes with `paths-ignore`, cancels superseded runs, `no-build-check` label as an opt-out. Deliberately not a required check: a path-filtered required check that never runs leaves a PR pending forever. |
@@ -91,29 +100,26 @@ What it lays down, and why each piece exists:
 
 ## 3. Replace the placeholder ontology
 
-The installer seeds `Example*` rows. Replace them before committing, following
-the ontology-setup skill's seeding guidance (`skills/ontology-setup` in the public `jamiemitchellconsultants/ontology-kit` repo): record
-vocabulary the repository already uses, do not design the domain. Edit `docs/ontology.ttl` (never
+The installer seeds `Example*` rows. Read `ontology-seeding.md`, in the folder that holds this
+`SKILL.md`, and replace the rows as it says before committing: record vocabulary the repository
+already uses, do not design the domain. Edit `docs/ontology.ttl` (never
 the generated `.md`), run `node scripts/build-ontology.mjs`, and drop entries from `sections.required` in
 `ontology.config.json` that would otherwise be empty. If the repo has no code yet, seed only the
 concepts its README names, and say in each description what is undecided. If the domain is truly
 indeterminate, ask the user instead of inventing one.
 
-Then verify, all three must pass:
+Then verify from the repository's root, all three must pass:
 
 ```bash
 node scripts/build-ontology.mjs --check
 node scripts/check-ontology-terms.mjs
-node ../Narrative/bin/narrative.mjs check
+<narrative> check
 ```
-
-Without a Narrative checkout beside the repo, run the last check as `npx --yes
---package=github:jamiemitchellconsultants/Narrative#cea948ec3a1c8053cf9cfa311dee3421cdf6e7a8 narrative check`.
 
 ## 4. GitHub settings (only with the user's yes)
 
 ```bash
-npx --yes --package=github:jamiemitchellconsultants/pencils-down#87ea8731cd6c75aef5dbaeef2e51b01173ca4d00 pencils-down-github-settings --repo <owner/name> [--stack none] [--dry-run]
+<github-settings> --repo <owner/name> [--stack none] [--dry-run]
 ```
 
 Creates the labels (including `feature`, `side-issue`, `pushback`, `gate-override` and the five
@@ -127,7 +133,7 @@ Then ask where new features should run by default: on trunk (recommended), or ea
 project branch. Offer project branches only when the script printed
 `project-branch ruleset: applied`. Otherwise say why they are not available, from its
 `project-branch ruleset: not available:` line, and keep trunk. On a choice of project branches, record it with
-`npx --yes --package=github:jamiemitchellconsultants/pencils-down#87ea8731cd6c75aef5dbaeef2e51b01173ca4d00 pencils-down-init --target <repo> --skills-only --branch-strategy project`,
+`<init> --target <repo> --skills-only --branch-strategy project`,
 which writes `.pencils-down/lifecycle.json` for the commit in step 5. Each feature can still choose when it starts.
 
 ## 5. Land it
@@ -169,15 +175,15 @@ is not in the ontology fails CI.
 - The Narrative maintenance workflow fires on merge only. A decision-bearing PR needs the label and
   the three `## Narrative ...` sections before merge; it cannot be repaired afterwards.
 - `Narrative.md` is generated. Merge conflicts in it are resolved by recompiling
-  (`narrative compile`), never by hand.
+  (`<narrative> compile`), never by hand.
 - The owner cannot approve their own PR, so merging their own PRs needs the admin override.
-- Repos created from this skill need the same upgrade path as the installers: re-run the ontology
-  installer with `--force` to refresh its scripts; adopter-owned files are left alone.
+- Run step 2 again to bring the ontology kit's scripts up to the version this skill carries;
+  adopter-owned files are left alone.
 - The older `/init-ontology` skill uses a different layout (`DevNotes/Ontology/`). This skill uses
   the kit's `docs/ontology.*`; do not run both.
 - A persona skill or `scripts/feature*.mjs` changed inside a target repo is overwritten by the next
-  `pencils-down-init` run. Make the change in the pencils-down repository's
-  `installer/assets/lifecycle/` instead, move the pinned commit, then refresh with `--skills-only`.
+  run. Ask for the change in the pencils-down repository's issues instead, then refresh with
+  `--skills-only` once a release has it.
 - The lifecycle scripts and persona skills use GitHub REST endpoints through `gh api` so they
   can run in Claude Code cloud sessions.
 - `feature-gate` becomes a required check in step 4. Install the kit (step 2) before applying the
@@ -197,9 +203,5 @@ is not in the ontology fails CI.
 
 ## Keeping this skill current
 
-The files in `installer/assets/` are copies. When the mechanism changes in a repo that uses it (a
-workflow fix, a new AGENTS.md rule), update the asset there too, or the next repo starts out stale.
-
-Every command above runs the installer at the same pinned commit. A change under `installer/` reaches users
-only when this file's pin moves to a commit on `main` that contains it, so move every occurrence
-together, in a pull request of its own after the installer change has merged.
+The installer, the files it lays down and its copies of the Narrative and ontology kit installers all
+come from one release. Update the plugin to get a newer one, then run step 2 again in each repository.

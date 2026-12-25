@@ -25,6 +25,7 @@ import { fileURLToPath } from "node:url";
 
 const SKILL_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const ASSETS = join(SKILL_ROOT, "assets");
+const VENDOR = join(SKILL_ROOT, "vendor");
 const VERSION = JSON.parse(readFileSync(join(SKILL_ROOT, "..", "package.json"), "utf8")).version;
 
 // The edition this installer belongs to, recorded in the kit record.
@@ -251,6 +252,24 @@ function retireOntologyWorkflow(existedBefore) {
   }
 }
 
+// Narrative's workflow runs its action with write access to the repository, from a tag that can move.
+// One this run has just written is pointed at the commit this installer carries; one that was
+// already there belongs to the repository and is kept.
+const NARRATIVE_WORKFLOW = ".github/workflows/narrative.yml";
+function pinNarrativeWorkflow(existedBefore) {
+  if (existedBefore) return;
+  const { repository, version, commit } = JSON.parse(readFileSync(join(VENDOR, "vendor.json"), "utf8")).narrative;
+  const path = join(target, NARRATIVE_WORKFLOW);
+  if (!args.dryRun) {
+    if (!existsSync(path)) return;
+    const text = readFileSync(path, "utf8");
+    const pinned = text.replace(new RegExp(`(uses: ${repository})@\\S+`, "g"), `$1@${commit} # ${version}`);
+    if (pinned === text) fail(`${NARRATIVE_WORKFLOW} does not run ${repository}, so it cannot be pinned`);
+    writeFileSync(path, pinned);
+  }
+  report.push(`updated  ${NARRATIVE_WORKFLOW} (pinned to ${repository} ${version}, ${commit})`);
+}
+
 // The kit's installer keeps the scripts a repository already has. Its --force would replace them, but
 // also a workflow the repository keeps, so the kit is installed into a temporary folder and only its
 // scripts are compared and copied. A dry run does the same, so it reports what would change.
@@ -364,14 +383,14 @@ for (const file of walk(join(ASSETS, "files"))) {
 
 // 2. Project Narrative.
 console.log("\nProject Narrative");
-const narrativeCheckout = resolve(args.narrative ?? process.env.NARRATIVE_REPO ?? join(target, "..", "Narrative"));
-const narrativeCli = join(narrativeCheckout, "bin", "narrative.mjs");
-// Pinned to a commit (v1.0.1): the plugin directory refuses launchers that run whatever a branch holds today.
-const NARRATIVE_COMMIT = "cea948ec3a1c8053cf9cfa311dee3421cdf6e7a8";
-const narrative = existsSync(narrativeCli)
-  ? (sub) => run("node", [narrativeCli, sub])
-  : (sub) => run("npx", ["--yes", `--package=github:jamiemitchellconsultants/Narrative#${NARRATIVE_COMMIT}`, "narrative", sub]);
+// The installer runs its own copies of both tools (ADR 0039), and another checkout only when asked.
+const requestedNarrative = args.narrative ?? process.env.NARRATIVE_REPO;
+const narrativeCli = join(requestedNarrative ? resolve(requestedNarrative) : join(VENDOR, "narrative"), "bin", "narrative.mjs");
+if (!existsSync(narrativeCli)) fail(`Project Narrative not found at ${resolve(requestedNarrative)} — pass --narrative <checkout>`);
+const narrative = (sub) => run("node", [narrativeCli, sub]);
+const narrativeWorkflowExisted = existsSync(join(target, NARRATIVE_WORKFLOW));
 narrative("install");
+if (!requestedNarrative) pinNarrativeWorkflow(narrativeWorkflowExisted);
 
 const narrativeConfig = join(target, ".project-narrative.json");
 if (!args.dryRun && existsSync(narrativeConfig)) {
@@ -390,16 +409,10 @@ updatePrTemplate({ addFooter: true });
 // 4. Ontology kit.
 console.log("\nOntology kit");
 const requestedKit = args["ontology-kit"] ?? process.env.ONTOLOGY_KIT_REPO;
-const kitCheckout = resolve(requestedKit ?? join(target, "..", "ontology-kit"));
-const kitInstaller = join(kitCheckout, "bin", "install-ontology.mjs");
-// Pinned to a commit (v0.1.1) for the same reason as Narrative.
-const ONTOLOGY_KIT_COMMIT = "d253f94de85335efd2689aad693c39b35c7c2e4c";
-const kitFound = existsSync(kitInstaller);
-if (requestedKit && !kitFound) fail(`ontology kit not found at ${kitCheckout} — pass --ontology-kit <checkout>`);
+const kitInstaller = join(requestedKit ? resolve(requestedKit) : join(VENDOR, "ontology-kit"), "bin", "install-ontology.mjs");
+if (!existsSync(kitInstaller)) fail(`ontology kit not found at ${resolve(requestedKit)} — pass --ontology-kit <checkout>`);
 const ontologyWorkflowExisted = existsSync(join(target, ONTOLOGY_WORKFLOW));
-const ontologyKit = kitFound
-  ? ["node", [kitInstaller]]
-  : ["npx", ["--yes", `--package=github:jamiemitchellconsultants/ontology-kit#${ONTOLOGY_KIT_COMMIT}`, "ontology-kit"]];
+const ontologyKit = ["node", [kitInstaller]];
 // The kit's configuration file is what tells its scripts from others of the same name.
 const ontologyScripts = existsSync(join(target, "ontology.config.json")) ? currentOntologyScripts(ontologyKit) : [];
 run(ontologyKit[0], [...ontologyKit[1], "--target", target, "--project-name", args.name, "--default-branch", "main"]);

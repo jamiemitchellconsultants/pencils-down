@@ -58,7 +58,7 @@ Installed under the old names (`james-init-repo@james-plugins` from
 `jamiemitchellconsultants/claude-plugins`)? Remove that marketplace with
 `/plugin marketplace remove james-plugins`, then install it again as above.
 
-Needs `node` and an authenticated `gh` on the machine.
+Needs `node`, `npm`, `git` and an authenticated `gh` on the machine.
 
 Using Pencils Down in your repository? Add the badge (`/init-repo` offers to do it for you):
 
@@ -132,9 +132,9 @@ them.
 
 ## Dependencies
 
-`init-repo` runs the Narrative and ontology-kit installers. It looks for checkouts beside the target
-repository (`../Narrative` and `../ontology-kit`); pass `--narrative` / `--ontology-kit` to point
-elsewhere. Without a checkout, each falls back to `npx` from GitHub, pinned to a commit.
+`init-repo` runs the Narrative and ontology-kit installers from its own copies, so it
+downloads neither. `installer/vendor/vendor.json` names the public commit each copy comes from. To run another
+checkout of either, pass `--narrative <checkout>` or `--ontology-kit <checkout>`.
 
 In a repository that already has the ontology kit, a full run updates the kit's four scripts to the
 version it installs. It replaces local edits to those scripts, and keeps `ontology.config.json` and
@@ -142,8 +142,8 @@ the ontology's content. A `--skills-only` run leaves the ontology scripts as the
 
 ## What it runs and changes
 
-The plugin is Markdown only; `/init-repo` fetches the installer from this repository at a pinned
-commit. The plugin's [README](plugins/pencils-down/README.md#what-it-runs-and-changes) lists every
+The plugin is Markdown only; `/init-repo` fetches one package, the installer, from this repository at a
+pinned commit. The plugin's [README](plugins/pencils-down/README.md#what-it-runs-and-changes) lists every
 file it writes, program it runs and GitHub setting it changes.
 
 `/init-repo` also adds promotion to your repository: a new `AGENTS.md` names and links Pencils Down
@@ -155,7 +155,7 @@ and Project Narrative, and your README gets a Pencils Down badge if you say yes.
 | Folder | What it holds |
 | --- | --- |
 | `plugins/pencils-down/` | The plugin as the marketplace and the Claude plugin directory ship it: its manifest, README and the `init-repo` skill. Markdown and JSON only. |
-| `installer/` | The installer `/init-repo` runs and its assets (templates and the feature lifecycle kit). `package.json` exposes it to `npx`. |
+| `installer/` | The installer, its assets (templates and the feature lifecycle kit), its copies of the Narrative and ontology-kit installers, and the catalog and service registry checks. `package.json` exposes them to `npx`. |
 | `site/` | The homepage, deployed to GitHub Pages. |
 
 ## Updating from 1.x
