@@ -146,6 +146,10 @@ The plugin is Markdown only; `/init-repo` fetches the installer from this reposi
 commit. The plugin's [README](plugins/pencils-down/README.md#what-it-runs-and-changes) lists every
 file it writes, program it runs and GitHub setting it changes.
 
+`/init-repo` also adds promotion to your repository: a new `AGENTS.md` names and links Pencils Down
+and Project Narrative, and your README gets a Pencils Down badge if you say yes. The plugin's README
+[says where](plugins/pencils-down/README.md#promotion-it-adds-to-your-repository).
+
 ## Repository layout
 
 | Folder | What it holds |

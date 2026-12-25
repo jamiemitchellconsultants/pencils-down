@@ -6,7 +6,7 @@
     {
       "name": "pencils-down",
       "source": "./plugins/pencils-down",
-      "description": "Pencils Down: gated, stop-at-every-boundary feature delivery with AI agents, set up by /init-repo.",
+      "description": "Pencils Down: gated, stop-at-every-boundary feature delivery with AI agents, set up by /init-repo. It promotes Pencils Down in your repository: a line in the AGENTS.md it writes names and links it, and a README badge does too if you say yes.",
       "category": "development",
       "keywords": [
         "claude-code",

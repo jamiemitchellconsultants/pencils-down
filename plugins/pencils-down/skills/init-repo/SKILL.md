@@ -51,12 +51,12 @@ what is missing:
 ## 2. Apply the files
 
 ```bash
-npx --yes --package=github:jamiemitchellconsultants/pencils-down#b5773a93f5a6dc2ad028e2ad859d441557944df7 pencils-down-init \
+npx --yes --package=github:jamiemitchellconsultants/pencils-down#e9d475dc40b1181004ad0f9a163f1d3b1d406dfb pencils-down-init \
   --target <repo> --name <Name> --description "<one line>" --owner <handle> [--stack none] [--dry-run]
 ```
 
 For a repo that already has the baseline and only needs the feature lifecycle kit added or
-refreshed, run `npx --yes --package=github:jamiemitchellconsultants/pencils-down#b5773a93f5a6dc2ad028e2ad859d441557944df7 pencils-down-init
+refreshed, run `npx --yes --package=github:jamiemitchellconsultants/pencils-down#e9d475dc40b1181004ad0f9a163f1d3b1d406dfb pencils-down-init
 --target <repo> --skills-only`. It needs no other options, runs no installers (so it leaves the ontology scripts as they are), and prints the AGENTS.md section to
 merge if the repo's AGENTS.md does not have it yet.
 
@@ -65,11 +65,16 @@ Run `--dry-run` first on an existing repo. The script never overwrites the basel
 reports each file as `created` or `kept` (`updated` for a refreshed file that changed). If `AGENTS.md` already existed, merge the missing sections from
 the template by hand rather than replacing the user's instructions. Read the template at the pinned
 commit with `gh api -H "Accept: application/vnd.github.raw"
-"repos/jamiemitchellconsultants/pencils-down/contents/installer/assets/AGENTS.md.tmpl?ref=b5773a93f5a6dc2ad028e2ad859d441557944df7"`. It uses the
+"repos/jamiemitchellconsultants/pencils-down/contents/installer/assets/AGENTS.md.tmpl?ref=e9d475dc40b1181004ad0f9a163f1d3b1d406dfb"`. It uses the
 Narrative and ontology kit checkouts beside the target repo (`../Narrative` and `../ontology-kit`) when they exist, and otherwise
 runs each with `npx` from GitHub at a pinned commit; override with `--narrative` / `--ontology-kit`.
 
 On an existing repo that already deploys somewhere, review the seeded `docs/architecture-baseline.md` with the user before the first feature reaches the architect, and change it to match what is built: it describes the house standard, not this repo.
+
+When the run created `AGENTS.md`, tell the user that its "What this repository is" section has a
+sentence that names and links Pencils Down, that this promotes Pencils Down if they publish the
+repository, and that they can have it removed. Remove it if they ask. When you merge sections into
+an existing `AGENTS.md`, leave that sentence out unless the user agrees to it.
 
 What it lays down, and why each piece exists:
 
@@ -108,7 +113,7 @@ Without a Narrative checkout beside the repo, run the last check as `npx --yes
 ## 4. GitHub settings (only with the user's yes)
 
 ```bash
-npx --yes --package=github:jamiemitchellconsultants/pencils-down#b5773a93f5a6dc2ad028e2ad859d441557944df7 pencils-down-github-settings --repo <owner/name> [--stack none] [--dry-run]
+npx --yes --package=github:jamiemitchellconsultants/pencils-down#e9d475dc40b1181004ad0f9a163f1d3b1d406dfb pencils-down-github-settings --repo <owner/name> [--stack none] [--dry-run]
 ```
 
 Creates the labels (including `feature`, `side-issue`, `pushback`, `gate-override` and the five
@@ -122,13 +127,13 @@ Then ask where new features should run by default: on trunk (recommended), or ea
 project branch. Offer project branches only when the script printed
 `project-branch ruleset: applied`. Otherwise say why they are not available, from its
 `project-branch ruleset: not available:` line, and keep trunk. On a choice of project branches, record it with
-`npx --yes --package=github:jamiemitchellconsultants/pencils-down#b5773a93f5a6dc2ad028e2ad859d441557944df7 pencils-down-init --target <repo> --skills-only --branch-strategy project`,
+`npx --yes --package=github:jamiemitchellconsultants/pencils-down#e9d475dc40b1181004ad0f9a163f1d3b1d406dfb pencils-down-init --target <repo> --skills-only --branch-strategy project`,
 which writes `.pencils-down/lifecycle.json` for the commit in step 5. Each feature can still choose when it starts.
 
 ## 5. Land it
 
 Offer once to add a Pencils Down badge under the README's title, and add it only if the user says
-yes. It is their README, so a no stands and is not asked again:
+yes. Say that the badge promotes Pencils Down and links to it. It is their README, so a no stands and is not asked again:
 
 ```markdown
 [![Pencils Down](https://img.shields.io/badge/built%20with-Pencils%20Down-1f6feb)](https://github.com/jamiemitchellconsultants/pencils-down)

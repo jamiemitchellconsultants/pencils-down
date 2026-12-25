@@ -38,6 +38,21 @@ Website: [jamiemitchellconsultants.github.io/pencils-down](https://jamiemitchell
 Source, docs and a comparison with Spec Kit, BMAD and Superpowers:
 [github.com/jamiemitchellconsultants/pencils-down](https://github.com/jamiemitchellconsultants/pencils-down).
 
+## Promotion it adds to your repository
+
+`/init-repo` writes mentions of its author's products into files you may publish:
+
+- **`AGENTS.md`, by default.** When it writes a new `AGENTS.md`, one sentence says that the
+  repository is set up for Pencils Down and links to Pencils Down on GitHub.
+- **Your README, only if you say yes.** It offers once to add a "built with Pencils Down" badge that
+  links to Pencils Down on GitHub.
+- **Project Narrative, by default.** `AGENTS.md` names and links Project Narrative, the decision
+  history tool by the same author, and a comment at the top of `Narrative.md` names it.
+
+You can delete the `AGENTS.md` sentence and the badge at any time. Nothing depends on them, and a
+later run does not put them back into a file that exists. It adds no credit to your commits, issues
+or pull requests.
+
 ## What it runs and changes
 
 The plugin has no hooks or MCP servers. Everything it does runs on your machine, in the repository
