@@ -78,7 +78,7 @@ You can run the installer yourself and finish the setup by hand:
    [npm](https://www.npmjs.com/package/pencils-down) with your own name, description and GitHub handle:
 
    ```
-   npx pencils-down@2.7.1 --target . --name "MyProject" --description "What it does, in one line" --owner your-github-handle --stack none
+   npx pencils-down@2.8.0 --target . --name "MyProject" --description "What it does, in one line" --owner your-github-handle --stack none
    ```
 
    For a .NET project, use `--stack dotnet`. To preview the changes, add `--dry-run`. It keeps the
@@ -99,8 +99,13 @@ You can run the installer yourself and finish the setup by hand:
    `--dry-run` to see each change first. On Windows, run it in Git Bash.
 
    ```
-   npx --package=pencils-down@2.7.1 pencils-down-github-settings --repo your-github-handle/your-repo --stack none
+   npx --package=pencils-down@2.8.0 pencils-down-github-settings --repo your-github-handle/your-repo --stack none --admin-bypass off
    ```
+
+   With `--admin-bypass off` the rules hold for administrators too. GitHub lets nobody approve their
+   own pull request, so if you are the only code owner you could not merge your own. Use
+   `--admin-bypass on` in that case: any administrator can then merge without an approval or with a
+   failing check.
 
 To refresh the lifecycle kit later, run `npx pencils-down@<version> --target . --skills-only`.
 
@@ -108,7 +113,7 @@ Installed under the old names (`james-init-repo@james-plugins` from
 `jamiemitchellconsultants/claude-plugins`)? Remove that marketplace with
 `/plugin marketplace remove james-plugins`, then install it again as above.
 
-Using Pencils Down in your repository? Add the badge (`/init-repo` offers to do it for you):
+Using Pencils Down in your repository? You can add the badge yourself; `/init-repo` does not:
 
 ```markdown
 [![Pencils Down](https://img.shields.io/badge/built%20with-Pencils%20Down-1f6feb)](https://github.com/jamiemitchellconsultants/pencils-down)
@@ -130,7 +135,7 @@ The `init-repo` skill and the `npx` installer lay down the same pieces:
 | Architecture baseline | .NET only. `docs/architecture-baseline.md`, the house deployment standard that `feature-architect` starts from. Written once; after that the repo owns it. |
 | `CODEOWNERS` | Combined with branch protection, the code owner must approve every PR. |
 | Feature lifecycle kit | The persona skills below, their gate scripts and the `feature-gate` workflow, which runs the gate, AI-fingerprint and ontology checks in one job so each pull-request event costs one runner minute. |
-| GitHub settings (opt-in, a separate command with `npx`) | Labels, Actions permissions, and protection on `main`: PR required, one code-owner approval, `feature-gate` required, admin override kept, no force-push or deletion. |
+| GitHub settings (opt-in, a separate command with `npx`) | Labels, Actions permissions, and protection on `main`: PR required, one code-owner approval, `feature-gate` required, no force-push or deletion. You choose whether admins can bypass it. |
 
 Existing files are kept, not overwritten, except the lifecycle kit and the ontology kit's scripts,
 which are refreshed on each run. `--dry-run` shows what would change. `--skills-only` adds or refreshes just the lifecycle kit.
@@ -194,9 +199,9 @@ The plugin is Markdown only; `/init-repo` fetches one package, the installer, fr
 pinned commit. The plugin's [README](plugins/pencils-down/README.md#what-it-runs-and-changes) lists every
 file it writes, program it runs and GitHub setting it changes.
 
-`/init-repo` also adds promotion to your repository: a new `AGENTS.md` names and links Pencils Down
-and Project Narrative, and your README gets a Pencils Down badge if you say yes. The plugin's README
-[says where](plugins/pencils-down/README.md#promotion-it-adds-to-your-repository).
+`/init-repo` adds no promotion of Pencils Down to your repository. The `AGENTS.md` it writes links to
+Project Narrative, a tool by the same author that it installs. The plugin's README
+[says where](plugins/pencils-down/README.md#links-it-adds-to-your-repository).
 
 ## Repository layout
 

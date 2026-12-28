@@ -4,31 +4,41 @@
 #     labels: feature, side-issue, pushback, gate-override and phase:<persona>
 #   - Actions workflow permissions (Project Narrative opens proposal PRs)
 #   - branch protection on the default branch: PR required, one code-owner approval,
-#     `feature-gate` required (it runs the AI-fingerprint and ontology checks too), admins NOT
-#     enforced (owner override), no force-push/deletion
-#   - one ruleset, "pencils-down project branches", giving every project/* branch the same rules,
-#     with repository admins as the bypass. It is found by name, so a second run updates it. Where
-#     GitHub offers no rulesets the script says so and why, and everything else is still applied.
+#     `feature-gate` required (it runs the AI-fingerprint and ontology checks too), no
+#     force-push/deletion
+#   - one ruleset, "pencils-down project branches", giving every project/* branch the same rules.
+#     It is found by name, so a second run updates it. Where GitHub offers no rulesets the script says so and why, and everything else is still applied.
 #     The last line it prints for it is "project-branch ruleset: applied", "... : dry run" or
 #     "... : not available: <why>"; init-repo reads that line.
 #
-# Usage: apply-github-settings.sh --repo <owner/name> [--branch main] [--stack dotnet|none] [--dry-run]
+# --admin-bypass says whether repository admins can merge past those rules, on the default branch and
+# on project branches. It has no default: on weakens the protection, and off stops an only code owner
+# from merging their own pull requests, so the owner chooses.
+#
+# Usage: apply-github-settings.sh --repo <owner/name> --admin-bypass on|off [--branch main] [--stack dotnet|none] [--dry-run]
 #
 # The branch must already exist on the remote. This changes shared state, so run it only after the
 # user has agreed to it.
 set -euo pipefail
 
-repo=""; branch="main"; stack="dotnet"; dry=0
+repo=""; branch="main"; stack="dotnet"; bypass=""; dry=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --repo) repo="${2:?--repo needs a value}"; shift 2 ;;
     --branch) branch="${2:?--branch needs a value}"; shift 2 ;;
     --stack) stack="${2:?--stack needs a value}"; shift 2 ;;
+    --admin-bypass) bypass="${2:-}"; shift; [ $# -eq 0 ] || shift ;;
     --dry-run) dry=1; shift ;;
     *) echo "apply-github-settings: unknown option $1" >&2; exit 1 ;;
   esac
 done
 [ -n "$repo" ] || { echo "apply-github-settings: --repo is required" >&2; exit 1; }
+# actor_id 5 is the repository admin role.
+case "$bypass" in
+  on) enforce_admins=false; bypass_actors='[{"actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "always"}]' ;;
+  off) enforce_admins=true; bypass_actors='[]' ;;
+  *) echo "apply-github-settings: --admin-bypass must be on or off: can repository admins merge without a code owner's approval or with a failing check?" >&2; exit 1 ;;
+esac
 
 do_gh() {
   echo "  gh $*"
@@ -59,10 +69,10 @@ do_gh api -X PUT "repos/$repo/actions/permissions/workflow" \
   -f default_workflow_permissions=write -F can_approve_pull_request_reviews=true
 
 echo "Branch protection on $branch"
-protection=$(cat <<'JSON'
+protection=$(cat <<JSON
 {
   "required_status_checks": {"strict": false, "contexts": ["feature-gate"]},
-  "enforce_admins": false,
+  "enforce_admins": $enforce_admins,
   "required_pull_request_reviews": {
     "required_approving_review_count": 1,
     "require_code_owner_reviews": true,
@@ -81,14 +91,13 @@ if [ "$dry" -eq 0 ]; then
     --jq '{checks: .required_status_checks.checks, enforce_admins: .enforce_admins.enabled, codeowners: .required_pull_request_reviews.require_code_owner_reviews}'
 fi
 echo "Ruleset for project branches"
-# actor_id 5 is the repository admin role: admins bypass it, as they bypass the default branch's protection.
-ruleset=$(cat <<'JSON'
+ruleset=$(cat <<JSON
 {
   "name": "pencils-down project branches",
   "target": "branch",
   "enforcement": "active",
   "conditions": {"ref_name": {"include": ["refs/heads/project/*"], "exclude": []}},
-  "bypass_actors": [{"actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "always"}],
+  "bypass_actors": $bypass_actors,
   "rules": [
     {"type": "pull_request", "parameters": {
       "required_approving_review_count": 1,

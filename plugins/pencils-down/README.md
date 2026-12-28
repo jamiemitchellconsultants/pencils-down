@@ -45,20 +45,12 @@ Website: [jamiemitchellconsultants.github.io/pencils-down](https://jamiemitchell
 Source, docs and a comparison with Spec Kit, BMAD and Superpowers:
 [github.com/jamiemitchellconsultants/pencils-down](https://github.com/jamiemitchellconsultants/pencils-down).
 
-## Promotion it adds to your repository
+## Links it adds to your repository
 
-`/init-repo` writes mentions of its author's products into files you may publish:
-
-- **`AGENTS.md`, by default.** When it writes a new `AGENTS.md`, one sentence says that the
-  repository is set up for Pencils Down and links to Pencils Down on GitHub.
-- **Your README, only if you say yes.** It offers once to add a "built with Pencils Down" badge that
-  links to Pencils Down on GitHub.
-- **Project Narrative, by default.** `AGENTS.md` names and links Project Narrative, the decision
-  history tool by the same author, and a comment at the top of `Narrative.md` names it.
-
-You can delete the `AGENTS.md` sentence and the badge at any time. Nothing depends on them, and a
-later run does not put them back into a file that exists. It adds no credit to your commits, issues
-or pull requests.
+`/init-repo` adds no badge, credit or promotional link for Pencils Down to your files, commits,
+issues or pull requests. It does install Project Narrative, a decision history tool by the same author: `AGENTS.md`
+names and links it where it explains how to use it, and a comment at the top of `Narrative.md` names
+it.
 
 ## What it runs and changes
 
@@ -85,7 +77,8 @@ you point `/init-repo` at, and the only service it talks to is GitHub, through y
     requests. Every workflow in the repository gets those permissions. An approval from Actions
     does not count as a code owner's approval;
   - protect the default branch: pull request required, one code-owner approval, `feature-gate`
-    required (it also runs the AI-fingerprint and ontology checks), no force-push or deletion, admin override kept.
+    required (it also runs the AI-fingerprint and ontology checks), no force-push or deletion. `/init-repo` asks
+    you separately whether repository admins can bypass this.
 
   `--dry-run` prints each call without making it.
 - **During a feature.** The lifecycle skills and `scripts/feature.mjs` call `gh` in the

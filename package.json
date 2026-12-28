@@ -1,7 +1,7 @@
 {
   "name": "pencils-down",
-  "version": "2.7.1",
-  "description": "Installer for Pencils Down: gated feature delivery with AI coding agents.",
+  "version": "2.8.0",
+  "description": "Spec-driven development with a human in the loop: sets up a repository so AI coding agents deliver features in gated phases, enforced by a CI check.",
   "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "repository": {
@@ -23,5 +23,19 @@
   ],
   "engines": {
     "node": ">=24"
-  }
+  },
+  "keywords": [
+    "spec-driven-development",
+    "human-in-the-loop",
+    "ai-agents",
+    "coding-agent",
+    "claude-code",
+    "github-copilot",
+    "codex",
+    "opencode",
+    "agent-skills",
+    "agents-md",
+    "code-review",
+    "workflow"
+  ]
 }

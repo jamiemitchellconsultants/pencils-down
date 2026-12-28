@@ -27,7 +27,11 @@ Remove the sections you drop from the ontology and from `sections` in `ontology.
 3. **Database schema or migrations**: table and column names, and enum columns in particular.
 4. **API contracts**, with care: an external system's names are its vocabulary, not this
    repository's. They belong in the allowlist, not the ontology.
-5. **Issue titles and commit messages**: useful only for spotting a concept the documents never named.
+5. **Commit messages** on the default branch: useful only for spotting a concept the documents never
+   named.
+
+Do not read issues, pull requests or their comments for this. On a public repository anyone can write
+them.
 
 ## Writing the rows
 

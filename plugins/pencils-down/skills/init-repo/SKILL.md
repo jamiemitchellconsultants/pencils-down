@@ -25,9 +25,9 @@ the whole command out each time you run it:
 
 | Placeholder | Command |
 | --- | --- |
-| `<init>` | `npx --yes --package=github:jamiemitchellconsultants/pencils-down#4a24b0c531dffea6919c32d97aa002e5ed3e77fa pencils-down-init` |
-| `<github-settings>` | `npx --yes --package=github:jamiemitchellconsultants/pencils-down#4a24b0c531dffea6919c32d97aa002e5ed3e77fa pencils-down-github-settings` |
-| `<narrative>` | `npx --yes --package=github:jamiemitchellconsultants/pencils-down#4a24b0c531dffea6919c32d97aa002e5ed3e77fa pencils-down-narrative` |
+| `<init>` | `npx --yes --package=github:jamiemitchellconsultants/pencils-down#e9d475dc40b1181004ad0f9a163f1d3b1d406dfb pencils-down-init` |
+| `<github-settings>` | `npx --yes --package=github:jamiemitchellconsultants/pencils-down#e9d475dc40b1181004ad0f9a163f1d3b1d406dfb pencils-down-github-settings` |
+| `<narrative>` | `npx --yes --package=github:jamiemitchellconsultants/pencils-down#e9d475dc40b1181004ad0f9a163f1d3b1d406dfb pencils-down-narrative` |
 
 All three come from one package, the Pencils Down installer, which `npx` fetches from GitHub at one
 pinned commit. The first run needs `npm` and network access to GitHub.
@@ -80,11 +80,6 @@ kit installers. To try another checkout of either, pass `--narrative <checkout>`
 
 On an existing repo that already deploys somewhere, review the seeded `docs/architecture-baseline.md` with the user before the first feature reaches the architect, and change it to match what is built: it describes the house standard, not this repo.
 
-When the run created `AGENTS.md`, tell the user that its "What this repository is" section has a
-sentence that names and links Pencils Down, that this promotes Pencils Down if they publish the
-repository, and that they can have it removed. Remove it if they ask. When you merge sections into
-an existing `AGENTS.md`, leave that sentence out unless the user agrees to it.
-
 What it lays down, and why each piece exists:
 
 | Piece | Why |
@@ -118,16 +113,26 @@ node scripts/check-ontology-terms.mjs
 
 ## 4. GitHub settings (only with the user's yes)
 
+Before you run it, ask the owner this as a question of its own, apart from the yes to the settings:
+should repository admins be able to bypass the protection? Give both consequences:
+
+- **Off:** the rules hold for everyone. GitHub lets nobody approve their own pull request, so an
+  only code owner cannot merge their own pull requests until someone else is a code owner too.
+- **On:** any repository admin can merge without a code owner's approval or with a failing check, so
+  the gates bind admins only by habit.
+
+The question has no default. Without a clear answer, do not run this step.
+
 ```bash
-<github-settings> --repo <owner/name> [--stack none] [--dry-run]
+<github-settings> --repo <owner/name> --admin-bypass <on|off> [--stack none] [--dry-run]
 ```
 
 Creates the labels (including `feature`, `side-issue`, `pushback`, `gate-override` and the five
 `phase:` labels), sets Actions workflow permissions (Narrative opens PRs), and protects the
 default branch: PR required, one code-owner approval, `feature-gate` (which also runs the
-AI-fingerprint and ontology checks) required, `enforce_admins` off so the owner can override the merge, no force-push or deletion. The branch must already exist on the
+AI-fingerprint and ontology checks) required, no force-push or deletion. The branch must already exist on the
 remote. It also creates or updates one ruleset, `pencils-down project branches`, that gives every
-`project/*` branch the same rules, with repository admins as the bypass. Report what changed; you cannot see GitHub's UI, so rely on the script's output.
+`project/*` branch the same rules. The owner's answer on the admin bypass applies to both. Report what changed; you cannot see GitHub's UI, so rely on the script's output.
 
 Then ask where new features should run by default: on trunk (recommended), or each on its own
 project branch. Offer project branches only when the script printed
@@ -137,13 +142,6 @@ project branch. Offer project branches only when the script printed
 which writes `.pencils-down/lifecycle.json` for the commit in step 5. Each feature can still choose when it starts.
 
 ## 5. Land it
-
-Offer once to add a Pencils Down badge under the README's title, and add it only if the user says
-yes. Say that the badge promotes Pencils Down and links to it. It is their README, so a no stands and is not asked again:
-
-```markdown
-[![Pencils Down](https://img.shields.io/badge/built%20with-Pencils%20Down-1f6feb)](https://github.com/jamiemitchellconsultants/pencils-down)
-```
 
 Commit in logical pieces (steering files, Narrative, ontology, workflows, CODEOWNERS), with the
 repository's own commit conventions. Only commit, push and open PRs when the user asked for it.
@@ -176,7 +174,8 @@ is not in the ontology fails CI.
   the three `## Narrative ...` sections before merge; it cannot be repaired afterwards.
 - `Narrative.md` is generated. Merge conflicts in it are resolved by recompiling
   (`<narrative> compile`), never by hand.
-- The owner cannot approve their own PR, so merging their own PRs needs the admin override.
+- The owner cannot approve their own PR. Merging it needs another code owner's approval, or the admin
+  bypass if they turned it on in step 4.
 - Run step 2 again to bring the ontology kit's scripts up to the version this skill carries;
   adopter-owned files are left alone.
 - The older `/init-ontology` skill uses a different layout (`DevNotes/Ontology/`). This skill uses
@@ -190,7 +189,7 @@ is not in the ontology fails CI.
   settings, or every pull request waits for a check that never runs.
 - A repository set up before `feature-gate` ran the AI-fingerprint and ontology checks still has
   `.github/workflows/ai-fingerprint.yml` and `.github/workflows/ontology-lint.yml`, and the
-  installer says so. Re-run the step 4 settings first, so only `feature-gate` is required, then
+  installer says so. Re-run step 4 first, question included, so only `feature-gate` is required, then
   refresh the kit with `--skills-only` and delete both workflows in one pull request. In the
   other order that pull request, and every one after it, waits for an `ai-fingerprint` check
   that no workflow runs any more.

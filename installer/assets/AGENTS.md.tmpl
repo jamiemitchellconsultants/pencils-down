@@ -8,7 +8,7 @@ These instructions apply to the entire repository and are the canonical project 
 
 {{PROJECT_NAME}}: {{DESCRIPTION}}
 
-It is set up for [Pencils Down](https://github.com/jamiemitchellconsultants/pencils-down): the developer does not type changes, agents make them in gated phases and stop at every boundary for review.
+The developer does not type changes: agents make them in gated phases and stop at every boundary for review.
 <!-- if:dotnet -->
 The codebase is .NET.
 <!-- endif -->
@@ -117,7 +117,7 @@ Every pull request body must carry an `AI-Fingerprint:` footer line proving it w
   ```
 - The hash is stable while `origin/<base>` advances (the merge-base doesn't move unless this branch is itself rebased), but changes with every commit pushed to the branch — recompute and update the PR body's footer line after any push that changes `HEAD`, or the `feature-gate` check will fail on the stale hash. On macOS without `sha256sum`, use `shasum -a 256` in its place.
 - The `feature-gate` check (`.github/workflows/feature-gate.yml`) recomputes the same hash from `merge-base(base, head)..head` on every `pull_request` event and compares it against the body's `AI-Fingerprint:` line, wherever this section is in `AGENTS.md` on the pull request's base branch. A missing or mismatched fingerprint is a **failing** check.
-- There is no author exemption. A human committing directly is expected to run the same two commands. An administrator can bypass a red check, since `enforce_admins` is off.
+- There is no author exemption. A human committing directly is expected to run the same two commands. An administrator can merge past a red check only where the owner turned the admin bypass on.
 - Supplying a pull-request body replaces the repository template wholesale (same rule as the Narrative sections above) — if you pass a body, carry the `## PR Metadata` heading and the `AI-Fingerprint:` footer in it yourself.
 - The `## PR Metadata` heading goes after the Narrative sections. The Narrative action reads each section until the next level-two heading, and a horizontal rule does not end one, so a footer without its heading becomes part of the Narrative consequences. A horizontal rule inside a Narrative section is kept.
 - A narrative proposal pull request (branch `automation/narrative-pr-<number>`, opened by `github-actions[bot]`) is exempt: the Narrative action writes its body, and the check skips it.
