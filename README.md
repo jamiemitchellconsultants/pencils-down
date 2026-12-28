@@ -78,7 +78,7 @@ You can run the installer yourself and finish the setup by hand:
    [npm](https://www.npmjs.com/package/pencils-down) with your own name, description and GitHub handle:
 
    ```
-   npx pencils-down@2.8.0 --target . --name "MyProject" --description "What it does, in one line" --owner your-github-handle --stack none
+   npx pencils-down@2.8.1 --target . --name "MyProject" --description "What it does, in one line" --owner your-github-handle --stack none
    ```
 
    For a .NET project, use `--stack dotnet`. To preview the changes, add `--dry-run`. It keeps the
@@ -99,7 +99,7 @@ You can run the installer yourself and finish the setup by hand:
    `--dry-run` to see each change first. On Windows, run it in Git Bash.
 
    ```
-   npx --package=pencils-down@2.8.0 pencils-down-github-settings --repo your-github-handle/your-repo --stack none --admin-bypass off
+   npx --package=pencils-down@2.8.1 pencils-down-github-settings --repo your-github-handle/your-repo --stack none --admin-bypass off
    ```
 
    With `--admin-bypass off` the rules hold for administrators too. GitHub lets nobody approve their

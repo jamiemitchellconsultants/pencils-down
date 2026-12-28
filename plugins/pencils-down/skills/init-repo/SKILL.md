@@ -25,9 +25,9 @@ the whole command out each time you run it:
 
 | Placeholder | Command |
 | --- | --- |
-| `<init>` | `npx --yes --package=github:jamiemitchellconsultants/pencils-down#604fa1943ff3e634367afb31515d9f847ed16323 pencils-down-init` |
-| `<github-settings>` | `npx --yes --package=github:jamiemitchellconsultants/pencils-down#604fa1943ff3e634367afb31515d9f847ed16323 pencils-down-github-settings` |
-| `<narrative>` | `npx --yes --package=github:jamiemitchellconsultants/pencils-down#604fa1943ff3e634367afb31515d9f847ed16323 pencils-down-narrative` |
+| `<init>` | `npx --yes --package=github:jamiemitchellconsultants/pencils-down#e9d475dc40b1181004ad0f9a163f1d3b1d406dfb pencils-down-init` |
+| `<github-settings>` | `npx --yes --package=github:jamiemitchellconsultants/pencils-down#e9d475dc40b1181004ad0f9a163f1d3b1d406dfb pencils-down-github-settings` |
+| `<narrative>` | `npx --yes --package=github:jamiemitchellconsultants/pencils-down#e9d475dc40b1181004ad0f9a163f1d3b1d406dfb pencils-down-narrative` |
 
 All three come from one package, the Pencils Down installer, which `npx` fetches from GitHub at one
 pinned commit. The first run needs `npm` and network access to GitHub.
@@ -58,7 +58,7 @@ what is missing:
 - **Is the repo new and empty, or does it already have code and a protected `main`?** This decides
   how the baseline lands (step 5).
 - Whether to also apply the **GitHub settings** now. They change shared state, so get an explicit
-  yes before running step 4.
+  yes before running step 4. That step also needs the owner's own answer on the admin bypass.
 
 ## 2. Apply the files
 
@@ -121,7 +121,13 @@ should repository admins be able to bypass the protection? Give both consequence
 - **On:** any repository admin can merge without a code owner's approval or with a failing check, so
   the gates bind admins only by habit.
 
-The question has no default. Without a clear answer, do not run this step.
+The question has no default, and only the owner can answer it:
+
+- A yes to the settings is not an answer to it.
+- Never choose for the owner, even when they are the only code owner or one answer looks obviously
+  right. Do not pick one now and offer to change it later.
+- If you cannot ask, or have no answer, skip the whole of step 4, `--dry-run` included. Finish the
+  other steps, then end by asking the question and saying that the GitHub settings are not applied.
 
 ```bash
 <github-settings> --repo <owner/name> --admin-bypass <on|off> [--stack none] [--dry-run]

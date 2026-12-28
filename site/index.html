@@ -253,7 +253,7 @@ copilot plugin install pencils-down@pencils-down</code></pre>
     <ol class="steps">
       <li>In the root of your Git repository, run the installer from <a href="https://www.npmjs.com/package/pencils-down">npm</a>, with your own name, description and GitHub handle:</li>
     </ol>
-    <pre class="wrapped"><code>npx pencils-down@2.8.0 --target . --name "MyProject" --description "What it does, in one line" <span class="nb">--owner your-github-handle</span> <span class="nb">--stack none</span></code></pre>
+    <pre class="wrapped"><code>npx pencils-down@2.8.1 --target . --name "MyProject" --description "What it does, in one line" <span class="nb">--owner your-github-handle</span> <span class="nb">--stack none</span></code></pre>
     <p class="note" style="margin-bottom:20px">For a .NET project, use <code>--stack dotnet</code>. To preview the changes, add <code>--dry-run</code>.</p>
     <ol class="steps" start="2">
       <li>Ask your coding agent to fill in the project's vocabulary:</li>
@@ -263,7 +263,7 @@ copilot plugin install pencils-down@pencils-down</code></pre>
       <li>Commit the files and push them to <code>main</code> on GitHub.</li>
       <li>Optional, but it is what makes the gates binding: create the labels, let Actions write to the repository and open pull requests, and protect <code>main</code>. Add <code>--dry-run</code> to see each change first. On Windows, run it in Git Bash.</li>
     </ol>
-    <pre class="wrapped"><code>npx --package=pencils-down@2.8.0 pencils-down-github-settings <span class="nb">--repo your-github-handle/your-repo</span> <span class="nb">--stack none</span> <span class="nb">--admin-bypass off</span></code></pre>
+    <pre class="wrapped"><code>npx --package=pencils-down@2.8.1 pencils-down-github-settings <span class="nb">--repo your-github-handle/your-repo</span> <span class="nb">--stack none</span> <span class="nb">--admin-bypass off</span></code></pre>
     <p class="note">With <code>--admin-bypass off</code> the rules hold for administrators too. GitHub lets nobody approve their own pull request, so if you are the only code owner you could not merge your own. Use <code>--admin-bypass on</code> in that case: any administrator can then merge without an approval or with a failing check.</p>
     <p class="note">Needs Node.js 24 or later with <code>npm</code>, <code>git</code> and an authenticated <code>gh</code>. Full details in the <a href="https://github.com/jamiemitchellconsultants/pencils-down#readme">README</a>.</p>
     <p class="note">The plugin itself is Markdown only. <code>/init-repo</code> fetches one package, its installer, from this repository at a pinned commit, and the <a href="https://github.com/jamiemitchellconsultants/pencils-down/blob/main/plugins/pencils-down/README.md#what-it-runs-and-changes">plugin README</a> lists every file it writes, program it runs and GitHub setting it changes.</p>

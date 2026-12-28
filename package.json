@@ -1,6 +1,6 @@
 {
   "name": "pencils-down",
-  "version": "2.8.0",
+  "version": "2.8.1",
   "description": "Spec-driven development with a human in the loop: sets up a repository so AI coding agents deliver features in gated phases, enforced by a CI check.",
   "license": "SEE LICENSE IN LICENSE",
   "type": "module",
