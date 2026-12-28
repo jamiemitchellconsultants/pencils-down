@@ -61,6 +61,8 @@
   }
   code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
   p code, li code, td code { background: var(--surface); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; }
+  .nb { white-space: nowrap; }
+  pre.wrapped { white-space: pre-wrap; overflow-wrap: anywhere; }
   .note { color: var(--muted); font-size: 15px; margin: 10px 0 0; }
   section { padding: 56px 0; border-bottom: 1px solid var(--line); }
   h2 { font-size: 30px; line-height: 1.2; margin: 0 0 16px; letter-spacing: -.01em; }
@@ -144,9 +146,9 @@
       <a class="btn" href="https://github.com/jamiemitchellconsultants/pencils-down">View on GitHub</a>
       <a class="btn" href="https://dev.to/jamiemitchellconsultants/pencils-down-how-i-stopped-typing-code-without-sacrificing-discipline-3g07">Read why I built it</a>
     </div>
-    <pre><code>/plugin marketplace add jamiemitchellconsultants/pencils-down
-/plugin install pencils-down@pencils-down</code></pre>
-    <p class="note">Works with Claude Code, GitHub Copilot, Codex, opencode and Kiro. Free to use.</p>
+    <pre class="wrapped"><code>/plugin install pencils-down --marketplace jamiemitchellconsultants/pencils-down
+/init-repo</code></pre>
+    <p class="note">In Claude Code. Also works with <a href="#get-started">GitHub Copilot, Codex, opencode and Kiro</a>. Free to use.</p>
   </div>
 </header>
 
@@ -234,22 +236,35 @@
   <div class="wrap">
     <h2>Get started</h2>
     <ol class="steps">
-      <li>Install the plugin in Claude Code:</li>
+      <li>Install the plugin. In Claude Code:</li>
     </ol>
-    <pre><code>/plugin marketplace add jamiemitchellconsultants/pencils-down
-/plugin install pencils-down@pencils-down</code></pre>
-    <p class="note">Or in GitHub Copilot CLI:</p>
-    <pre><code>copilot plugin marketplace add jamiemitchellconsultants/pencils-down
+    <pre class="wrapped"><code>/plugin install pencils-down --marketplace jamiemitchellconsultants/pencils-down</code></pre>
+    <p class="note" style="margin-bottom:10px">In GitHub Copilot CLI:</p>
+    <pre class="wrapped"><code>copilot plugin marketplace add jamiemitchellconsultants/pencils-down
 copilot plugin install pencils-down@pencils-down</code></pre>
+    <p class="note" style="margin-bottom:10px">In Codex, opencode and other agents, install its skill from your repository's root:</p>
+    <pre class="wrapped"><code>npx skills add jamiemitchellconsultants/pencils-down</code></pre>
     <ol class="steps" start="2" style="margin-top:20px">
-      <li>Run <code>/init-repo</code> in a new or existing repository. It installs the persona skills, the <code>feature-gate</code> check, agent instructions, a decision history, a vocabulary check, pull-request guards and, if you choose, branch protection.</li>
-      <li>Start your first feature with the <code>feature</code> skill, in Claude Code, GitHub Copilot, Codex, opencode or Kiro.</li>
+      <li>Open your repository in your agent and run <code>/init-repo</code>, or ask it to run the <code>init-repo</code> skill. It works out what it can, asks you for the rest, and installs the persona skills, the <code>feature-gate</code> check, agent instructions, a decision history, a vocabulary check and pull-request guards. It asks before it changes any GitHub settings.</li>
+      <li>Start your first feature with the <code>feature</code> skill.</li>
     </ol>
-    <h3>Without the plugin</h3>
-    <p class="intro" style="margin-bottom:12px">Run the installer from <a href="https://www.npmjs.com/package/pencils-down">npm</a>, in the root of your Git repository, with your own name, description and GitHub handle:</p>
-    <pre><code>npx pencils-down@2.7.0 --target . --name "MyProject" --description "What it does, in one line" --owner your-github-handle --stack none</code></pre>
-    <p class="note" style="margin-bottom:20px">Needs Node.js 24 or later. For a .NET project, use <code>--stack dotnet</code>. To preview the changes, add <code>--dry-run</code>. It writes the files only: your agent then replaces the <code>Example*</code> rows in <code>docs/ontology.ttl</code>, and branch protection is a separate step.</p>
-    <p class="note">Needs <code>node</code>, <code>npm</code>, <code>git</code> and an authenticated <code>gh</code>. Full details in the <a href="https://github.com/jamiemitchellconsultants/pencils-down#readme">README</a>.</p>
+    <h3 id="npx">Without a plugin or skill</h3>
+    <p class="intro" style="margin-bottom:12px">You can run the installer yourself and finish the setup by hand:</p>
+    <ol class="steps">
+      <li>In the root of your Git repository, run the installer from <a href="https://www.npmjs.com/package/pencils-down">npm</a>, with your own name, description and GitHub handle:</li>
+    </ol>
+    <pre class="wrapped"><code>npx pencils-down@2.7.1 --target . --name "MyProject" --description "What it does, in one line" <span class="nb">--owner your-github-handle</span> <span class="nb">--stack none</span></code></pre>
+    <p class="note" style="margin-bottom:20px">For a .NET project, use <code>--stack dotnet</code>. To preview the changes, add <code>--dry-run</code>.</p>
+    <ol class="steps" start="2">
+      <li>Ask your coding agent to fill in the project's vocabulary:</li>
+    </ol>
+    <pre class="wrapped"><code>Finish the Pencils Down setup: replace the Example* rows in docs/ontology.ttl with the vocabulary this repository already uses, and drop any section left empty from sections.required in ontology.config.json. Run node scripts/build-ontology.mjs, then node scripts/check-ontology-terms.mjs, and fix what they report.</code></pre>
+    <ol class="steps" start="3" style="margin-top:20px">
+      <li>Commit the files and push them to <code>main</code> on GitHub.</li>
+      <li>Optional, but it is what makes the gates binding: create the labels, let Actions write to the repository and open pull requests, and protect <code>main</code>. Add <code>--dry-run</code> to see each change first. On Windows, run it in Git Bash.</li>
+    </ol>
+    <pre class="wrapped"><code>npx --package=pencils-down@2.7.1 pencils-down-github-settings <span class="nb">--repo your-github-handle/your-repo</span> <span class="nb">--stack none</span></code></pre>
+    <p class="note">Needs Node.js 24 or later with <code>npm</code>, <code>git</code> and an authenticated <code>gh</code>. Full details in the <a href="https://github.com/jamiemitchellconsultants/pencils-down#readme">README</a>.</p>
     <p class="note">The plugin itself is Markdown only. <code>/init-repo</code> fetches one package, its installer, from this repository at a pinned commit, and the <a href="https://github.com/jamiemitchellconsultants/pencils-down/blob/main/plugins/pencils-down/README.md#what-it-runs-and-changes">plugin README</a> lists every file it writes, program it runs and GitHub setting it changes.</p>
   </div>
 </section>

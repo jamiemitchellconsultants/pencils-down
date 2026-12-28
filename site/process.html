@@ -49,6 +49,8 @@
   }
   code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
   p code, li code, td code { background: var(--surface); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; }
+  .nb { white-space: nowrap; }
+  pre.wrapped { white-space: pre-wrap; overflow-wrap: anywhere; }
   .note { color: var(--muted); font-size: 15px; margin: 10px 0 0; }
   section { padding: 56px 0; border-bottom: 1px solid var(--line); }
   h2 { font-size: 30px; line-height: 1.2; margin: 0 0 16px; letter-spacing: -.01em; }
@@ -441,18 +443,20 @@ Checkpoint reached. Next: Architect, once PR #42 has been reviewed and merged.</
   <div class="wrap">
     <h2>Getting started</h2>
     <ol class="steps">
-      <li>Install the plugin in Claude Code:</li>
+      <li>Install the plugin. In Claude Code:</li>
     </ol>
-    <pre><code>/plugin marketplace add jamiemitchellconsultants/pencils-down
-/plugin install pencils-down@pencils-down</code></pre>
-    <p class="note">Or in GitHub Copilot CLI:</p>
-    <pre><code>copilot plugin marketplace add jamiemitchellconsultants/pencils-down
+    <pre class="wrapped"><code>/plugin install pencils-down --marketplace jamiemitchellconsultants/pencils-down</code></pre>
+    <p class="note" style="margin-bottom:10px">In GitHub Copilot CLI:</p>
+    <pre class="wrapped"><code>copilot plugin marketplace add jamiemitchellconsultants/pencils-down
 copilot plugin install pencils-down@pencils-down</code></pre>
+    <p class="note" style="margin-bottom:10px">In Codex, opencode and other agents, install its skill from your repository's root:</p>
+    <pre class="wrapped"><code>npx skills add jamiemitchellconsultants/pencils-down</code></pre>
     <ol class="steps" start="2" style="margin-top:20px">
-      <li>Run <code>/init-repo</code> in a new or existing repository.</li>
-      <li>Ask the <code>feature</code> skill to start a feature, choosing full or lite mode, in Claude Code, GitHub Copilot, Codex, opencode or Kiro.</li>
+      <li>Open your repository in your agent and run <code>/init-repo</code>, or ask it to run the <code>init-repo</code> skill. It works out what it can, asks you for the rest, and installs the persona skills, the <code>feature-gate</code> check, agent instructions, a decision history, a vocabulary check and pull-request guards. It asks before it changes any GitHub settings.</li>
+      <li>Ask the <code>feature</code> skill to start a feature, choosing full or lite mode.</li>
       <li>Describe your idea to the product owner, then review, merge, take a break, and let the next role begin.</li>
     </ol>
+    <p class="note">Rather not install a plugin or skill? <a href="./#npx">Run the installer yourself</a>.</p>
     <p class="note">Full details are in the <a href="https://github.com/jamiemitchellconsultants/pencils-down#readme">README</a>.</p>
   </div>
 </section>

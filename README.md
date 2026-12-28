@@ -13,11 +13,11 @@ check on GitHub, so the workflow does not depend on the agent remembering the ru
 Website: [jamiemitchellconsultants.github.io/pencils-down](https://jamiemitchellconsultants.github.io/pencils-down/).
 Why it exists: [Pencils Down: How I Stopped Typing Code Without Sacrificing Discipline](https://dev.to/jamiemitchellconsultants/pencils-down-how-i-stopped-typing-code-without-sacrificing-discipline-3g07).
 
-This repository is a Claude Code plugin marketplace that ships one plugin, `pencils-down`. Its
-`/init-repo` skill sets up a repository for Pencils Down. It installs the persona skills that
-take a feature from idea to acceptance and the gate that enforces their order. It also adds the
-pieces that support them: agent instructions, a decision history, a vocabulary check,
-pull-request guards and branch protection.
+This repository is a plugin marketplace for Claude Code and GitHub Copilot that ships one plugin,
+`pencils-down`. Its `/init-repo` skill sets up a repository for Pencils Down. It installs the
+persona skills that take a feature from idea to acceptance and the gate that enforces their order.
+It also adds the pieces that support them: agent instructions, a decision history, a vocabulary
+check, pull-request guards and branch protection.
 
 ## Less cognitive load for every persona
 
@@ -34,46 +34,79 @@ The diagram's source is [site/images/knowledge-transfer-comparison.drawio](site/
 
 ## Install
 
-In Claude Code 2.1.275 or later, one command adds the marketplace and installs the plugin:
+You need Node.js 24 or later with `npm`, `git` and an authenticated [`gh`](https://cli.github.com).
 
-```
-/plugin install pencils-down --marketplace jamiemitchellconsultants/pencils-down
-```
+1. Install the plugin.
 
-In earlier versions, run the two steps:
+   In Claude Code 2.1.275 or later:
 
-```
-/plugin marketplace add jamiemitchellconsultants/pencils-down
-/plugin install pencils-down@pencils-down
-```
+   ```
+   /plugin install pencils-down --marketplace jamiemitchellconsultants/pencils-down
+   ```
 
-In GitHub Copilot CLI:
+   In earlier versions of Claude Code:
 
-```
-copilot plugin marketplace add jamiemitchellconsultants/pencils-down
-copilot plugin install pencils-down@pencils-down
-```
+   ```
+   /plugin marketplace add jamiemitchellconsultants/pencils-down
+   /plugin install pencils-down@pencils-down
+   ```
 
-With another agent (Codex, opencode, Cursor and others), install the `init-repo` skill with the
-[skills CLI](https://skills.sh):
+   In GitHub Copilot CLI:
 
-```
-npx skills add jamiemitchellconsultants/pencils-down
-```
+   ```
+   copilot plugin marketplace add jamiemitchellconsultants/pencils-down
+   copilot plugin install pencils-down@pencils-down
+   ```
 
-Without the plugin, run the installer from [npm](https://www.npmjs.com/package/pencils-down) in the
-root of your Git repository, with Node.js 24 or later. It writes the files only, and leaves the
-ontology's example rows and the GitHub settings to you and your agent:
+   In Codex, opencode and other agents, install its `init-repo` skill with the
+   [skills CLI](https://skills.sh), from the root of your repository:
 
-```
-npx pencils-down@2.7.0 --target . --name "MyProject" --description "What it does, in one line" --owner your-github-handle --stack none
-```
+   ```
+   npx skills add jamiemitchellconsultants/pencils-down
+   ```
+
+2. Open your repository in your agent and run `/init-repo`, or ask it to run the `init-repo` skill.
+   It works out what it can, asks you for the rest, and asks before it changes any GitHub settings.
+
+3. Start your first feature with the `feature` skill.
+
+### Without a plugin or skill
+
+You can run the installer yourself and finish the setup by hand:
+
+1. In the root of your Git repository, run the installer from
+   [npm](https://www.npmjs.com/package/pencils-down) with your own name, description and GitHub handle:
+
+   ```
+   npx pencils-down@2.7.1 --target . --name "MyProject" --description "What it does, in one line" --owner your-github-handle --stack none
+   ```
+
+   For a .NET project, use `--stack dotnet`. To preview the changes, add `--dry-run`. It keeps the
+   files you already have, apart from the lifecycle kit's own, and says what is left to merge into
+   an existing `AGENTS.md`.
+
+2. Ask your coding agent to fill in the project's vocabulary:
+
+   ```
+   Finish the Pencils Down setup: replace the Example* rows in docs/ontology.ttl with the vocabulary this repository already uses, and drop any section left empty from sections.required in ontology.config.json. Run node scripts/build-ontology.mjs, then node scripts/check-ontology-terms.mjs, and fix what they report.
+   ```
+
+3. Commit the files and push them to `main` on GitHub. If `main` is already protected, use a pull
+   request and merge it first.
+
+4. Optional, but it is what makes the gates binding: apply the GitHub settings. This creates the
+   labels, lets Actions write to the repository and open pull requests, and protects `main`. Add
+   `--dry-run` to see each change first. On Windows, run it in Git Bash.
+
+   ```
+   npx --package=pencils-down@2.7.1 pencils-down-github-settings --repo your-github-handle/your-repo --stack none
+   ```
+
+To refresh the lifecycle kit later, run `npx pencils-down@<version> --target . --skills-only`.
 
 Installed under the old names (`james-init-repo@james-plugins` from
 `jamiemitchellconsultants/claude-plugins`)? Remove that marketplace with
 `/plugin marketplace remove james-plugins`, then install it again as above.
-
-Needs `node`, `npm`, `git` and an authenticated `gh` on the machine.
 
 Using Pencils Down in your repository? Add the badge (`/init-repo` offers to do it for you):
 
@@ -83,9 +116,9 @@ Using Pencils Down in your repository? Add the badge (`/init-repo` offers to do 
 
 ## Skills
 
-### `init-repo` (provided by the plugin)
+### What the setup adds
 
-Run `/init-repo` in a new or existing repository, or ask for "the usual setup". It lays down:
+The `init-repo` skill and the `npx` installer lay down the same pieces:
 
 | Piece | What it does |
 | --- | --- |
@@ -97,7 +130,7 @@ Run `/init-repo` in a new or existing repository, or ask for "the usual setup". 
 | Architecture baseline | .NET only. `docs/architecture-baseline.md`, the house deployment standard that `feature-architect` starts from. Written once; after that the repo owns it. |
 | `CODEOWNERS` | Combined with branch protection, the code owner must approve every PR. |
 | Feature lifecycle kit | The persona skills below, their gate scripts and the `feature-gate` workflow, which runs the gate, AI-fingerprint and ontology checks in one job so each pull-request event costs one runner minute. |
-| GitHub settings (opt-in) | Labels, Actions permissions, and protection on `main`: PR required, one code-owner approval, `feature-gate` required, admin override kept, no force-push or deletion. |
+| GitHub settings (opt-in, a separate command with `npx`) | Labels, Actions permissions, and protection on `main`: PR required, one code-owner approval, `feature-gate` required, admin override kept, no force-push or deletion. |
 
 Existing files are kept, not overwritten, except the lifecycle kit and the ontology kit's scripts,
 which are refreshed on each run. `--dry-run` shows what would change. `--skills-only` adds or refreshes just the lifecycle kit.
