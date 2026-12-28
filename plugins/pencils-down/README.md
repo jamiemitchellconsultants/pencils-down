@@ -31,6 +31,13 @@ In earlier versions:
 /plugin install pencils-down@pencils-down
 ```
 
+In GitHub Copilot CLI:
+
+```
+copilot plugin marketplace add jamiemitchellconsultants/pencils-down
+copilot plugin install pencils-down@pencils-down
+```
+
 With another agent, install the `init-repo` skill with the [skills CLI](https://skills.sh):
 `npx skills add jamiemitchellconsultants/pencils-down`.
 

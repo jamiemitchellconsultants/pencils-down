@@ -1,12 +1,15 @@
 {
   "name": "pencils-down",
-  "version": "2.6.0",
-  "private": true,
-  "description": "The development tree of Pencils Down. Each release publishes the free edition and the Pro kit from it.",
+  "version": "2.7.0",
+  "description": "Installer for Pencils Down: gated feature delivery with AI coding agents.",
   "license": "SEE LICENSE IN LICENSE",
   "type": "module",
-  "repository": "github:jamiemitchellconsultants/pencils-down",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jamiemitchellconsultants/pencils-down.git"
+  },
   "bin": {
+    "pencils-down": "installer/scripts/init-files.mjs",
     "pencils-down-init": "installer/scripts/init-files.mjs",
     "pencils-down-github-settings": "installer/scripts/apply-github-settings.sh",
     "pencils-down-narrative": "installer/vendor/narrative/bin/narrative.mjs",

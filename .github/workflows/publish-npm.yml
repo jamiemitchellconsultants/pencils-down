@@ -1,0 +1,41 @@
+# Publishes the free edition's installer to npm when a release reaches main (ADR 0040).
+# It does nothing until the repository variable NPM_PUBLISH is "true". npm trusts this file by its
+# name, so renaming it stops publishing. No npm token is stored.
+name: publish-npm
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: publish-npm
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: vars.NPM_PUBLISH == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      # Trusted publishing needs npm 11.5.1 or later.
+      - run: npm install -g npm@^11.5.1
+      - name: Publish, unless npm already has this version
+        run: |
+          VERSION=$(node -p 'require("./package.json").version')
+          if npm view pencils-down versions --json | node -e '
+            const versions = [JSON.parse(require("node:fs").readFileSync(0, "utf8"))].flat();
+            process.exit(versions.includes(process.argv[1]) ? 0 : 1)' "$VERSION"; then
+            echo "npm already has pencils-down $VERSION, so nothing was published"
+            exit 0
+          fi
+          npm publish --access public

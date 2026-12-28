@@ -15,7 +15,8 @@
         "agent-skills",
         "spec-driven-development",
         "human-in-the-loop",
-        "feature-lifecycle"
+        "feature-lifecycle",
+        "github-copilot"
       ],
       "homepage": "https://jamiemitchellconsultants.github.io/pencils-down/",
       "repository": "https://github.com/jamiemitchellconsultants/pencils-down",

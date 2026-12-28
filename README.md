@@ -7,8 +7,8 @@ architecture, plan, build, acceptance), and the agent stops at every boundary: w
 ready for review, and at the end of every build increment. Nothing starts until a person has
 accepted what came before it.
 
-It works with Claude Code, Codex, opencode and Kiro. The gates are enforced by a CI check on
-GitHub, so the workflow does not depend on the agent remembering the rules.
+It works with Claude Code, GitHub Copilot, Codex, opencode and Kiro. The gates are enforced by a CI
+check on GitHub, so the workflow does not depend on the agent remembering the rules.
 
 Website: [jamiemitchellconsultants.github.io/pencils-down](https://jamiemitchellconsultants.github.io/pencils-down/).
 Why it exists: [Pencils Down: How I Stopped Typing Code Without Sacrificing Discipline](https://dev.to/jamiemitchellconsultants/pencils-down-how-i-stopped-typing-code-without-sacrificing-discipline-3g07).
@@ -47,11 +47,26 @@ In earlier versions, run the two steps:
 /plugin install pencils-down@pencils-down
 ```
 
+In GitHub Copilot CLI:
+
+```
+copilot plugin marketplace add jamiemitchellconsultants/pencils-down
+copilot plugin install pencils-down@pencils-down
+```
+
 With another agent (Codex, opencode, Cursor and others), install the `init-repo` skill with the
 [skills CLI](https://skills.sh):
 
 ```
 npx skills add jamiemitchellconsultants/pencils-down
+```
+
+Without the plugin, run the installer from [npm](https://www.npmjs.com/package/pencils-down) in the
+root of your Git repository, with Node.js 24 or later. It writes the files only, and leaves the
+ontology's example rows and the GitHub settings to you and your agent:
+
+```
+npx pencils-down@2.7.0 --target . --name "MyProject" --description "What it does, in one line" --owner your-github-handle --stack none
 ```
 
 Installed under the old names (`james-init-repo@james-plugins` from
@@ -91,8 +106,8 @@ See [`plugins/pencils-down/skills/init-repo/SKILL.md`](plugins/pencils-down/skil
 ### Feature lifecycle skills (installed into your repo by `init-repo`)
 
 Seven portable skills, copied into `.claude/skills/`, `.agents/skills/` and `.kiro/skills/` so
-Claude Code, Codex, opencode and Kiro all find them. Each phase hands off through a GitHub issue,
-and the `feature-gate` check stops a phase starting before the one before it is accepted.
+Claude Code, GitHub Copilot, Codex, opencode and Kiro all find them. Each phase hands off through a
+GitHub issue, and the `feature-gate` check stops a phase starting before the one before it is accepted.
 
 | Skill | Use it to |
 | --- | --- |

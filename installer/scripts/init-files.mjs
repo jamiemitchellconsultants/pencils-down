@@ -32,8 +32,30 @@ const VERSION = JSON.parse(readFileSync(join(SKILL_ROOT, "..", "package.json"), 
 let edition = "free";
 
 const VALUE_OPTIONS = ["target", "name", "description", "owner", "stack", "narrative", "ontology-kit", "branch-strategy"];
+const HELP = [
+  "Sets up a git repository for Pencils Down. Existing files are kept, except the feature lifecycle's own.",
+  "",
+  'Full setup:       --target <repo> --name <Name> --description "<one line>" --owner <github-handle>',
+  "Lifecycle only:   --target <repo> --skills-only",
+  "",
+  "  --target <repo>                   the git repository to set up",
+  "  --name <Name>                     the project's name",
+  '  --description "<one line>"        what the project does',
+  "  --owner <github-handle>           the code owner",
+  "  --stack dotnet|none               dotnet (the default) adds a .NET build workflow",
+  "  --branch-strategy trunk|project   how features reach the default branch",
+  "  --skills-only                     refresh the feature lifecycle files and nothing else",
+  "  --dry-run                         print what would change, and change nothing",
+  "  --narrative <checkout>            run this Project Narrative instead of the bundled copy",
+  "  --ontology-kit <checkout>         run this ontology kit instead of the bundled copy",
+  "  --help, -h                        print this",
+];
 const args = { stack: "dotnet" };
 const argv = process.argv.slice(2);
+if (argv.includes("--help") || argv.includes("-h")) {
+  console.log(HELP.join("\n"));
+  process.exit(0);
+}
 for (let i = 0; i < argv.length; i++) {
   const arg = argv[i];
   if (arg === "--dry-run") args.dryRun = true;

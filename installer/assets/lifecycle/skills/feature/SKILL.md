@@ -21,6 +21,7 @@ All GitHub work goes through `node scripts/feature.mjs`. It exits 0 when all is 
 
 ## Ground rules
 
+- **No GitHub, no feature work.** The workflow lives on GitHub issues and pull requests. When `gh` is missing, refused or not signed in, or the repository has no GitHub remote, say what is missing and how to fix it, and stop. Write no code, tests, ontology changes or artefacts for the feature. Go on only if the user, told this, explicitly chooses to work without it. The request for the feature is not that choice, even when nobody is there to answer.
 - One phase at a time. A role finishes, hands off and stops before the next role starts.
 - Every handoff is a checkpoint. Stop and suggest a break; never roll on into the next phase.
 - Park side issues with the feature-park skill instead of working on them.

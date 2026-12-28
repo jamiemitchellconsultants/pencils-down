@@ -1,0 +1,24 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "pencils-down",
+  "version": "2.7.0",
+  "description": "Sets up a GitHub repository for feature delivery in gated phases, where the agent stops for review at each boundary. The init-repo skill adds AGENTS.md and agent pointer files, lifecycle skills with a CI gate, a decision history, a vocabulary check, CODEOWNERS and, if you agree, branch protection. The AGENTS.md it writes links to Pencils Down, and it offers a README badge that does too.",
+  "author": {
+    "name": "James Mitchell",
+    "url": "https://github.com/jamiemitchellconsultants"
+  },
+  "homepage": "https://jamiemitchellconsultants.github.io/pencils-down/",
+  "repository": "https://github.com/jamiemitchellconsultants/pencils-down",
+  "license": "PolyForm-Shield-1.0.0",
+  "keywords": [
+    "github-copilot",
+    "copilot-cli",
+    "agent-skills",
+    "agents-md",
+    "spec-driven-development",
+    "human-in-the-loop",
+    "feature-lifecycle",
+    "code-review",
+    "branch-protection"
+  ]
+}
